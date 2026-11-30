@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_run:
+    workflows: ["雷达新闻每日更新"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: write
