@@ -5,7 +5,7 @@ name: 雷达新闻每日调度守护
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7,17,27,37,47,57 0 * * *'
+    - cron: '*/15 * * * *'
 
 permissions:
   actions: write
@@ -36,3 +36,53 @@ jobs:
               raise SystemExit('Scheduler no longer dispatches the production workflow')
           print('Production workflow dispatch and Beijing scheduler checkpoints verified.')
           PY
+
+      - name: Recover stale daily publication automatically
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, urllib.request, os, datetime
+          url='https://raw.githubusercontent.com/franklee24/Rader-News/main/data/daily.json'
+          try:
+              with urllib.request.urlopen(url, timeout=20) as r:
+                  data=json.load(r)
+              stamp=str(data.get('generated_beijing',''))
+          except Exception as e:
+              print('Cannot read published snapshot; watchdog will try again next interval:',e)
+              stamp=''
+          now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+          stale=False
+          try:
+              generated=datetime.datetime.strptime(stamp,'%Y-%m-%d %H:%M').replace(tzinfo=now.tzinfo)
+              if now.hour >= 6 and generated.date() < now.date():
+                  stale=True
+              if now.hour >= 17 and (generated.date() < now.date() or generated.hour < 17):
+                  stale=True
+          except Exception:
+              stale=True
+          print(f'Beijing now={now:%Y-%m-%d %H:%M}; published={stamp or "unknown"}; stale={stale}')
+          if not stale:
+              raise SystemExit(0)
+          PY
+          stale_rc=$?
+          if [ "$stale_rc" -ne 0 ]; then exit "$stale_rc"; fi
+          runs=$(gh api repos/franklee24/Rader-News/actions/runs?per_page=10)
+          state=$(printf '%s' "$runs" | python -c 'import json,sys; xs=[x for x in json.load(sys.stdin)["workflow_runs"] if x.get("path")==".github/workflows/daily.yml"]; print((xs[0].get("status","") + "|" + str(xs[0].get("updated_at","")) + "|" + str(xs[0].get("conclusion",""))) if xs else "none||")')
+          IFS='|' read -r status updated conclusion <<< "$state"
+          echo "Latest daily run: status=$status updated=$updated conclusion=$conclusion"
+          if [ "$status" = "in_progress" ] || [ "$status" = "queued" ]; then
+            echo "A daily update is already active; no duplicate dispatch."
+            exit 0
+          fi
+          if [ "$updated" != "" ]; then
+            updated_epoch=$(date -d "$updated" +%s)
+            now_epoch=$(date +%s)
+            if [ "$((now_epoch-updated_epoch))" -lt 1800 ]; then
+              echo "A daily run finished within 30 minutes; allow recovery window before retry."
+              exit 0
+            fi
+          fi
+          echo "Stale snapshot confirmed; dispatching daily.yml recovery."
+          gh workflow run daily.yml --repo franklee24/Rader-News --ref main
