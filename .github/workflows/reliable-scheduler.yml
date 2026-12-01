@@ -28,6 +28,7 @@ jobs:
           minute=$(TZ=Asia/Shanghai date +%M)
           current_minutes=$((10#$hour * 60 + 10#$minute))
           # Frequent checkpoints are intentional: they keep the scheduler chain under the 6-hour runner limit.
+          # Chain recovery: restarted 2026-12-02 after scheduled runs stopped; verify the 08:00 recovery dispatch before treating it as restored.
           # 15:00 was the previous forced-update verification checkpoint; 08:00 remains the daily production update.
           checkpoints=(0 240 360 480 720 750 780 840 870 900 960 1020 1066 1200)
           target_minutes=""
