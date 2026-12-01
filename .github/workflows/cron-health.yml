@@ -1,8 +1,12 @@
 name: 雷达新闻每日调度守护
 
-# This watchdog validates the production scheduler chain. Production runs are
-# dispatched by reliable-scheduler.yml, not by a cron expression in daily.yml.
+# This watchdog validates the production scheduler chain and can recover a stale snapshot.
+# A workflow-file push also runs it immediately so a missed scheduled check can be recovered.
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cron-health.yml'
   workflow_dispatch:
   schedule:
     - cron: '*/15 * * * *'
