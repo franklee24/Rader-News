@@ -1,40 +1,79 @@
-name: Deploy Pages on Push
-# Redeploy current main, including data commits created by the daily workflow.
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-  workflow_run:
-    workflows: ["雷达新闻每日更新"]
-    types: [completed]
-    branches: [main]
-
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
-jobs:
-  deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: .
-
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify live XiaoHu AI news in published LLM section
+        env:
+          SITE_URL: https://franklee24.github.io/Rader-News
+        run: |
+          python - <<'PY'
+          import json, os, time
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlparse
+
+          base = os.environ["SITE_URL"].rstrip("/")
+          deadline = time.time() + 300
+          last_error = "no attempt completed"
+
+          def get(url, timeout=20):
+              req = Request(url, headers={
+                  "User-Agent": "Radar-News-Live-Verification/1.0",
+                  "Cache-Control": "no-cache",
+                  "Pragma": "no-cache",
+              })
+              with urlopen(req, timeout=timeout) as response:
+                  body = response.read()
+                  if not 200 <= response.status < 400:
+                      raise RuntimeError(f"HTTP {response.status}: {url}")
+                  return body, response.status, response.geturl()
+
+          while time.time() < deadline:
+              try:
+                  cache_bust = str(int(time.time()))
+                  html, page_status, page_url = get(f"{base}/?live_verify={cache_bust}")
+                  if b"AI / LLM" not in html or b"aiNewsGrid" not in html or b"data/daily.json" not in html:
+                      raise RuntimeError("Live homepage is missing the LLM section or its daily-data loader")
+
+                  raw, data_status, data_url = get(f"{base}/data/daily.json?live_verify={cache_bust}")
+                  data = json.loads(raw.decode("utf-8"))
+                  rows = data.get("ai_news") or []
+                  candidates = [
+                      item for item in rows
+                      if item.get("source") == "小互 AI 解读"
+                      and str(item.get("title") or "").strip()
+                      and str(item.get("url") or "").strip()
+                  ]
+                  if not candidates:
+                      raise RuntimeError(
+                          f"Live daily.json has no valid XiaoHu AI item; generated_beijing={data.get('generated_beijing')!r}, "
+                          f"ai_news={len(rows)}"
+                      )
+
+                  valid = []
+                  for item in candidates:
+                      url = item["url"].strip()
+                      parsed = urlparse(url)
+                      if parsed.scheme != "https" or parsed.hostname not in ("xiaohu.ai", "www.xiaohu.ai") or not parsed.path.startswith("/article/"):
+                          continue
+                      valid.append(item)
+                  if not valid:
+                      raise RuntimeError("XiaoHu items exist but none has a valid https://xiaohu.ai/article/ URL")
+
+                  item = valid[0]
+                  print("LIVE LLM VERIFICATION PASSED")
+                  print(f"homepage_http={page_status} url={page_url}")
+                  print(f"daily_json_http={data_status} url={data_url}")
+                  print(f"generated_beijing={data.get('generated_beijing')}")
+                  print(f"ai_news_count={len(rows)}")
+                  print(f"xiaohu_items_in_live_ai_news={len(valid)}")
+                  print(f"source={item.get('source')}")
+                  print(f"title={item.get('title')}")
+                  print(f"article_url={item.get('url')}")
+                  break
+              except Exception as exc:
+                  last_error = str(exc)
+                  print(f"Live Pages content not ready yet: {last_error}")
+                  time.sleep(10)
+          else:
+              raise SystemExit(f"LIVE LLM VERIFICATION FAILED after 5 minutes: {last_error}")
+          PY
