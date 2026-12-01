@@ -342,7 +342,7 @@ jobs:
                       print(f'WARNING: AI title translation failed; keeping publication unblocked: {title} ({exc})')
           if translation_failures:
               print(f'WARNING: {len(translation_failures)} AI/LLM titles remain untranslated; continuing publication.')
-          target.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\\n',encoding='utf-8')
+          target.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
           saved=json.loads(target.read_text(encoding='utf-8'))
           missing=[e.get('title','') for e in saved.get('ai_news',[]) if e.get('title') and not translation_is_usable(e.get('title',''),e.get('title_zh',''))]
           if missing:
