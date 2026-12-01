@@ -480,7 +480,7 @@ def main():
    ok+=1; fresh=[]
    for x in rows:
     p=dateval(x.get('published_at'))
-    if is_ai_related(x) and (not p or p>=ai_cutoff):
+    if (source=='小互 AI 解读' or is_ai_related(x)) and (not p or p>=ai_cutoff):
      ai_item=x.copy(); ai_item['code']='GLOBAL'; ai_item['event_country']='AI / LLM'; ai_item['event_country_en']='AI / LLM'; ai_rows.append(ai_item)
     if p and p<cutoff and not (is_major_china_investigation(x) and p>=now-dt.timedelta(hours=72)):continue
     if is_low_signal_human_interest(x):
@@ -570,6 +570,16 @@ def main():
  # Rank candidates on the same importance scale, while preventing one publisher or research feed from filling the module.
  ai_events.sort(key=lambda e:(e.get('importance',0),e.get('published_at') or ''),reverse=True)
  ai_selected=[]; ai_seen=set(); ai_group_counts={}
+ # Ensure the explicitly requested XiaoHu AI digest is visible when it returns fresh articles.
+ # Curated-source items are already within the dedicated AI/LLM feed; do not discard them
+ # merely because their headline lacks generic AI keywords. Reserve up to 3 slots, then rank the rest normally.
+ xiaohu_items=[item for item in ai_events if item.get('source')=='小互 AI 解读']
+ xiaohu_items.sort(key=lambda e:(e.get('published_at') or ''),reverse=True)
+ for item in xiaohu_items[:3]:
+  key=item.get('id') or norm(item.get('title',''))
+  if key and key not in ai_seen:
+   ai_selected.append(item); ai_seen.add(key)
+   group=source_group(item.get('source','')); ai_group_counts[group]=ai_group_counts.get(group,0)+1
  for item in ai_events:
   key=item.get('id') or norm(item.get('title',''))
   if not key or key in ai_seen: continue
