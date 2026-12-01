@@ -42,32 +42,31 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import json, urllib.request, os, datetime
+          stale=$(python - <<'PY'
+          import json, urllib.request, datetime
           url='https://raw.githubusercontent.com/franklee24/Rader-News/main/data/daily.json'
           try:
               with urllib.request.urlopen(url, timeout=20) as r:
                   data=json.load(r)
               stamp=str(data.get('generated_beijing',''))
           except Exception as e:
-              print('Cannot read published snapshot; watchdog will try again next interval:',e)
-              stamp=''
+              print('true')
+              print('Cannot read published snapshot; treating it as stale:',e)
+              raise SystemExit(0)
           now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
-          stale=False
           try:
               generated=datetime.datetime.strptime(stamp,'%Y-%m-%d %H:%M').replace(tzinfo=now.tzinfo)
-              if now.hour >= 6 and generated.date() < now.date():
-                  stale=True
-              if now.hour >= 17 and (generated.date() < now.date() or generated.hour < 17):
-                  stale=True
+              stale=(now.hour >= 6 and generated.date() < now.date()) or (now.hour >= 17 and (generated.date() < now.date() or generated.hour < 17))
           except Exception:
               stale=True
-          print(f'Beijing now={now:%Y-%m-%d %H:%M}; published={stamp or "unknown"}; stale={stale}')
-          if not stale:
-              raise SystemExit(0)
+          print('true' if stale else 'false')
+          print(f'Beijing now={now:%Y-%m-%d %H:%M}; published={stamp or "unknown"}; stale={stale}', file=__import__('sys').stderr)
           PY
-          stale_rc=$?
-          if [ "$stale_rc" -ne 0 ]; then exit "$stale_rc"; fi
+          )
+          if [ "$stale" != "true" ]; then
+            echo "Published snapshot is fresh; no recovery needed."
+            exit 0
+          fi
           runs=$(gh api repos/franklee24/Rader-News/actions/runs?per_page=10)
           state=$(printf '%s' "$runs" | python -c 'import json,sys; xs=[x for x in json.load(sys.stdin)["workflow_runs"] if x.get("path")==".github/workflows/daily.yml"]; print((xs[0].get("status","") + "|" + str(xs[0].get("updated_at","")) + "|" + str(xs[0].get("conclusion",""))) if xs else "none||")')
           IFS='|' read -r status updated conclusion <<< "$state"
