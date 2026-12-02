@@ -1,8 +1,24 @@
 {
-  "updated_at": "2026-12-01T23:40:12.794735+00:00",
+  "updated_at": "2026-12-02T06:46:22.913221+00:00",
   "retained_runs": 30,
   "window_runs": 30,
   "sources": [
+    {
+      "source": "Associated Press",
+      "checks": 30,
+      "failed_checks": 2,
+      "empty_checks": 0,
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
+      "last_error": "HTTP Error 429: Too Many Requests",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-02T06:46:22.913221+00:00",
+          "error": "HTTP Error 429: Too Many Requests"
+        }
+      ]
+    },
     {
       "source": "Associated Press China",
       "checks": 30,
@@ -10,20 +26,25 @@
       "empty_checks": 0,
       "success_rate": 0.933,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
     {
-      "source": "Microsoft Research AI",
+      "source": "Google News 波兰 discovery",
       "checks": 30,
       "failed_checks": 2,
       "empty_checks": 0,
       "success_rate": 0.933,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "last_status": "failed",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
+      "last_error": "HTTP Error 429: Too Many Requests",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-02T06:46:22.913221+00:00",
+          "error": "HTTP Error 429: Too Many Requests"
+        }
+      ]
     },
     {
       "source": "Alibaba Qwen",
@@ -32,18 +53,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Associated Press",
-      "checks": 30,
-      "failed_checks": 1,
-      "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -54,7 +64,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -65,7 +75,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -76,9 +86,25 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
+    },
+    {
+      "source": "Bloomberg China",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
+      "last_error": "HTTP Error 429: Too Many Requests",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-02T06:46:22.913221+00:00",
+          "error": "HTTP Error 429: Too Many Requests"
+        }
+      ]
     },
     {
       "source": "ByteDance Seed",
@@ -87,9 +113,25 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
+    },
+    {
+      "source": "Financial Times China",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
+      "last_error": "HTTP Error 429: Too Many Requests",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-02T06:46:22.913221+00:00",
+          "error": "HTTP Error 429: Too Many Requests"
+        }
+      ]
     },
     {
       "source": "Google News 伊朗 discovery",
@@ -98,7 +140,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -109,7 +151,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -120,7 +162,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -131,7 +173,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -142,20 +184,25 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
     {
-      "source": "Google News 波兰 discovery",
+      "source": "Google News 法国 discovery",
       "checks": 30,
       "failed_checks": 1,
       "empty_checks": 0,
       "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "last_status": "failed",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
+      "last_error": "HTTP Error 429: Too Many Requests",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-02T06:46:22.913221+00:00",
+          "error": "HTTP Error 429: Too Many Requests"
+        }
+      ]
     },
     {
       "source": "Google News 美国 discovery",
@@ -164,7 +211,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -175,7 +222,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -186,7 +233,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -197,7 +244,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -208,7 +255,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -219,7 +266,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -230,7 +277,18 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
+      "last_error": null,
+      "recent_failures": []
+    },
+    {
+      "source": "Microsoft Research AI",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "ok",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -241,9 +299,41 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
+    },
+    {
+      "source": "Reuters",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
+      "last_error": "HTTP Error 429: Too Many Requests",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-02T06:46:22.913221+00:00",
+          "error": "HTTP Error 429: Too Many Requests"
+        }
+      ]
+    },
+    {
+      "source": "Reuters China",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
+      "last_error": "HTTP Error 429: Too Many Requests",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-02T06:46:22.913221+00:00",
+          "error": "HTTP Error 429: Too Many Requests"
+        }
+      ]
     },
     {
       "source": "StepFun",
@@ -252,7 +342,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -263,7 +353,7 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -274,7 +364,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -285,7 +375,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -296,7 +386,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -307,7 +397,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -318,7 +408,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -329,7 +419,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -340,7 +430,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -351,7 +441,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -359,21 +449,10 @@
       "source": "Baidu ERNIE",
       "checks": 30,
       "failed_checks": 0,
-      "empty_checks": 16,
+      "empty_checks": 17,
       "success_rate": 1.0,
       "last_status": "empty",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Bloomberg China",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -384,7 +463,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -395,7 +474,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -406,7 +485,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -417,18 +496,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Financial Times China",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -439,7 +507,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -450,7 +518,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -461,7 +529,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -472,7 +540,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -483,7 +551,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -494,7 +562,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -505,7 +573,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -516,7 +584,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -527,7 +595,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -538,7 +606,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -549,7 +617,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -560,7 +628,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -571,7 +639,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -582,7 +650,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -593,7 +661,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -604,7 +672,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -615,18 +683,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 法国 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -637,7 +694,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -648,7 +705,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -659,7 +716,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -670,7 +727,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -681,7 +738,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -692,7 +749,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -703,7 +760,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -714,7 +771,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -725,7 +782,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -736,7 +793,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -747,7 +804,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -758,7 +815,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -769,7 +826,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -780,7 +837,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -791,7 +848,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -802,7 +859,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -813,7 +870,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -824,7 +881,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -835,7 +892,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -846,7 +903,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -857,18 +914,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Reuters",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -879,18 +925,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Reuters China",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -901,7 +936,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -912,7 +947,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -923,7 +958,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -934,7 +969,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -945,7 +980,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -956,7 +991,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -967,7 +1002,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -978,7 +1013,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -989,7 +1024,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1000,7 +1035,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1011,7 +1046,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1022,7 +1057,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1033,7 +1068,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1044,7 +1079,7 @@
       "empty_checks": 7,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1055,7 +1090,7 @@
       "empty_checks": 8,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1066,7 +1101,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1077,7 +1112,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1088,7 +1123,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1099,7 +1134,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1110,7 +1145,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1121,18 +1156,18 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
     {
       "source": "小互 AI 解读",
-      "checks": 6,
+      "checks": 7,
       "failed_checks": 0,
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1143,7 +1178,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1154,7 +1189,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1165,7 +1200,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1176,7 +1211,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1187,7 +1222,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1198,7 +1233,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1209,7 +1244,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1220,897 +1255,12 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-01T23:40:12.794735+00:00",
+      "last_checked_at": "2026-12-02T06:46:22.913221+00:00",
       "last_error": null,
       "recent_failures": []
     }
   ],
   "runs": [
-    {
-      "checked_at": "2026-11-18T00:00:17.994486+00:00",
-      "observations": [
-        {
-          "source": "纽约时报-日本",
-          "country": "JP",
-          "status": "ok",
-          "items_returned": 10,
-          "elapsed_seconds": 0.04,
-          "error": null
-        },
-        {
-          "source": "纽约时报",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 58,
-          "elapsed_seconds": 0.11,
-          "error": null
-        },
-        {
-          "source": "联合早报",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 24,
-          "elapsed_seconds": 0.172,
-          "error": null
-        },
-        {
-          "source": "华尔街日报",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 20,
-          "elapsed_seconds": 0.257,
-          "error": null
-        },
-        {
-          "source": "卫报",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 45,
-          "elapsed_seconds": 0.036,
-          "error": null
-        },
-        {
-          "source": "BBC World",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 28,
-          "elapsed_seconds": 0.161,
-          "error": null
-        },
-        {
-          "source": "彭博社",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 20,
-          "elapsed_seconds": 0.486,
-          "error": null
-        },
-        {
-          "source": "BBC中文",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 42,
-          "elapsed_seconds": 0.51,
-          "error": null
-        },
-        {
-          "source": "Japan Times",
-          "country": "JP",
-          "status": "ok",
-          "items_returned": 30,
-          "elapsed_seconds": 0.196,
-          "error": null
-        },
-        {
-          "source": "人民网-时政",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.754,
-          "error": null
-        },
-        {
-          "source": "NHK World",
-          "country": "JP",
-          "status": "ok",
-          "items_returned": 7,
-          "elapsed_seconds": 0.436,
-          "error": null
-        },
-        {
-          "source": "经济学人",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 300,
-          "elapsed_seconds": 0.147,
-          "error": null
-        },
-        {
-          "source": "BBC UK",
-          "country": "GB",
-          "status": "ok",
-          "items_returned": 36,
-          "elapsed_seconds": 0.079,
-          "error": null
-        },
-        {
-          "source": "NPR",
-          "country": "US",
-          "status": "ok",
-          "items_returned": 10,
-          "elapsed_seconds": 0.122,
-          "error": null
-        },
-        {
-          "source": "France24",
-          "country": "FR",
-          "status": "ok",
-          "items_returned": 24,
-          "elapsed_seconds": 0.128,
-          "error": null
-        },
-        {
-          "source": "中新网-即时",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 30,
-          "elapsed_seconds": 0.961,
-          "error": null
-        },
-        {
-          "source": "新华-国际",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 300,
-          "elapsed_seconds": 1.008,
-          "error": null
-        },
-        {
-          "source": "金融时报",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 11,
-          "elapsed_seconds": 0.622,
-          "error": null
-        },
-        {
-          "source": "半岛电视台",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 25,
-          "elapsed_seconds": 0.186,
-          "error": null
-        },
-        {
-          "source": "WHO News",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 83,
-          "elapsed_seconds": 0.69,
-          "error": null
-        },
-        {
-          "source": "DW",
-          "country": "DE",
-          "status": "ok",
-          "items_returned": 134,
-          "elapsed_seconds": 0.384,
-          "error": null
-        },
-        {
-          "source": "The Hindu National",
-          "country": "IN",
-          "status": "ok",
-          "items_returned": 60,
-          "elapsed_seconds": 0.108,
-          "error": null
-        },
-        {
-          "source": "The Hindu International",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 60,
-          "elapsed_seconds": 0.111,
-          "error": null
-        },
-        {
-          "source": "Reuters",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.424,
-          "error": null
-        },
-        {
-          "source": "ABC Australia",
-          "country": "AU",
-          "status": "ok",
-          "items_returned": 25,
-          "elapsed_seconds": 0.191,
-          "error": null
-        },
-        {
-          "source": "华盛顿邮报",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.651,
-          "error": null
-        },
-        {
-          "source": "新华-时政",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 300,
-          "elapsed_seconds": 1.636,
-          "error": null
-        },
-        {
-          "source": "CBC World",
-          "country": "CA",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.482,
-          "error": null
-        },
-        {
-          "source": "Associated Press",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.665,
-          "error": null
-        },
-        {
-          "source": "Le Monde English",
-          "country": "FR",
-          "status": "ok",
-          "items_returned": 14,
-          "elapsed_seconds": 0.396,
-          "error": null
-        },
-        {
-          "source": "TASS",
-          "country": "RU",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.989,
-          "error": null
-        },
-        {
-          "source": "Reuters China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.498,
-          "error": null
-        },
-        {
-          "source": "South China Morning Post",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 50,
-          "elapsed_seconds": 0.582,
-          "error": null
-        },
-        {
-          "source": "BBC China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.477,
-          "error": null
-        },
-        {
-          "source": "New York Times China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.505,
-          "error": null
-        },
-        {
-          "source": "Wall Street Journal China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.502,
-          "error": null
-        },
-        {
-          "source": "Associated Press China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.608,
-          "error": null
-        },
-        {
-          "source": "Bloomberg China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.451,
-          "error": null
-        },
-        {
-          "source": "Yonhap",
-          "country": "KR",
-          "status": "ok",
-          "items_returned": 102,
-          "elapsed_seconds": 1.531,
-          "error": null
-        },
-        {
-          "source": "The Economist China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.52,
-          "error": null
-        },
-        {
-          "source": "Financial Times China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.63,
-          "error": null
-        },
-        {
-          "source": "Google News 美国 discovery",
-          "country": "US",
-          "status": "ok",
-          "items_returned": 63,
-          "elapsed_seconds": 0.43,
-          "error": null
-        },
-        {
-          "source": "NPR China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.512,
-          "error": null
-        },
-        {
-          "source": "Google News 中国 discovery",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.488,
-          "error": null
-        },
-        {
-          "source": "Google News 英国 discovery",
-          "country": "GB",
-          "status": "ok",
-          "items_returned": 29,
-          "elapsed_seconds": 0.445,
-          "error": null
-        },
-        {
-          "source": "The Guardian China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.805,
-          "error": null
-        },
-        {
-          "source": "Google News 法国 discovery",
-          "country": "FR",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.426,
-          "error": null
-        },
-        {
-          "source": "Google News 德国 discovery",
-          "country": "DE",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.539,
-          "error": null
-        },
-        {
-          "source": "Google News 日本 discovery",
-          "country": "JP",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.515,
-          "error": null
-        },
-        {
-          "source": "Google News 俄罗斯 discovery",
-          "country": "RU",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.605,
-          "error": null
-        },
-        {
-          "source": "Google News 印度 discovery",
-          "country": "IN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.522,
-          "error": null
-        },
-        {
-          "source": "Anadolu World",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 30,
-          "elapsed_seconds": 2.114,
-          "error": null
-        },
-        {
-          "source": "Google News 沙特阿拉伯 discovery",
-          "country": "SA",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.522,
-          "error": null
-        },
-        {
-          "source": "Google News 巴西 discovery",
-          "country": "BR",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.598,
-          "error": null
-        },
-        {
-          "source": "Google News 韩国 discovery",
-          "country": "KR",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.571,
-          "error": null
-        },
-        {
-          "source": "Google News 澳大利亚 discovery",
-          "country": "AU",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.448,
-          "error": null
-        },
-        {
-          "source": "Google News 乌克兰 discovery",
-          "country": "UA",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.499,
-          "error": null
-        },
-        {
-          "source": "Google News 加拿大 discovery",
-          "country": "CA",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.654,
-          "error": null
-        },
-        {
-          "source": "Google News 印度尼西亚 discovery",
-          "country": "ID",
-          "status": "ok",
-          "items_returned": 56,
-          "elapsed_seconds": 0.399,
-          "error": null
-        },
-        {
-          "source": "Google News 意大利 discovery",
-          "country": "IT",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.472,
-          "error": null
-        },
-        {
-          "source": "Google News 阿联酋 discovery",
-          "country": "AE",
-          "status": "ok",
-          "items_returned": 20,
-          "elapsed_seconds": 0.393,
-          "error": null
-        },
-        {
-          "source": "Google News 墨西哥 discovery",
-          "country": "MX",
-          "status": "ok",
-          "items_returned": 72,
-          "elapsed_seconds": 0.42,
-          "error": null
-        },
-        {
-          "source": "Google News 土耳其 discovery",
-          "country": "TR",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.577,
-          "error": null
-        },
-        {
-          "source": "Google News 瑞士 discovery",
-          "country": "CH",
-          "status": "ok",
-          "items_returned": 72,
-          "elapsed_seconds": 0.414,
-          "error": null
-        },
-        {
-          "source": "Google News 伊朗 discovery",
-          "country": "IR",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.553,
-          "error": null
-        },
-        {
-          "source": "Google News 新加坡 discovery",
-          "country": "SG",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.501,
-          "error": null
-        },
-        {
-          "source": "Google News 南非 discovery",
-          "country": "ZA",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.511,
-          "error": null
-        },
-        {
-          "source": "Google News 荷兰 discovery",
-          "country": "NL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.507,
-          "error": null
-        },
-        {
-          "source": "Google News 以色列 discovery",
-          "country": "IL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.548,
-          "error": null
-        },
-        {
-          "source": "OpenAI News",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 1406,
-          "elapsed_seconds": 0.185,
-          "error": null
-        },
-        {
-          "source": "Google News 西班牙 discovery",
-          "country": "ES",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.693,
-          "error": null
-        },
-        {
-          "source": "Google AI Blog",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 20,
-          "elapsed_seconds": 0.247,
-          "error": null
-        },
-        {
-          "source": "Google News 埃及 discovery",
-          "country": "EG",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.766,
-          "error": null
-        },
-        {
-          "source": "Google DeepMind",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 9,
-          "elapsed_seconds": 0.284,
-          "error": null
-        },
-        {
-          "source": "Google News 尼日利亚 discovery",
-          "country": "NG",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.693,
-          "error": null
-        },
-        {
-          "source": "Google News 越南 discovery",
-          "country": "VN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.57,
-          "error": null
-        },
-        {
-          "source": "Google News 阿根廷 discovery",
-          "country": "AR",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.73,
-          "error": null
-        },
-        {
-          "source": "Google News 波兰 discovery",
-          "country": "PL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.74,
-          "error": null
-        },
-        {
-          "source": "Anthropic News Watch",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 7,
-          "elapsed_seconds": 0.35,
-          "error": null
-        },
-        {
-          "source": "Microsoft AI Blog",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 10,
-          "elapsed_seconds": 0.199,
-          "error": null
-        },
-        {
-          "source": "NVIDIA AI Blog",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 18,
-          "elapsed_seconds": 0.298,
-          "error": null
-        },
-        {
-          "source": "Meta AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 14,
-          "elapsed_seconds": 0.338,
-          "error": null
-        },
-        {
-          "source": "NVIDIA Developer AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.308,
-          "error": null
-        },
-        {
-          "source": "Apple ML Research",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 10,
-          "elapsed_seconds": 0.044,
-          "error": null
-        },
-        {
-          "source": "Hugging Face Blog",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 908,
-          "elapsed_seconds": 0.152,
-          "error": null
-        },
-        {
-          "source": "AWS ML Blog",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 20,
-          "elapsed_seconds": 0.295,
-          "error": null
-        },
-        {
-          "source": "Mistral AI News",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 94,
-          "elapsed_seconds": 0.223,
-          "error": null
-        },
-        {
-          "source": "Google Research",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.676,
-          "error": null
-        },
-        {
-          "source": "Alibaba Qwen",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 59,
-          "elapsed_seconds": 0.32,
-          "error": null
-        },
-        {
-          "source": "ByteDance Seed",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 36,
-          "elapsed_seconds": 0.321,
-          "error": null
-        },
-        {
-          "source": "Zhipu GLM",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 8,
-          "elapsed_seconds": 0.326,
-          "error": null
-        },
-        {
-          "source": "DeepSeek",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.386,
-          "error": null
-        },
-        {
-          "source": "Baidu ERNIE",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 1,
-          "elapsed_seconds": 0.24,
-          "error": null
-        },
-        {
-          "source": "Tencent Hunyuan",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 34,
-          "elapsed_seconds": 0.263,
-          "error": null
-        },
-        {
-          "source": "Moonshot Kimi",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 15,
-          "elapsed_seconds": 0.304,
-          "error": null
-        },
-        {
-          "source": "MiniMax",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 54,
-          "elapsed_seconds": 0.275,
-          "error": null
-        },
-        {
-          "source": "StepFun",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 4,
-          "elapsed_seconds": 0.343,
-          "error": null
-        },
-        {
-          "source": "TechCrunch AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 20,
-          "elapsed_seconds": 0.067,
-          "error": null
-        },
-        {
-          "source": "MIT Technology Review AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 10,
-          "elapsed_seconds": 0.055,
-          "error": null
-        },
-        {
-          "source": "Reuters AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.47,
-          "error": null
-        },
-        {
-          "source": "The Verge AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 10,
-          "elapsed_seconds": 0.087,
-          "error": null
-        },
-        {
-          "source": "arXiv cs.AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 717,
-          "elapsed_seconds": 0.133,
-          "error": null
-        },
-        {
-          "source": "Wall Street Journal AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.518,
-          "error": null
-        },
-        {
-          "source": "arXiv cs.CL",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 353,
-          "elapsed_seconds": 0.375,
-          "error": null
-        },
-        {
-          "source": "New York Times AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.872,
-          "error": null
-        },
-        {
-          "source": "Financial Times AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 1.034,
-          "error": null
-        },
-        {
-          "source": "Bloomberg AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 1.0,
-          "error": null
-        },
-        {
-          "source": "Associated Press AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.906,
-          "error": null
-        },
-        {
-          "source": "Microsoft Research AI",
-          "country": "GLOBAL",
-          "status": "failed",
-          "items_returned": 0,
-          "elapsed_seconds": 18.067,
-          "error": "The read operation timed out"
-        },
-        {
-          "source": "Official China investigations search",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 189,
-          "elapsed_seconds": 1.225,
-          "error": null
-        }
-      ]
-    },
     {
       "checked_at": "2026-11-18T09:00:19.304575+00:00",
       "observations": [
@@ -27820,6 +26970,899 @@
           "status": "ok",
           "items_returned": 234,
           "elapsed_seconds": 1.481,
+          "error": null
+        }
+      ]
+    },
+    {
+      "checked_at": "2026-12-02T06:46:22.913221+00:00",
+      "observations": [
+        {
+          "source": "纽约时报",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 52,
+          "elapsed_seconds": 0.051,
+          "error": null
+        },
+        {
+          "source": "纽约时报-日本",
+          "country": "JP",
+          "status": "ok",
+          "items_returned": 10,
+          "elapsed_seconds": 0.09,
+          "error": null
+        },
+        {
+          "source": "联合早报",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 24,
+          "elapsed_seconds": 0.081,
+          "error": null
+        },
+        {
+          "source": "BBC中文",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 42,
+          "elapsed_seconds": 0.188,
+          "error": null
+        },
+        {
+          "source": "彭博社",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 20,
+          "elapsed_seconds": 0.202,
+          "error": null
+        },
+        {
+          "source": "卫报",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 45,
+          "elapsed_seconds": 0.073,
+          "error": null
+        },
+        {
+          "source": "BBC World",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 26,
+          "elapsed_seconds": 0.1,
+          "error": null
+        },
+        {
+          "source": "华尔街日报",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 20,
+          "elapsed_seconds": 0.246,
+          "error": null
+        },
+        {
+          "source": "WHO News",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 83,
+          "elapsed_seconds": 0.176,
+          "error": null
+        },
+        {
+          "source": "Japan Times",
+          "country": "JP",
+          "status": "ok",
+          "items_returned": 30,
+          "elapsed_seconds": 0.259,
+          "error": null
+        },
+        {
+          "source": "经济学人",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 300,
+          "elapsed_seconds": 0.106,
+          "error": null
+        },
+        {
+          "source": "中新网-即时",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 30,
+          "elapsed_seconds": 0.596,
+          "error": null
+        },
+        {
+          "source": "BBC UK",
+          "country": "GB",
+          "status": "ok",
+          "items_returned": 35,
+          "elapsed_seconds": 0.189,
+          "error": null
+        },
+        {
+          "source": "NPR",
+          "country": "US",
+          "status": "ok",
+          "items_returned": 10,
+          "elapsed_seconds": 0.291,
+          "error": null
+        },
+        {
+          "source": "NHK World",
+          "country": "JP",
+          "status": "ok",
+          "items_returned": 7,
+          "elapsed_seconds": 0.594,
+          "error": null
+        },
+        {
+          "source": "新华-时政",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 300,
+          "elapsed_seconds": 0.868,
+          "error": null
+        },
+        {
+          "source": "France24",
+          "country": "FR",
+          "status": "ok",
+          "items_returned": 24,
+          "elapsed_seconds": 0.313,
+          "error": null
+        },
+        {
+          "source": "半岛电视台",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 25,
+          "elapsed_seconds": 0.156,
+          "error": null
+        },
+        {
+          "source": "DW",
+          "country": "DE",
+          "status": "ok",
+          "items_returned": 146,
+          "elapsed_seconds": 0.285,
+          "error": null
+        },
+        {
+          "source": "金融时报",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 11,
+          "elapsed_seconds": 0.779,
+          "error": null
+        },
+        {
+          "source": "新华-国际",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 300,
+          "elapsed_seconds": 1.113,
+          "error": null
+        },
+        {
+          "source": "Reuters",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 0.301,
+          "error": "HTTP Error 429: Too Many Requests"
+        },
+        {
+          "source": "The Hindu National",
+          "country": "IN",
+          "status": "ok",
+          "items_returned": 60,
+          "elapsed_seconds": 0.159,
+          "error": null
+        },
+        {
+          "source": "The Hindu International",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 60,
+          "elapsed_seconds": 0.163,
+          "error": null
+        },
+        {
+          "source": "人民网-时政",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 1.366,
+          "error": null
+        },
+        {
+          "source": "Associated Press",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 0.375,
+          "error": "HTTP Error 429: Too Many Requests"
+        },
+        {
+          "source": "华盛顿邮报",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.604,
+          "error": null
+        },
+        {
+          "source": "Le Monde English",
+          "country": "FR",
+          "status": "ok",
+          "items_returned": 14,
+          "elapsed_seconds": 0.184,
+          "error": null
+        },
+        {
+          "source": "ABC Australia",
+          "country": "AU",
+          "status": "ok",
+          "items_returned": 25,
+          "elapsed_seconds": 0.244,
+          "error": null
+        },
+        {
+          "source": "CBC World",
+          "country": "CA",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.351,
+          "error": null
+        },
+        {
+          "source": "TASS",
+          "country": "RU",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.845,
+          "error": null
+        },
+        {
+          "source": "Reuters China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 0.321,
+          "error": "HTTP Error 429: Too Many Requests"
+        },
+        {
+          "source": "BBC China",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.432,
+          "error": null
+        },
+        {
+          "source": "South China Morning Post",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 50,
+          "elapsed_seconds": 0.559,
+          "error": null
+        },
+        {
+          "source": "New York Times China",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.455,
+          "error": null
+        },
+        {
+          "source": "Bloomberg China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 0.31,
+          "error": "HTTP Error 429: Too Many Requests"
+        },
+        {
+          "source": "Associated Press China",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.568,
+          "error": null
+        },
+        {
+          "source": "Wall Street Journal China",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.503,
+          "error": null
+        },
+        {
+          "source": "Financial Times China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 0.374,
+          "error": "HTTP Error 429: Too Many Requests"
+        },
+        {
+          "source": "Google News 美国 discovery",
+          "country": "US",
+          "status": "ok",
+          "items_returned": 24,
+          "elapsed_seconds": 0.315,
+          "error": null
+        },
+        {
+          "source": "The Economist China",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.427,
+          "error": null
+        },
+        {
+          "source": "Google News 英国 discovery",
+          "country": "GB",
+          "status": "ok",
+          "items_returned": 25,
+          "elapsed_seconds": 0.257,
+          "error": null
+        },
+        {
+          "source": "Google News 中国 discovery",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.396,
+          "error": null
+        },
+        {
+          "source": "The Guardian China",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.581,
+          "error": null
+        },
+        {
+          "source": "NPR China",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.588,
+          "error": null
+        },
+        {
+          "source": "Google News 法国 discovery",
+          "country": "FR",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 0.384,
+          "error": "HTTP Error 429: Too Many Requests"
+        },
+        {
+          "source": "Google News 德国 discovery",
+          "country": "DE",
+          "status": "ok",
+          "items_returned": 91,
+          "elapsed_seconds": 0.382,
+          "error": null
+        },
+        {
+          "source": "Yonhap",
+          "country": "KR",
+          "status": "ok",
+          "items_returned": 103,
+          "elapsed_seconds": 1.857,
+          "error": null
+        },
+        {
+          "source": "Google News 俄罗斯 discovery",
+          "country": "RU",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.425,
+          "error": null
+        },
+        {
+          "source": "Google News 日本 discovery",
+          "country": "JP",
+          "status": "ok",
+          "items_returned": 91,
+          "elapsed_seconds": 0.46,
+          "error": null
+        },
+        {
+          "source": "Google News 印度 discovery",
+          "country": "IN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.466,
+          "error": null
+        },
+        {
+          "source": "Google News 巴西 discovery",
+          "country": "BR",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.484,
+          "error": null
+        },
+        {
+          "source": "Google News 沙特阿拉伯 discovery",
+          "country": "SA",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.402,
+          "error": null
+        },
+        {
+          "source": "Anadolu World",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 30,
+          "elapsed_seconds": 1.822,
+          "error": null
+        },
+        {
+          "source": "Google News 韩国 discovery",
+          "country": "KR",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.464,
+          "error": null
+        },
+        {
+          "source": "Google News 加拿大 discovery",
+          "country": "CA",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.43,
+          "error": null
+        },
+        {
+          "source": "Google News 澳大利亚 discovery",
+          "country": "AU",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.471,
+          "error": null
+        },
+        {
+          "source": "Google News 印度尼西亚 discovery",
+          "country": "ID",
+          "status": "ok",
+          "items_returned": 52,
+          "elapsed_seconds": 0.361,
+          "error": null
+        },
+        {
+          "source": "Google News 意大利 discovery",
+          "country": "IT",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.439,
+          "error": null
+        },
+        {
+          "source": "Google News 乌克兰 discovery",
+          "country": "UA",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.537,
+          "error": null
+        },
+        {
+          "source": "Google News 阿联酋 discovery",
+          "country": "AE",
+          "status": "ok",
+          "items_returned": 27,
+          "elapsed_seconds": 0.362,
+          "error": null
+        },
+        {
+          "source": "Google News 墨西哥 discovery",
+          "country": "MX",
+          "status": "ok",
+          "items_returned": 75,
+          "elapsed_seconds": 0.394,
+          "error": null
+        },
+        {
+          "source": "Google News 土耳其 discovery",
+          "country": "TR",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.51,
+          "error": null
+        },
+        {
+          "source": "Google News 瑞士 discovery",
+          "country": "CH",
+          "status": "ok",
+          "items_returned": 59,
+          "elapsed_seconds": 0.304,
+          "error": null
+        },
+        {
+          "source": "Google News 伊朗 discovery",
+          "country": "IR",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.429,
+          "error": null
+        },
+        {
+          "source": "Google News 新加坡 discovery",
+          "country": "SG",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.485,
+          "error": null
+        },
+        {
+          "source": "Google News 荷兰 discovery",
+          "country": "NL",
+          "status": "ok",
+          "items_returned": 78,
+          "elapsed_seconds": 0.469,
+          "error": null
+        },
+        {
+          "source": "Google News 南非 discovery",
+          "country": "ZA",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.551,
+          "error": null
+        },
+        {
+          "source": "Google News 埃及 discovery",
+          "country": "EG",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.438,
+          "error": null
+        },
+        {
+          "source": "Google News 西班牙 discovery",
+          "country": "ES",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.53,
+          "error": null
+        },
+        {
+          "source": "Google News 以色列 discovery",
+          "country": "IL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.648,
+          "error": null
+        },
+        {
+          "source": "Google News 尼日利亚 discovery",
+          "country": "NG",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.534,
+          "error": null
+        },
+        {
+          "source": "Google News 波兰 discovery",
+          "country": "PL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 0.337,
+          "error": "HTTP Error 429: Too Many Requests"
+        },
+        {
+          "source": "Google News 阿根廷 discovery",
+          "country": "AR",
+          "status": "ok",
+          "items_returned": 95,
+          "elapsed_seconds": 0.549,
+          "error": null
+        },
+        {
+          "source": "Google AI Blog",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 20,
+          "elapsed_seconds": 0.201,
+          "error": null
+        },
+        {
+          "source": "小互 AI 解读",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 704,
+          "elapsed_seconds": 0.334,
+          "error": null
+        },
+        {
+          "source": "OpenAI News",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 1434,
+          "elapsed_seconds": 0.341,
+          "error": null
+        },
+        {
+          "source": "Google DeepMind",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 9,
+          "elapsed_seconds": 0.267,
+          "error": null
+        },
+        {
+          "source": "Anthropic News Watch",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 4,
+          "elapsed_seconds": 0.222,
+          "error": null
+        },
+        {
+          "source": "NVIDIA AI Blog",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 18,
+          "elapsed_seconds": 0.26,
+          "error": null
+        },
+        {
+          "source": "Microsoft AI Blog",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 10,
+          "elapsed_seconds": 0.197,
+          "error": null
+        },
+        {
+          "source": "Meta AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 20,
+          "elapsed_seconds": 0.35,
+          "error": null
+        },
+        {
+          "source": "Google News 越南 discovery",
+          "country": "VN",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.658,
+          "error": null
+        },
+        {
+          "source": "Microsoft Research AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 10,
+          "elapsed_seconds": 0.208,
+          "error": null
+        },
+        {
+          "source": "NVIDIA Developer AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.321,
+          "error": null
+        },
+        {
+          "source": "Apple ML Research",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 10,
+          "elapsed_seconds": 0.104,
+          "error": null
+        },
+        {
+          "source": "Mistral AI News",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 96,
+          "elapsed_seconds": 0.128,
+          "error": null
+        },
+        {
+          "source": "Hugging Face Blog",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 922,
+          "elapsed_seconds": 0.157,
+          "error": null
+        },
+        {
+          "source": "AWS ML Blog",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 20,
+          "elapsed_seconds": 0.296,
+          "error": null
+        },
+        {
+          "source": "Google Research",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.652,
+          "error": null
+        },
+        {
+          "source": "ByteDance Seed",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 27,
+          "elapsed_seconds": 0.263,
+          "error": null
+        },
+        {
+          "source": "Baidu ERNIE",
+          "country": "GLOBAL",
+          "status": "empty",
+          "items_returned": 0,
+          "elapsed_seconds": 0.204,
+          "error": null
+        },
+        {
+          "source": "Alibaba Qwen",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 90,
+          "elapsed_seconds": 0.333,
+          "error": null
+        },
+        {
+          "source": "Moonshot Kimi",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 15,
+          "elapsed_seconds": 0.249,
+          "error": null
+        },
+        {
+          "source": "Zhipu GLM",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 9,
+          "elapsed_seconds": 0.322,
+          "error": null
+        },
+        {
+          "source": "DeepSeek",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.424,
+          "error": null
+        },
+        {
+          "source": "Tencent Hunyuan",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 64,
+          "elapsed_seconds": 0.347,
+          "error": null
+        },
+        {
+          "source": "StepFun",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 4,
+          "elapsed_seconds": 0.203,
+          "error": null
+        },
+        {
+          "source": "TechCrunch AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 20,
+          "elapsed_seconds": 0.068,
+          "error": null
+        },
+        {
+          "source": "MiniMax",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 93,
+          "elapsed_seconds": 0.378,
+          "error": null
+        },
+        {
+          "source": "MIT Technology Review AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 10,
+          "elapsed_seconds": 0.069,
+          "error": null
+        },
+        {
+          "source": "The Verge AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 10,
+          "elapsed_seconds": 0.043,
+          "error": null
+        },
+        {
+          "source": "Reuters AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.415,
+          "error": null
+        },
+        {
+          "source": "New York Times AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.454,
+          "error": null
+        },
+        {
+          "source": "Financial Times AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.501,
+          "error": null
+        },
+        {
+          "source": "Wall Street Journal AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.432,
+          "error": null
+        },
+        {
+          "source": "Bloomberg AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.452,
+          "error": null
+        },
+        {
+          "source": "arXiv cs.CL",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 239,
+          "elapsed_seconds": 0.283,
+          "error": null
+        },
+        {
+          "source": "arXiv cs.AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 581,
+          "elapsed_seconds": 0.504,
+          "error": null
+        },
+        {
+          "source": "Associated Press AI",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 100,
+          "elapsed_seconds": 0.76,
+          "error": null
+        },
+        {
+          "source": "Official China investigations search",
+          "country": "CN",
+          "status": "ok",
+          "items_returned": 208,
+          "elapsed_seconds": 1.113,
           "error": null
         }
       ]
