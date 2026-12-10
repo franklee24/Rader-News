@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T23:58:58.396026+00:00",
-  "generated_beijing": "2026-12-10 07:59",
+  "generated_at": "2026-12-10T00:03:30.211168+00:00",
+  "generated_beijing": "2026-12-10 08:03",
   "window_hours": 24,
   "version": "V24.0",
   "source_mode": "multi-source-event-first-direct-rss",
@@ -62,6 +62,46 @@
             "title_zh": "伊朗宣布公共假期以节省天然气并阻止流感爆发 - 华盛顿邮报"
           },
           {
+            "id": "78fb9609322b07ca",
+            "title": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal - Reuters",
+            "published_at": "2026-12-09T17:46:01+00:00",
+            "code": "US",
+            "event_country": "美国",
+            "sources": [
+              {
+                "source": "Reuters",
+                "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
+                "published_at": "2026-12-09T17:46:01+00:00",
+                "description": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal Reuters"
+              },
+              {
+                "source": "Google News 沙特阿拉伯 discovery",
+                "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
+                "published_at": "2026-12-09T17:46:01+00:00",
+                "description": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal Reuters"
+              }
+            ],
+            "source": "Reuters",
+            "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
+            "source_count": 2,
+            "source_names": [
+              "Reuters",
+              "Google News 沙特阿拉伯 discovery"
+            ],
+            "source_authority": 98,
+            "summary": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal Reuters",
+            "category": "能源",
+            "domestic_score": 38,
+            "importance": 75,
+            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "重要事件",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "美国参议院以微弱优势拒绝阻止特朗普沙特核协议的提议 - 路透"
+          },
+          {
             "id": "cd8bfb63d5a1e15f",
             "title": "美国追加制裁 贝森特：伊朗经济正加速崩溃",
             "published_at": "2026-12-09T15:15:06+00:00",
@@ -92,39 +132,6 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "重要事件",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证"
-          },
-          {
-            "id": "78fb9609322b07ca",
-            "title": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal - Reuters",
-            "published_at": "2026-12-09T17:46:01+00:00",
-            "code": "US",
-            "event_country": "美国",
-            "sources": [
-              {
-                "source": "Reuters",
-                "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
-                "published_at": "2026-12-09T17:46:01+00:00",
-                "description": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal Reuters"
-              }
-            ],
-            "source": "Reuters",
-            "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Reuters"
-            ],
-            "source_authority": 98,
-            "summary": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal Reuters",
-            "category": "能源",
-            "domestic_score": 38,
-            "importance": 72,
-            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "重要事件",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "美国参议院以微弱优势拒绝阻止特朗普沙特核协议的提议 - 路透"
           },
           {
             "id": "bd2f2f38bcaeef28",
@@ -175,14 +182,14 @@
             "sources": [
               {
                 "source": "Google News 乌克兰 discovery",
-                "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNTRxbUJJREZXUXpzM2dFQ1hFRU5MbldYYzlhUHZJMW9MUnIxQUo5MHREblg0eGhwUzRGNnpGR0k1aTh1WFhSY3ZPOE9iRlJKQkVEcFFuSy1pMXU1ai1FMk1hVkNNVDlWSGd4UEJuNGRjeW8wenhNd25jemFDQlNRTlg0WQ?oc=5",
+                "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNTRxbUJJREZXUXpzM2dFQ1hFRU5MbldYYzlhUHZJMW9MUnIxQUo5MHREblg0eGhwUzRGNnpGR0k1aTh1WFhSY3ZPOE9iRlJKQkVEcFFuSy1pMXU1ai1FMk1hVkNNVDlWSGd4UEJuNGRjeW8wenhNd25jemFDQlNRTlg0WdIBhgFBVV95cUxPOHhTUDRET2luMkk0eUZVS3FodkZ1YVFXUUdaMnc3MDk4SUNKTnVKRmk4aHVXTWNEWjdJdEtMZThYYWwwUU5FdHJBNG9hYzdDcERVMDFYSFBCQ0J3WnAwQ2NkQmpLRlEzMGtUcUNGS3VDMUNzelVzY2VLV0RaNDVCNFNKcTk3UQ?oc=5",
                 "published_at": "2026-12-09T22:59:13+00:00",
                 "description": "Rubio Warns Ukraine War May Drag On, Defends Trump’s Russia Strategy Radio Free Europe/Radio Liberty"
               }
             ],
             "source": "Google News 乌克兰 discovery",
-            "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNTRxbUJJREZXUXpzM2dFQ1hFRU5MbldYYzlhUHZJMW9MUnIxQUo5MHREblg0eGhwUzRGNnpGR0k1aTh1WFhSY3ZPOE9iRlJKQkVEcFFuSy1pMXU1ai1FMk1hVkNNVDlWSGd4UEJuNGRjeW8wenhNd25jemFDQlNRTlg0WQ?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNTRxbUJJREZXUXpzM2dFQ1hFRU5MbldYYzlhUHZJMW9MUnIxQUo5MHREblg0eGhwUzRGNnpGR0k1aTh1WFhSY3ZPOE9iRlJKQkVEcFFuSy1pMXU1ai1FMk1hVkNNVDlWSGd4UEJuNGRjeW8wenhNd25jemFDQlNRTlg0WQ?oc=5",
+            "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNTRxbUJJREZXUXpzM2dFQ1hFRU5MbldYYzlhUHZJMW9MUnIxQUo5MHREblg0eGhwUzRGNnpGR0k1aTh1WFhSY3ZPOE9iRlJKQkVEcFFuSy1pMXU1ai1FMk1hVkNNVDlWSGd4UEJuNGRjeW8wenhNd25jemFDQlNRTlg0WdIBhgFBVV95cUxPOHhTUDRET2luMkk0eUZVS3FodkZ1YVFXUUdaMnc3MDk4SUNKTnVKRmk4aHVXTWNEWjdJdEtMZThYYWwwUU5FdHJBNG9hYzdDcERVMDFYSFBCQ0J3WnAwQ2NkQmpLRlEzMGtUcUNGS3VDMUNzelVzY2VLV0RaNDVCNFNKcTk3UQ?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNTRxbUJJREZXUXpzM2dFQ1hFRU5MbldYYzlhUHZJMW9MUnIxQUo5MHREblg0eGhwUzRGNnpGR0k1aTh1WFhSY3ZPOE9iRlJKQkVEcFFuSy1pMXU1ai1FMk1hVkNNVDlWSGd4UEJuNGRjeW8wenhNd25jemFDQlNRTlg0WdIBhgFBVV95cUxPOHhTUDRET2luMkk0eUZVS3FodkZ1YVFXUUdaMnc3MDk4SUNKTnVKRmk4aHVXTWNEWjdJdEtMZThYYWwwUU5FdHJBNG9hYzdDcERVMDFYSFBCQ0J3WnAwQ2NkQmpLRlEzMGtUcUNGS3VDMUNzelVzY2VLV0RaNDVCNFNKcTk3UQ?oc=5",
             "source_count": 1,
             "source_names": [
               "Google News 乌克兰 discovery"
@@ -231,39 +238,6 @@
             "importance_level": "重要事件",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "众议院挫败众议员艾尔·格林就伊朗战争弹劾特朗普的最后努力 - 《纽约邮报》"
-          },
-          {
-            "id": "422c52b34d277862",
-            "title": "Rep. Jason Crow introduces NDAA amendment to halt funding for Iran war - Washington Examiner",
-            "published_at": "2026-12-09T22:46:55+00:00",
-            "code": "US",
-            "event_country": "美国",
-            "sources": [
-              {
-                "source": "Google News 伊朗 discovery",
-                "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPenR5c3BLeThxMGNCdnMzNm5LQlJCajVJWUJ2VG1LMHo1UGxkQTVaZy12aHNVSHdELU5UNmRmaHJHUk5IMW1LZUtuR1BEdUpMUnhLdFBCOXYyZmlRVGt1d3d1XzVDVGo2TDBCSW1hUFNIa2VXZEZVbVNTVGJLdzhISGM5b2ozamxOd0lkUFhhd2VCOWFrY3pMYmdUal9GY2lvbkpNeg?oc=5",
-                "published_at": "2026-12-09T22:46:55+00:00",
-                "description": "Rep. Jason Crow introduces NDAA amendment to halt funding for Iran war Washington Examiner"
-              }
-            ],
-            "source": "Google News 伊朗 discovery",
-            "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPenR5c3BLeThxMGNCdnMzNm5LQlJCajVJWUJ2VG1LMHo1UGxkQTVaZy12aHNVSHdELU5UNmRmaHJHUk5IMW1LZUtuR1BEdUpMUnhLdFBCOXYyZmlRVGt1d3d1XzVDVGo2TDBCSW1hUFNIa2VXZEZVbVNTVGJLdzhISGM5b2ozamxOd0lkUFhhd2VCOWFrY3pMYmdUal9GY2lvbkpNeg?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPenR5c3BLeThxMGNCdnMzNm5LQlJCajVJWUJ2VG1LMHo1UGxkQTVaZy12aHNVSHdELU5UNmRmaHJHUk5IMW1LZUtuR1BEdUpMUnhLdFBCOXYyZmlRVGt1d3d1XzVDVGo2TDBCSW1hUFNIa2VXZEZVbVNTVGJLdzhISGM5b2ozamxOd0lkUFhhd2VCOWFrY3pMYmdUal9GY2lvbkpNeg?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 伊朗 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "Rep. Jason Crow introduces NDAA amendment to halt funding for Iran war Washington Examiner",
-            "category": "国防安全",
-            "domestic_score": 38,
-            "importance": 71,
-            "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "重要事件",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "众议员贾森·克劳提出《国防授权法案》修正案以停止为伊朗战争提供资金 - 华盛顿观察家报"
           },
           {
             "id": "4bd3db99bb3564f1",
@@ -535,6 +509,39 @@
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "特朗普在白宫光明节派对上调侃美国袭击伊朗镐山核设施 - 以色列时报"
+          },
+          {
+            "id": "90f00a55ca999fb6",
+            "title": "Republicans Vote Against Blocking Trump’s Nuclear Deal With Saudi Arabia - Truthout",
+            "published_at": "2026-12-09T20:21:23+00:00",
+            "code": "US",
+            "event_country": "美国",
+            "sources": [
+              {
+                "source": "Google News 沙特阿拉伯 discovery",
+                "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPQlNydE1DaHI5R2JVeVVFNXpqSVZ3ZG1lVVBHMVlyQlNFX3FLZ2ExS2FBVXNkR2pjS1EzTXp5Vi0yWmJMVzQ0UnRXb0wwZ2NCZEFLd2M4aFV2QkM4bnREQVZ4QjlycUlVYWdNdHoyY2JNOUdxdFNJLTJNbERuWE84d18yQ1RHTzh6XzBIRm5XbjlhcWx4UHBDemlSbjJUS09hMmM4Qw?oc=5",
+                "published_at": "2026-12-09T20:21:23+00:00",
+                "description": "Republicans Vote Against Blocking Trump’s Nuclear Deal With Saudi Arabia Truthout"
+              }
+            ],
+            "source": "Google News 沙特阿拉伯 discovery",
+            "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPQlNydE1DaHI5R2JVeVVFNXpqSVZ3ZG1lVVBHMVlyQlNFX3FLZ2ExS2FBVXNkR2pjS1EzTXp5Vi0yWmJMVzQ0UnRXb0wwZ2NCZEFLd2M4aFV2QkM4bnREQVZ4QjlycUlVYWdNdHoyY2JNOUdxdFNJLTJNbERuWE84d18yQ1RHTzh6XzBIRm5XbjlhcWx4UHBDemlSbjJUS09hMmM4Qw?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPQlNydE1DaHI5R2JVeVVFNXpqSVZ3ZG1lVVBHMVlyQlNFX3FLZ2ExS2FBVXNkR2pjS1EzTXp5Vi0yWmJMVzQ0UnRXb0wwZ2NCZEFLd2M4aFV2QkM4bnREQVZ4QjlycUlVYWdNdHoyY2JNOUdxdFNJLTJNbERuWE84d18yQ1RHTzh6XzBIRm5XbjlhcWx4UHBDemlSbjJUS09hMmM4Qw?oc=5",
+            "source_count": 1,
+            "source_names": [
+              "Google News 沙特阿拉伯 discovery"
+            ],
+            "source_authority": 55,
+            "summary": "Republicans Vote Against Blocking Trump’s Nuclear Deal With Saudi Arabia Truthout",
+            "category": "能源",
+            "domestic_score": 38,
+            "importance": 68,
+            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "值得关注",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "共和党人投票反对阻止特朗普与沙特阿拉伯的核协议 - Truthout"
           },
           {
             "id": "1e8ba7d195f565a1",
@@ -816,39 +823,6 @@
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "随着中国扩大军事实力，美国和澳大利亚进行秘密高超音速导弹试验 - 福克斯新闻"
-          },
-          {
-            "id": "803aec7e247a4548",
-            "title": "North Korea launches suspected missile days after Kim Jong Un’s historic state visit to China - New York Post",
-            "published_at": "2026-12-09T10:46:00+00:00",
-            "code": "CN",
-            "event_country": "中国",
-            "sources": [
-              {
-                "source": "Google News 韩国 discovery",
-                "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNT2RMTUZ5QS1STXAzREdxTmotNmZJZDVPX2dyaFc2dU41NHJIaW1yMVpCV2F3NkU0TFVOMkV6Umw4VUlQaVlNN0F3N2RBMmdlQURCc3Foc0ZaaHViVnZ1QXRpOXZab1JHOFBjZnhxWjl4b2VCQzgtTUx3NmprMVowOEFRTmhxMXVKVzdUeDlqT1diakFGNGZBaXMwYVJTRXFGNmFLNTR5TWlWUWc2djhOV3VBb3d1WnlsLVMwUEY4Y3NhRDQ?oc=5",
-                "published_at": "2026-12-09T10:46:00+00:00",
-                "description": "North Korea launches suspected missile days after Kim Jong Un’s historic state visit to China New York Post"
-              }
-            ],
-            "source": "Google News 韩国 discovery",
-            "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNT2RMTUZ5QS1STXAzREdxTmotNmZJZDVPX2dyaFc2dU41NHJIaW1yMVpCV2F3NkU0TFVOMkV6Umw4VUlQaVlNN0F3N2RBMmdlQURCc3Foc0ZaaHViVnZ1QXRpOXZab1JHOFBjZnhxWjl4b2VCQzgtTUx3NmprMVowOEFRTmhxMXVKVzdUeDlqT1diakFGNGZBaXMwYVJTRXFGNmFLNTR5TWlWUWc2djhOV3VBb3d1WnlsLVMwUEY4Y3NhRDQ?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNT2RMTUZ5QS1STXAzREdxTmotNmZJZDVPX2dyaFc2dU41NHJIaW1yMVpCV2F3NkU0TFVOMkV6Umw4VUlQaVlNN0F3N2RBMmdlQURCc3Foc0ZaaHViVnZ1QXRpOXZab1JHOFBjZnhxWjl4b2VCQzgtTUx3NmprMVowOEFRTmhxMXVKVzdUeDlqT1diakFGNGZBaXMwYVJTRXFGNmFLNTR5TWlWUWc2djhOV3VBb3d1WnlsLVMwUEY4Y3NhRDQ?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 韩国 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "North Korea launches suspected missile days after Kim Jong Un’s historic state visit to China New York Post",
-            "category": "国防安全",
-            "domestic_score": 38,
-            "importance": 65,
-            "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "值得关注",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "金正恩对中国进行历史性国事访问几天后，朝鲜发射了疑似导弹 - 《纽约邮报》"
           },
           {
             "id": "2d8b37f2780b6f13",
@@ -1405,6 +1379,46 @@
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "债务固定忽视了中国作为发展伙伴的日益成熟的角色"
+          },
+          {
+            "id": "1213870b12b47865",
+            "title": "China’s Producer Inflation Cools for First Time in Four Months - Bloomberg",
+            "published_at": "2026-12-09T08:28:39+00:00",
+            "code": "CN",
+            "event_country": "中国",
+            "sources": [
+              {
+                "source": "Bloomberg China",
+                "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQMkVVcUFhY2hkU1JUdWkzSmZZam9FeGxKb0huZWN5ZjZpd21oMXlBYlVPOUg4Qk5OdHZXZDI4WS1YSm9wRjQxUHpFYWRBc3g1YVNTWU5NdFZ5bGIyZmx6TVVMOW9IOEdHb1NDeDZtWjY3S2RqUG01SkZmaUk1VEVVTHBrMUJ4REpLb01NRENnOGRTcVpuTXlvTWE0MS1sYmRIVnJab191U0gwNGREUkpyN0ZVMA?oc=5",
+                "published_at": "2026-12-09T08:28:39+00:00",
+                "description": "China’s Producer Inflation Cools for First Time in Four Months Bloomberg"
+              },
+              {
+                "source": "Japan Times",
+                "link": "https://www.japantimes.co.jp/business/2026/12/09/china-producer-price-ease/",
+                "published_at": "2026-12-09T03:42:00+00:00",
+                "description": "The development reverses a monthslong trend as global energy costs have soared in response to the Middle East conflict."
+              }
+            ],
+            "source": "Bloomberg China",
+            "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQMkVVcUFhY2hkU1JUdWkzSmZZam9FeGxKb0huZWN5ZjZpd21oMXlBYlVPOUg4Qk5OdHZXZDI4WS1YSm9wRjQxUHpFYWRBc3g1YVNTWU5NdFZ5bGIyZmx6TVVMOW9IOEdHb1NDeDZtWjY3S2RqUG01SkZmaUk1VEVVTHBrMUJ4REpLb01NRENnOGRTcVpuTXlvTWE0MS1sYmRIVnJab191U0gwNGREUkpyN0ZVMA?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQMkVVcUFhY2hkU1JUdWkzSmZZam9FeGxKb0huZWN5ZjZpd21oMXlBYlVPOUg4Qk5OdHZXZDI4WS1YSm9wRjQxUHpFYWRBc3g1YVNTWU5NdFZ5bGIyZmx6TVVMOW9IOEdHb1NDeDZtWjY3S2RqUG01SkZmaUk1VEVVTHBrMUJ4REpLb01NRENnOGRTcVpuTXlvTWE0MS1sYmRIVnJab191U0gwNGREUkpyN0ZVMA?oc=5",
+            "source_count": 2,
+            "source_names": [
+              "Bloomberg China",
+              "Japan Times"
+            ],
+            "source_authority": 96,
+            "summary": "China’s Producer Inflation Cools for First Time in Four Months Bloomberg",
+            "category": "宏观经济",
+            "domestic_score": 30,
+            "importance": 52,
+            "why_important": "涉及宏观经济，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "中国生产者通胀四个月来首次降温 - 彭博社"
           }
         ]
       },
@@ -1807,7 +1821,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "联合国在取代古特雷斯的角逐中陷入僵局"
+            "title_zh": "联合国继任古特雷斯之争陷入僵局"
           },
           {
             "id": "087e1ed6cae24001",
@@ -2431,7 +2445,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "马克龙表示，法国将再建造八座 EDF 反应堆，使其核能复兴达到 14 座 EPR2 反应堆"
+            "title_zh": "马克龙表示，法国将再建造八座 EDF 反应堆，核复兴计划将达到 14 座 EPR2 反应堆"
           },
           {
             "id": "619d983bcdafd73f",
@@ -2564,39 +2578,6 @@
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "法国确认计划在四个地点建造八座新核反应堆 - RFI"
-          },
-          {
-            "id": "2118afe0ab1c2acd",
-            "title": "France Pursues Construction of Eight More Reactors in ‘Nuclear Renaissance’ - 파이낸셜뉴스",
-            "published_at": "2026-12-09T06:50:43+00:00",
-            "code": "FR",
-            "event_country": "法国",
-            "sources": [
-              {
-                "source": "Google News 法国 discovery",
-                "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1PRjZrMTFoSTVkVVl2ZUZPV25UQ1pITXEzQzNzd0dLbThLRGRKamVlTjRxeXdJUW9zT0dLRU41eVJzTlRHME96MmEwNzFyc2VLd2hjQ3drRGc?oc=5",
-                "published_at": "2026-12-09T06:50:43+00:00",
-                "description": "France Pursues Construction of Eight More Reactors in ‘Nuclear Renaissance’ 파이낸셜뉴스"
-              }
-            ],
-            "source": "Google News 法国 discovery",
-            "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1PRjZrMTFoSTVkVVl2ZUZPV25UQ1pITXEzQzNzd0dLbThLRGRKamVlTjRxeXdJUW9zT0dLRU41eVJzTlRHME96MmEwNzFyc2VLd2hjQ3drRGc?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1PRjZrMTFoSTVkVVl2ZUZPV25UQ1pITXEzQzNzd0dLbThLRGRKamVlTjRxeXdJUW9zT0dLRU41eVJzTlRHME96MmEwNzFyc2VLd2hjQ3drRGc?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 法国 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "France Pursues Construction of Eight More Reactors in ‘Nuclear Renaissance’ 파이낸셜뉴스",
-            "category": "能源",
-            "domestic_score": 38,
-            "importance": 65,
-            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "值得关注",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "法国在“核复兴”中寻求再建造八座反应堆"
           },
           {
             "id": "8f6985b3fbd4351a",
@@ -2762,6 +2743,39 @@
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "2027 年总统选举：迫于压力，马克龙暗示可能更改有争议的投票日期"
+          },
+          {
+            "id": "649689816cef34ce",
+            "title": "Deadly Attacks on Journalists Fall Worldwide although Protest-Related Violence Surges in France - Tasnim",
+            "published_at": "2026-12-09T08:06:46+00:00",
+            "code": "FR",
+            "event_country": "法国",
+            "sources": [
+              {
+                "source": "Google News 法国 discovery",
+                "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDctUlpKdS0tdmk3YkhqXzAyUmhIUWhtT1lBY2VlUjFkRkFqaUtaOWFoczdQcjdLbUpnX0F5anU0eThxUmI0UUtvSU1EYTVXM0p4c2NmeGNaSlpfckZWcTZjQU9VaGFDRjdKLUtuUDZ2NTJlR0d5RjJULXpESE9xYmpsb2hxUzVCbXJCeTVqcjRqeWZldTA4Q29YbkRuTHFBbDZZRVZScFpBTnZ3bGl5d2hSSmZHaWlOWUF3RFYzQzB0S1FTS09uLXBucy1xa3ZQaFRUZ2g2NlBrN2F6UnNuLVNR0gHnAUFVX3lxTFBHS1FqOHp2czBrblNfY0VWLTVRYjBnbUpfeFhzMVFsMFIzOS1Oa0ZiekRWTlhFRHJMZnVqaUVQcFI3ZGtxZXUtVUZhemwxeFVwQmJYdkhzblVlRkMxVG9rYUhmU1lMRUExb0dlNGs5Q2MzZnJzN1p5MTI5bzdGZG9GNjY2VG05b0s5VDhDcU9hR3I5VjJreWJ0OV9KekUyUzA4V0R5dXBfcXB2dWFBUWVZTXlJX1NSZ3AySXRyZzVpVXdwbUdhS3lkZFV5dnlTcTVuUjQxUXBlMWJwd2pnSnMyelJWbjRLbw?oc=5",
+                "published_at": "2026-12-09T08:06:46+00:00",
+                "description": "Deadly Attacks on Journalists Fall Worldwide although Protest-Related Violence Surges in France Tasnim"
+              }
+            ],
+            "source": "Google News 法国 discovery",
+            "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDctUlpKdS0tdmk3YkhqXzAyUmhIUWhtT1lBY2VlUjFkRkFqaUtaOWFoczdQcjdLbUpnX0F5anU0eThxUmI0UUtvSU1EYTVXM0p4c2NmeGNaSlpfckZWcTZjQU9VaGFDRjdKLUtuUDZ2NTJlR0d5RjJULXpESE9xYmpsb2hxUzVCbXJCeTVqcjRqeWZldTA4Q29YbkRuTHFBbDZZRVZScFpBTnZ3bGl5d2hSSmZHaWlOWUF3RFYzQzB0S1FTS09uLXBucy1xa3ZQaFRUZ2g2NlBrN2F6UnNuLVNR0gHnAUFVX3lxTFBHS1FqOHp2czBrblNfY0VWLTVRYjBnbUpfeFhzMVFsMFIzOS1Oa0ZiekRWTlhFRHJMZnVqaUVQcFI3ZGtxZXUtVUZhemwxeFVwQmJYdkhzblVlRkMxVG9rYUhmU1lMRUExb0dlNGs5Q2MzZnJzN1p5MTI5bzdGZG9GNjY2VG05b0s5VDhDcU9hR3I5VjJreWJ0OV9KekUyUzA4V0R5dXBfcXB2dWFBUWVZTXlJX1NSZ3AySXRyZzVpVXdwbUdhS3lkZFV5dnlTcTVuUjQxUXBlMWJwd2pnSnMyelJWbjRLbw?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNUDctUlpKdS0tdmk3YkhqXzAyUmhIUWhtT1lBY2VlUjFkRkFqaUtaOWFoczdQcjdLbUpnX0F5anU0eThxUmI0UUtvSU1EYTVXM0p4c2NmeGNaSlpfckZWcTZjQU9VaGFDRjdKLUtuUDZ2NTJlR0d5RjJULXpESE9xYmpsb2hxUzVCbXJCeTVqcjRqeWZldTA4Q29YbkRuTHFBbDZZRVZScFpBTnZ3bGl5d2hSSmZHaWlOWUF3RFYzQzB0S1FTS09uLXBucy1xa3ZQaFRUZ2g2NlBrN2F6UnNuLVNR0gHnAUFVX3lxTFBHS1FqOHp2czBrblNfY0VWLTVRYjBnbUpfeFhzMVFsMFIzOS1Oa0ZiekRWTlhFRHJMZnVqaUVQcFI3ZGtxZXUtVUZhemwxeFVwQmJYdkhzblVlRkMxVG9rYUhmU1lMRUExb0dlNGs5Q2MzZnJzN1p5MTI5bzdGZG9GNjY2VG05b0s5VDhDcU9hR3I5VjJreWJ0OV9KekUyUzA4V0R5dXBfcXB2dWFBUWVZTXlJX1NSZ3AySXRyZzVpVXdwbUdhS3lkZFV5dnlTcTVuUjQxUXBlMWJwd2pnSnMyelJWbjRLbw?oc=5",
+            "source_count": 1,
+            "source_names": [
+              "Google News 中国 discovery"
+            ],
+            "source_authority": 55,
+            "summary": "Deadly Attacks on Journalists Fall Worldwide although Protest-Related Violence Surges in France Tasnim",
+            "category": "国防安全",
+            "domestic_score": 38,
+            "importance": 60,
+            "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "值得关注",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "尽管法国抗议相关暴力激增，但全球针对记者的致命袭击有所减少 - 塔斯尼姆"
           }
         ]
       },
@@ -3300,6 +3314,39 @@
             "title_zh": "萨克森-安哈特州的德国选择党政府：它有多极右？"
           },
           {
+            "id": "2c46952d1f8c804c",
+            "title": "2027 French presidential election: Center-right candidate Philippe visits Germany to defend bilateral ties",
+            "published_at": "2026-12-09T15:43:54+00:00",
+            "code": "DE",
+            "event_country": "德国",
+            "sources": [
+              {
+                "source": "Le Monde English",
+                "link": "https://www.lemonde.fr/en/politics/article/2026/12/09/2027-french-presidential-election-center-right-candidate-philippe-visits-germany-to-defend-bilateral-ties_6799762_5.html",
+                "published_at": "2026-12-09T15:43:54+00:00",
+                "description": "While the far right and radical left criticize Berlin, Edouard Philippe, a German speaker, is set to visit the German ca"
+              }
+            ],
+            "source": "Le Monde English",
+            "url": "https://www.lemonde.fr/en/politics/article/2026/12/09/2027-french-presidential-election-center-right-candidate-philippe-visits-germany-to-defend-bilateral-ties_6799762_5.html",
+            "source_url": "https://www.lemonde.fr/en/politics/article/2026/12/09/2027-french-presidential-election-center-right-candidate-philippe-visits-germany-to-defend-bilateral-ties_6799762_5.html",
+            "source_count": 1,
+            "source_names": [
+              "Le Monde English"
+            ],
+            "source_authority": 90,
+            "summary": "While the far right and radical left criticize Berlin, Edouard Philippe, a German speaker, is set to visit the German capital on December 10. He advocates reinforcing ties between ",
+            "category": "政治",
+            "domestic_score": 38,
+            "importance": 53,
+            "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "2027 年法国总统选举：中右翼候选人菲利普访问德国捍卫双边关系"
+          },
+          {
             "id": "6c7377c096e48888",
             "title": "Turkish Cypriot election result boosts federal camp ahead of UN talks",
             "published_at": "2026-12-09T15:04:00+00:00",
@@ -3397,39 +3444,6 @@
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "德国选择党候选人乌尔里希·西格蒙德赢得德国选举 - BBC"
-          },
-          {
-            "id": "6b4f9c26925c3bce",
-            "title": "Merz furiously denies own party helped AfD seize power in Saxony-Anhalt",
-            "published_at": "2026-12-09T18:31:33+00:00",
-            "code": "DE",
-            "event_country": "德国",
-            "sources": [
-              {
-                "source": "卫报",
-                "link": "https://www.theguardian.com/world/2026/dec/09/germany-friedrich-merz-afd-saxony-anhalt",
-                "published_at": "2026-12-09T18:31:33+00:00",
-                "description": "Chancellor threatens to expel any party members found to have helped Ulrich Siegmund become premier in German state Who’"
-              }
-            ],
-            "source": "卫报",
-            "url": "https://www.theguardian.com/world/2026/dec/09/germany-friedrich-merz-afd-saxony-anhalt",
-            "source_url": "https://www.theguardian.com/world/2026/dec/09/germany-friedrich-merz-afd-saxony-anhalt",
-            "source_count": 1,
-            "source_names": [
-              "卫报"
-            ],
-            "source_authority": 92,
-            "summary": "Chancellor threatens to expel any party members found to have helped Ulrich Siegmund become premier in German state Who’s who in the new cabinet in Saxony-Anhalt? Germany’s chancel",
-            "category": "政治",
-            "domestic_score": 30,
-            "importance": 51,
-            "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "默茨愤怒地否认自己的政党帮助德国选择党在萨克森-安哈特州夺取政权"
           }
         ]
       },
@@ -3790,7 +3804,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "重要事件",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "俄罗斯进攻战役评估，2026 年 12 月 8 日 - Institute for the Study of War"
+            "title_zh": "俄罗斯进攻战役评估，2026 年 12 月 8 日 - 战争研究所"
           },
           {
             "id": "acf7f7ddea88146d",
@@ -4465,6 +4479,39 @@
             "title_zh": "韩国称朝鲜向海上发射不明弹丸"
           },
           {
+            "id": "7b0e0fe747ab7a9b",
+            "title": "Japan Defense Stocks Set for 2027 Comeback on Takaichi Spending",
+            "published_at": "2026-12-09T23:50:00+00:00",
+            "code": "JP",
+            "event_country": "日本",
+            "sources": [
+              {
+                "source": "彭博社",
+                "link": "https://www.bloomberg.com/news/articles/2026-12-09/japan-defense-stocks-set-for-2027-comeback-on-takaichi-spending",
+                "published_at": "2026-12-09T23:50:00+00:00",
+                "description": "Japanese defense stocks are poised for a potential comeback in 2027 as Prime Minister Sanae Takaichi prepares to ramp up"
+              }
+            ],
+            "source": "彭博社",
+            "url": "https://www.bloomberg.com/news/articles/2026-12-09/japan-defense-stocks-set-for-2027-comeback-on-takaichi-spending",
+            "source_url": "https://www.bloomberg.com/news/articles/2026-12-09/japan-defense-stocks-set-for-2027-comeback-on-takaichi-spending",
+            "source_count": 1,
+            "source_names": [
+              "彭博社"
+            ],
+            "source_authority": 96,
+            "summary": "Japanese defense stocks are poised for a potential comeback in 2027 as Prime Minister Sanae Takaichi prepares to ramp up military spending, offering a fresh boost to orders and ear",
+            "category": "国防安全",
+            "domestic_score": 30,
+            "importance": 67,
+            "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "值得关注",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "高市支出推动日本防务股将于 2027 年卷土重来"
+          },
+          {
             "id": "5db4169527220205",
             "title": "BREAKING NEWS: Japan security policy draft to allow nuclear-armed ship emergency port calls - Japan Wire by Kyodo News",
             "published_at": "2026-12-09T12:20:00+00:00",
@@ -4768,77 +4815,37 @@
             "title_zh": "日本利用虚假借口试图为其军事化辩护——俄罗斯外交部"
           },
           {
-            "id": "949c6427dfec05e3",
-            "title": "EU leaders aim to meet China’s Xi Jinping at G20 in Miami",
-            "published_at": "2026-12-09T16:09:00+00:00",
+            "id": "b91e5c81ad245c5b",
+            "title": "No bases, no pacts? Japan’s quiet Pacific defence bid",
+            "published_at": "2026-12-10T00:00:16+00:00",
             "code": "JP",
             "event_country": "日本",
             "sources": [
               {
                 "source": "South China Morning Post",
-                "link": "https://www.scmp.com/news/china/article/3377483/eu-leaders-aim-meet-chinas-xi-jinping-g20-miami",
-                "published_at": "2026-12-09T16:09:00+00:00",
-                "description": "European Union leaders are aiming to meet Chinese President Xi Jinping on the margins of next week’s G20 Summit in Miami"
+                "link": "https://www.scmp.com/week-asia/politics/article/3377462/no-bases-no-pacts-japans-quiet-pacific-defence-bid",
+                "published_at": "2026-12-10T00:00:16+00:00",
+                "description": "Japan is expanding its security role in the Pacific Islands, pledging fresh military support to Fiji and Tonga as region"
               }
             ],
             "source": "South China Morning Post",
-            "url": "https://www.scmp.com/news/china/article/3377483/eu-leaders-aim-meet-chinas-xi-jinping-g20-miami",
-            "source_url": "https://www.scmp.com/news/china/article/3377483/eu-leaders-aim-meet-chinas-xi-jinping-g20-miami",
+            "url": "https://www.scmp.com/week-asia/politics/article/3377462/no-bases-no-pacts-japans-quiet-pacific-defence-bid",
+            "source_url": "https://www.scmp.com/week-asia/politics/article/3377462/no-bases-no-pacts-japans-quiet-pacific-defence-bid",
             "source_count": 1,
             "source_names": [
               "South China Morning Post"
             ],
             "source_authority": 86,
-            "summary": "European Union leaders are aiming to meet Chinese President Xi Jinping on the margins of next week’s G20 Summit in Miami, with multiple sources confirming that plans are afoot for ",
-            "category": "政治",
+            "summary": "Japan is expanding its security role in the Pacific Islands, pledging fresh military support to Fiji and Tonga as regional powers seek to strengthen the strategic resilience of the",
+            "category": "国防安全",
             "domestic_score": 30,
             "importance": 59,
-            "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
+            "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
             "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "欧盟领导人计划在迈阿密举行的 G20 峰会上与中国国家主席习近平会面"
-          },
-          {
-            "id": "d8265a4482225cc6",
-            "title": "LDP lawmakers call for five-year ¥86 trillion defense spending plan",
-            "published_at": "2026-12-09T03:46:00+00:00",
-            "code": "JP",
-            "event_country": "日本",
-            "sources": [
-              {
-                "source": "Japan Times",
-                "link": "https://www.japantimes.co.jp/news/2026/12/09/japan/politics/japan-ldp-lawmakers-defense-spending/",
-                "published_at": "2026-12-09T03:46:00+00:00",
-                "description": "The proposal comes as Prime Minister Sanae Takaichi looks to balance boosting Japan's defense capabilities with concerns"
-              },
-              {
-                "source": "Google News 日本 discovery",
-                "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQVXFXaDJOU1dOeTdlSjRaODNZWDQ1bTQyYzQ4aGRfaXhlSFl6WkE2anZwRnh4ci1BRm5wNk1rWUFycjhqRUsyWGxxb3BlYTljMFU1Y1Y1RW1Ra3Z5UElwRDBjUDhCTm5YQmx1WVlsOUdXYW9jVTFzcFNKZUFOZEpjRENzWmo1bldmMUlLNEFVR0RieEUxNjdZWVFnd2xLUQ?oc=5",
-                "published_at": "2026-12-09T03:46:00+00:00",
-                "description": "LDP lawmakers call for five-year ¥86 trillion defense spending plan The Japan Times"
-              }
-            ],
-            "source": "Japan Times",
-            "url": "https://www.japantimes.co.jp/news/2026/12/09/japan/politics/japan-ldp-lawmakers-defense-spending/",
-            "source_url": "https://www.japantimes.co.jp/news/2026/12/09/japan/politics/japan-ldp-lawmakers-defense-spending/",
-            "source_count": 2,
-            "source_names": [
-              "Japan Times",
-              "Google News 日本 discovery"
-            ],
-            "source_authority": 91,
-            "summary": "The proposal comes as Prime Minister Sanae Takaichi looks to balance boosting Japan's defense capabilities with concerns over fiscal sustainability.",
-            "category": "政治",
-            "domestic_score": 30,
-            "importance": 59,
-            "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "自民党议员呼吁制定五年86万亿日元的国防开支计划"
+            "title_zh": "没有基地，没有协议？日本悄然参与太平洋防务"
           }
         ]
       }
@@ -4964,39 +4971,6 @@
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "恒河水条约不应成为印度与孟加拉国政治分歧的牺牲品：Deve Gowda"
-          },
-          {
-            "id": "2b237632f87af5f3",
-            "title": "Workers setting up KIFF decorations attacked - The Times of India",
-            "published_at": "2026-12-09T19:31:00+00:00",
-            "code": "IN",
-            "event_country": "印度",
-            "sources": [
-              {
-                "source": "Google News 印度 discovery",
-                "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOQi16U0Y5T0Rwclc0YkhRRHRlNFp3X084RjlBWFNIei1jVkNYWUF0ZDI5U2ZObXhwYk9UZW82c3VfUkFaeF8wNVdfMWhSMXNkWlByNG9CekZPUXdOYjVxRzBMdWdZZFlSYzUwM1NUMDlKcDE2NTBYU1IyVDF6ZzZBTFRpSE5nYXg1RnlPYWVzc05MaThYRC1teTFsWE5UaTktV2QwXzNKYlpXa2FpdUxHbHpUdjloLWNtemc00gHAAUFVX3lxTE5ERG5WOTQzUWVtM3c1cGQ0dVl4cklhbEJoVEJXQkZ5V05jQnAweGt1OV9zR1R5VVNaQmZ6Ym1RMFJqWTlRM015NXM0RjltVFFoa250UUhxZ29DNTRwcUg1Z05TZkY2TWlUSXNfaE9neEwwbTROVVBMck9xdGs2ZjIzUTlNcVgyNXAtdFdZTEppUWVlOExQdlBxU18tUlJCYjJYSERaRHpaVTNLMHEzRUdRbnFXaEo1U2kyY0wtLUtUSA?oc=5",
-                "published_at": "2026-12-09T19:31:00+00:00",
-                "description": "Workers setting up KIFF decorations attacked The Times of India"
-              }
-            ],
-            "source": "Google News 印度 discovery",
-            "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOQi16U0Y5T0Rwclc0YkhRRHRlNFp3X084RjlBWFNIei1jVkNYWUF0ZDI5U2ZObXhwYk9UZW82c3VfUkFaeF8wNVdfMWhSMXNkWlByNG9CekZPUXdOYjVxRzBMdWdZZFlSYzUwM1NUMDlKcDE2NTBYU1IyVDF6ZzZBTFRpSE5nYXg1RnlPYWVzc05MaThYRC1teTFsWE5UaTktV2QwXzNKYlpXa2FpdUxHbHpUdjloLWNtemc00gHAAUFVX3lxTE5ERG5WOTQzUWVtM3c1cGQ0dVl4cklhbEJoVEJXQkZ5V05jQnAweGt1OV9zR1R5VVNaQmZ6Ym1RMFJqWTlRM015NXM0RjltVFFoa250UUhxZ29DNTRwcUg1Z05TZkY2TWlUSXNfaE9neEwwbTROVVBMck9xdGs2ZjIzUTlNcVgyNXAtdFdZTEppUWVlOExQdlBxU18tUlJCYjJYSERaRHpaVTNLMHEzRUdRbnFXaEo1U2kyY0wtLUtUSA?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOQi16U0Y5T0Rwclc0YkhRRHRlNFp3X084RjlBWFNIei1jVkNYWUF0ZDI5U2ZObXhwYk9UZW82c3VfUkFaeF8wNVdfMWhSMXNkWlByNG9CekZPUXdOYjVxRzBMdWdZZFlSYzUwM1NUMDlKcDE2NTBYU1IyVDF6ZzZBTFRpSE5nYXg1RnlPYWVzc05MaThYRC1teTFsWE5UaTktV2QwXzNKYlpXa2FpdUxHbHpUdjloLWNtemc00gHAAUFVX3lxTE5ERG5WOTQzUWVtM3c1cGQ0dVl4cklhbEJoVEJXQkZ5V05jQnAweGt1OV9zR1R5VVNaQmZ6Ym1RMFJqWTlRM015NXM0RjltVFFoa250UUhxZ29DNTRwcUg1Z05TZkY2TWlUSXNfaE9neEwwbTROVVBMck9xdGs2ZjIzUTlNcVgyNXAtdFdZTEppUWVlOExQdlBxU18tUlJCYjJYSERaRHpaVTNLMHEzRUdRbnFXaEo1U2kyY0wtLUtUSA?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 印度 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "Workers setting up KIFF decorations attacked The Times of India",
-            "category": "国防安全",
-            "domestic_score": 38,
-            "importance": 56,
-            "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "正在设置 KIFF 装饰品的工人遭到袭击 - 印度时报"
           },
           {
             "id": "78307a7fdb4a84de",
@@ -5268,6 +5242,39 @@
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "特伦甘纳邦处于高度戒备状态，CM 正在审查尼帕的准备情况"
+          },
+          {
+            "id": "cf108328648176c3",
+            "title": "BJP-appointed agents filed 859 false Form 7 applications to delete Muslim voters in Delhi’s Mustafabad, finds probe",
+            "published_at": "2026-12-09T18:35:51+00:00",
+            "code": "IN",
+            "event_country": "印度",
+            "sources": [
+              {
+                "source": "The Hindu National",
+                "link": "https://www.thehindu.com/news/cities/Delhi/bjp-appointed-agents-filed-859-false-form-7-applications-to-delete-muslim-voters-in-delhis-mustafabad-finds-probe/article71796522.ece",
+                "published_at": "2026-12-09T18:35:51+00:00",
+                "description": "Election Commission officials seek FIRs against BLAs under Section 31 of the RP Act, but Delhi Police register a Non-Cog"
+              }
+            ],
+            "source": "The Hindu National",
+            "url": "https://www.thehindu.com/news/cities/Delhi/bjp-appointed-agents-filed-859-false-form-7-applications-to-delete-muslim-voters-in-delhis-mustafabad-finds-probe/article71796522.ece",
+            "source_url": "https://www.thehindu.com/news/cities/Delhi/bjp-appointed-agents-filed-859-false-form-7-applications-to-delete-muslim-voters-in-delhis-mustafabad-finds-probe/article71796522.ece",
+            "source_count": 1,
+            "source_names": [
+              "The Hindu National"
+            ],
+            "source_authority": 87,
+            "summary": "Election Commission officials seek FIRs against BLAs under Section 31 of the RP Act, but Delhi Police register a Non-Cognizable Report stating that the offence ‘made out is non-cog",
+            "category": "政治",
+            "domestic_score": 30,
+            "importance": 50,
+            "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "调查发现，印度人民党指定的特工提交了 859 份虚假表格 7 申请，以删除德里穆斯塔法巴德的穆斯林选民"
           }
         ]
       },
@@ -5581,7 +5588,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "由于财政风险和通胀持续存在，巴西将利率维持在 13.75% - 彭博社"
+            "title_zh": "由于财政风险和通胀持续存在，巴西将利率维持在 13.75% - Bloomberg"
           },
           {
             "id": "4e9c22be1875687a",
@@ -5782,7 +5789,7 @@
               {
                 "source": "Reuters",
                 "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQWEV1aXA3TU5DQUFzbmVsbXQtejd2ejZESEwzalVwN24ycWR2Qmx5YldPQ0hPYzJHbm01MkdsWFhKcHBPVllqUEhVT1VNcFpnQW9ZNmFoX3RwT0J1VllhVl9MdWMyTTU4cjhWbHpJZnBKQ1AxV0t5NFNhQlNUanV1M2hHOVEwTnFBYnp5eXpEc0ZCdmYwY3RhOWJYU1NCZkZSU2ZkWEhCSzZsV3ZzckJKdjN5cFB6SFgzNVVLbmZDbkxZb3NfSW5SU0h2VnB6UQ?oc=5",
-                "published_at": "2026-12-09T15:24:41+00:00",
+                "published_at": "2026-12-08T23:30:00+00:00",
                 "description": "Saudi Kingdom Tower damaged, 13 wounded in latest Houthi attack on a Riyadh landmark Reuters"
               },
               {
@@ -5795,7 +5802,7 @@
             "source": "Reuters",
             "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQWEV1aXA3TU5DQUFzbmVsbXQtejd2ejZESEwzalVwN24ycWR2Qmx5YldPQ0hPYzJHbm01MkdsWFhKcHBPVllqUEhVT1VNcFpnQW9ZNmFoX3RwT0J1VllhVl9MdWMyTTU4cjhWbHpJZnBKQ1AxV0t5NFNhQlNUanV1M2hHOVEwTnFBYnp5eXpEc0ZCdmYwY3RhOWJYU1NCZkZSU2ZkWEhCSzZsV3ZzckJKdjN5cFB6SFgzNVVLbmZDbkxZb3NfSW5SU0h2VnB6UQ?oc=5",
             "source_url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQWEV1aXA3TU5DQUFzbmVsbXQtejd2ejZESEwzalVwN24ycWR2Qmx5YldPQ0hPYzJHbm01MkdsWFhKcHBPVllqUEhVT1VNcFpnQW9ZNmFoX3RwT0J1VllhVl9MdWMyTTU4cjhWbHpJZnBKQ1AxV0t5NFNhQlNUanV1M2hHOVEwTnFBYnp5eXpEc0ZCdmYwY3RhOWJYU1NCZkZSU2ZkWEhCSzZsV3ZzckJKdjN5cFB6SFgzNVVLbmZDbkxZb3NfSW5SU0h2VnB6UQ?oc=5",
-            "source_count": 5,
+            "source_count": 4,
             "source_names": [
               "Reuters",
               "Japan Times"
@@ -6072,39 +6079,6 @@
             "title_zh": "胡塞武装对沙特民用基础设施的袭击是在军事压力不断加大的情况下绝望的迹象 - 阿拉伯新闻"
           },
           {
-            "id": "617a824294b10cf1",
-            "title": "Westinghouse ready to make reactor offer to Saudi Arabia - World Nuclear News",
-            "published_at": "2026-12-09T14:17:01+00:00",
-            "code": "SA",
-            "event_country": "沙特阿拉伯",
-            "sources": [
-              {
-                "source": "Google News 沙特阿拉伯 discovery",
-                "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxONzU3c3ZSTVBSdktsSVJVdjBJQ2YxaFZyaDFiZlVwZV85RmJEUVU1akdhNWNsc2tjMDI2V3pKUEFMUUJVODJiOHhURlgtTjZBVDZ0OU8teDJDbnBwVUF2cUVzYlhuRnZ3MmRTS2plWEFYTE1DYzduTVlqM1B1djJHNFVEaGpRQTVzaXVxODZua3F3OTlxRWZWN3hnX05VaEhlcEE?oc=5",
-                "published_at": "2026-12-09T14:17:01+00:00",
-                "description": "Westinghouse ready to make reactor offer to Saudi Arabia World Nuclear News"
-              }
-            ],
-            "source": "Google News 沙特阿拉伯 discovery",
-            "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxONzU3c3ZSTVBSdktsSVJVdjBJQ2YxaFZyaDFiZlVwZV85RmJEUVU1akdhNWNsc2tjMDI2V3pKUEFMUUJVODJiOHhURlgtTjZBVDZ0OU8teDJDbnBwVUF2cUVzYlhuRnZ3MmRTS2plWEFYTE1DYzduTVlqM1B1djJHNFVEaGpRQTVzaXVxODZua3F3OTlxRWZWN3hnX05VaEhlcEE?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxONzU3c3ZSTVBSdktsSVJVdjBJQ2YxaFZyaDFiZlVwZV85RmJEUVU1akdhNWNsc2tjMDI2V3pKUEFMUUJVODJiOHhURlgtTjZBVDZ0OU8teDJDbnBwVUF2cUVzYlhuRnZ3MmRTS2plWEFYTE1DYzduTVlqM1B1djJHNFVEaGpRQTVzaXVxODZua3F3OTlxRWZWN3hnX05VaEhlcEE?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 沙特阿拉伯 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "Westinghouse ready to make reactor offer to Saudi Arabia World Nuclear News",
-            "category": "能源",
-            "domestic_score": 38,
-            "importance": 60,
-            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "值得关注",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "西屋电气准备向沙特阿拉伯提供反应堆 - 世界核新闻"
-          },
-          {
             "id": "ca44f11057ae89f5",
             "title": "Houthis launch attacks on targets in Riyadh, Jeddah, other cities in Saudi Arabia",
             "published_at": "2026-12-09T15:12:32+00:00",
@@ -6136,6 +6110,39 @@
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "胡塞武装对利雅得、吉达和沙特阿拉伯其他城市的目标发动袭击"
+          },
+          {
+            "id": "a34521285933844a",
+            "title": "Houthis hit Saudi Arabia's iconic Kingdom Tower, 13 injuries reported",
+            "published_at": "2026-12-09T04:21:00+00:00",
+            "code": "SA",
+            "event_country": "沙特阿拉伯",
+            "sources": [
+              {
+                "source": "DW",
+                "link": "https://www.dw.com/en/houthis-hit-saudi-arabia-s-iconic-kingdom-tower-13-injuries-reported/a-80174459?maca=en-rss-en-all-1573-xml-mrss",
+                "published_at": "2026-12-09T04:21:00+00:00",
+                "description": "The Kingdom Tower has become the latest target in a series of Houthi attacks on key Saudi Arabian infrastructure."
+              }
+            ],
+            "source": "DW",
+            "url": "https://www.dw.com/en/houthis-hit-saudi-arabia-s-iconic-kingdom-tower-13-injuries-reported/a-80174459?maca=en-rss-en-all-1573-xml-mrss",
+            "source_url": "https://www.dw.com/en/houthis-hit-saudi-arabia-s-iconic-kingdom-tower-13-injuries-reported/a-80174459?maca=en-rss-en-all-1573-xml-mrss",
+            "source_count": 1,
+            "source_names": [
+              "DW"
+            ],
+            "source_authority": 89,
+            "summary": "The Kingdom Tower has become the latest target in a series of Houthi attacks on key Saudi Arabian infrastructure.",
+            "category": "国防安全",
+            "domestic_score": 30,
+            "importance": 58,
+            "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "胡塞武装袭击沙特阿拉伯标志性的王国塔 造成13人受伤"
           }
         ]
       },
@@ -6333,6 +6340,39 @@
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证"
           },
           {
+            "id": "f56f518fe401ce33",
+            "title": "South Korea, U.S. Reaffirm North Korea Denuclearization at Nuclear Talks - Seoul Economic Daily",
+            "published_at": "2026-12-09T23:37:04+00:00",
+            "code": "KR",
+            "event_country": "韩国",
+            "sources": [
+              {
+                "source": "Google News 韩国 discovery",
+                "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOeDMwa2xOVnFEN090bHRiSG90ejk2a01MUUhKRGpwSEF1V0xKMThGWGNtdjJlOEZyVzJjWWpPdXFCWk1ITzdYZGhUSGZDTlhuTHBFeXd3VEUzZ2dtdjJQbTdPMlRrY053UUI3ZWEwRlE5dzMxaEQxdnZQXzZ4R3JOaVBpNXl5MFpGMklHQUVudzZtbDhzYlBqNUJkWVQwRlE?oc=5",
+                "published_at": "2026-12-09T23:37:04+00:00",
+                "description": "South Korea, U.S. Reaffirm North Korea Denuclearization at Nuclear Talks Seoul Economic Daily"
+              }
+            ],
+            "source": "Google News 韩国 discovery",
+            "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOeDMwa2xOVnFEN090bHRiSG90ejk2a01MUUhKRGpwSEF1V0xKMThGWGNtdjJlOEZyVzJjWWpPdXFCWk1ITzdYZGhUSGZDTlhuTHBFeXd3VEUzZ2dtdjJQbTdPMlRrY053UUI3ZWEwRlE5dzMxaEQxdnZQXzZ4R3JOaVBpNXl5MFpGMklHQUVudzZtbDhzYlBqNUJkWVQwRlE?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOeDMwa2xOVnFEN090bHRiSG90ejk2a01MUUhKRGpwSEF1V0xKMThGWGNtdjJlOEZyVzJjWWpPdXFCWk1ITzdYZGhUSGZDTlhuTHBFeXd3VEUzZ2dtdjJQbTdPMlRrY053UUI3ZWEwRlE5dzMxaEQxdnZQXzZ4R3JOaVBpNXl5MFpGMklHQUVudzZtbDhzYlBqNUJkWVQwRlE?oc=5",
+            "source_count": 1,
+            "source_names": [
+              "Google News 韩国 discovery"
+            ],
+            "source_authority": 55,
+            "summary": "South Korea, U.S. Reaffirm North Korea Denuclearization at Nuclear Talks Seoul Economic Daily",
+            "category": "宏观经济",
+            "domestic_score": 38,
+            "importance": 63,
+            "why_important": "涉及宏观经济，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "值得关注",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "韩美核会谈重申朝鲜无核化 - 首尔经济日报"
+          },
+          {
             "id": "339ce084a4004ddc",
             "title": "North Korea Fires Suspected Ballistic Missile Toward Sea - The Defense Post",
             "published_at": "2026-12-09T10:54:52+00:00",
@@ -6364,6 +6404,39 @@
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "朝鲜向海上发射疑似弹道导弹 - 《防务邮报》"
+          },
+          {
+            "id": "a92cf916c756ecd6",
+            "title": "South Korea, US Hold Nuclear Consultative Group Meeting: \"Denuclearization of North Korea Remains Unchanging Shared Goal\" - news.sbs.co.kr",
+            "published_at": "2026-12-09T23:41:11+00:00",
+            "code": "KR",
+            "event_country": "韩国",
+            "sources": [
+              {
+                "source": "Google News 韩国 discovery",
+                "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1pMmxjdVVTZm5QSXdTaHpXb0hHZzY3eGtGM3U1T2ZKeWhSR0pZQlFfLUQtVXpjZVNJeS0zZEFUZzZSTG56RnVKdVhHOXh5SVVnM3l2UU5rRFJzVVVpSnpRQzVCYXBFZ1lLd1hBdk5R?oc=5",
+                "published_at": "2026-12-09T23:41:11+00:00",
+                "description": "South Korea, US Hold Nuclear Consultative Group Meeting: \"Denuclearization of North Korea Remains Unchanging Shared Goal"
+              }
+            ],
+            "source": "Google News 韩国 discovery",
+            "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1pMmxjdVVTZm5QSXdTaHpXb0hHZzY3eGtGM3U1T2ZKeWhSR0pZQlFfLUQtVXpjZVNJeS0zZEFUZzZSTG56RnVKdVhHOXh5SVVnM3l2UU5rRFJzVVVpSnpRQzVCYXBFZ1lLd1hBdk5R?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1pMmxjdVVTZm5QSXdTaHpXb0hHZzY3eGtGM3U1T2ZKeWhSR0pZQlFfLUQtVXpjZVNJeS0zZEFUZzZSTG56RnVKdVhHOXh5SVVnM3l2UU5rRFJzVVVpSnpRQzVCYXBFZ1lLd1hBdk5R?oc=5",
+            "source_count": 1,
+            "source_names": [
+              "Google News 韩国 discovery"
+            ],
+            "source_authority": 55,
+            "summary": "South Korea, US Hold Nuclear Consultative Group Meeting: \"Denuclearization of North Korea Remains Unchanging Shared Goal\" news.sbs.co.kr",
+            "category": "能源",
+            "domestic_score": 38,
+            "importance": 62,
+            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "值得关注",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "韩美举行核磋商小组会议：“朝鲜无核化是不变的共同目标” - news.sbs.co.kr"
           },
           {
             "id": "0a8d763faa0f5780",
@@ -6496,72 +6569,6 @@
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "（领先）朝鲜向东海发射多枚短程弹道导弹：参谋长联席会议"
-          },
-          {
-            "id": "f784ccddb955652a",
-            "title": "(URGENT) N. Korea's ballistic missiles flew over 800 km: JCS",
-            "published_at": "2026-12-09T08:58:04+00:00",
-            "code": "KR",
-            "event_country": "韩国",
-            "sources": [
-              {
-                "source": "Yonhap",
-                "link": "https://en.yna.co.kr/view/AEN20261209010500315",
-                "published_at": "2026-12-09T08:58:04+00:00",
-                "description": "(END)"
-              }
-            ],
-            "source": "Yonhap",
-            "url": "https://en.yna.co.kr/view/AEN20261209010500315",
-            "source_url": "https://en.yna.co.kr/view/AEN20261209010500315",
-            "source_count": 1,
-            "source_names": [
-              "Yonhap"
-            ],
-            "source_authority": 88,
-            "summary": "(END)",
-            "category": "国防安全",
-            "domestic_score": 38,
-            "importance": 61,
-            "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "值得关注",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "（紧急）朝鲜弹道导弹飞行距离超过 800 公里：联合参谋长联席会议"
-          },
-          {
-            "id": "8541b4a8cb131d7b",
-            "title": "South Korea Approves Basic Acquisition Strategy for Jangbogo-N Nuclear-Powered Submarine - Naval News",
-            "published_at": "2026-12-09T06:31:47+00:00",
-            "code": "KR",
-            "event_country": "韩国",
-            "sources": [
-              {
-                "source": "Google News 韩国 discovery",
-                "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNWm1vTXFlZlBJZUxaZ2tRdkNVeldHVXlRamFRSDhhaUp0cWoxTUpaSG1iT0FITUZQNnBfQVVqdnUyTERTdVFteUo2NFRpckpkZzVJSWtLd19EU1V4ekhjejhmWnlZTU9qT0RRUi1JaFQwRTU0d3duRGI4eXhZVmlIU1pUeV91ODllalBuUEN2cjlsR0VvR3FGQjZpbjN5UTBZX0JjQ0xtUQ?oc=5",
-                "published_at": "2026-12-09T06:31:47+00:00",
-                "description": "South Korea Approves Basic Acquisition Strategy for Jangbogo-N Nuclear-Powered Submarine Naval News"
-              }
-            ],
-            "source": "Google News 韩国 discovery",
-            "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNWm1vTXFlZlBJZUxaZ2tRdkNVeldHVXlRamFRSDhhaUp0cWoxTUpaSG1iT0FITUZQNnBfQVVqdnUyTERTdVFteUo2NFRpckpkZzVJSWtLd19EU1V4ekhjejhmWnlZTU9qT0RRUi1JaFQwRTU0d3duRGI4eXhZVmlIU1pUeV91ODllalBuUEN2cjlsR0VvR3FGQjZpbjN5UTBZX0JjQ0xtUQ?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNWm1vTXFlZlBJZUxaZ2tRdkNVeldHVXlRamFRSDhhaUp0cWoxTUpaSG1iT0FITUZQNnBfQVVqdnUyTERTdVFteUo2NFRpckpkZzVJSWtLd19EU1V4ekhjejhmWnlZTU9qT0RRUi1JaFQwRTU0d3duRGI4eXhZVmlIU1pUeV91ODllalBuUEN2cjlsR0VvR3FGQjZpbjN5UTBZX0JjQ0xtUQ?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 韩国 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "South Korea Approves Basic Acquisition Strategy for Jangbogo-N Nuclear-Powered Submarine Naval News",
-            "category": "能源",
-            "domestic_score": 46,
-            "importance": 59,
-            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "韩国批准Jangbogo-N核动力潜艇的基本采购战略 - 海军新闻"
           }
         ]
       },
@@ -6713,6 +6720,39 @@
             "title_zh": "马克勒姆采取中性利率立场，加拿大债券飙升 - 彭博社"
           },
           {
+            "id": "ea3e884afa9b6fb5",
+            "title": "Carney says ‘suspicious activity’ detected at other government departments after cyberattack on Global Affairs Canada",
+            "published_at": "2026-12-10T00:01:13+00:00",
+            "code": "CA",
+            "event_country": "加拿大",
+            "sources": [
+              {
+                "source": "Anadolu World",
+                "link": "https://www.aa.com.tr/en/americas/carney-says-suspicious-activity-detected-at-other-government-departments-after-cyberattack-on-global-affairs-canada/4153784",
+                "published_at": "2026-12-10T00:01:13+00:00",
+                "description": "'Beyond cyber itself, the rapid advance of AI, including the prospect of recursive self-improvement, raises graver risks"
+              }
+            ],
+            "source": "Anadolu World",
+            "url": "https://www.aa.com.tr/en/americas/carney-says-suspicious-activity-detected-at-other-government-departments-after-cyberattack-on-global-affairs-canada/4153784",
+            "source_url": "https://www.aa.com.tr/en/americas/carney-says-suspicious-activity-detected-at-other-government-departments-after-cyberattack-on-global-affairs-canada/4153784",
+            "source_count": 1,
+            "source_names": [
+              "Anadolu World"
+            ],
+            "source_authority": 85,
+            "summary": "'Beyond cyber itself, the rapid advance of AI, including the prospect of recursive self-improvement, raises graver risks,' says prime minister",
+            "category": "政治",
+            "domestic_score": 38,
+            "importance": 51,
+            "why_important": "涉及科技，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "卡尼表示，加拿大全球事务部遭受网络攻击后，其他政府部门发现了“可疑活动”"
+          },
+          {
             "id": "dd0d231716e600cd",
             "title": "ChatGPT exchanged nearly 29,000 messages with shooter before deadly Canada school attack",
             "published_at": "2026-12-09T00:37:21+00:00",
@@ -6777,39 +6817,6 @@
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "加拿大总理呼吁成立全球网络防御机构 - 雅虎新闻"
-          },
-          {
-            "id": "70afef468bbe2a16",
-            "title": "N.B. unveils new appointees overseeing elections, official languages, ethics - Yahoo News Canada",
-            "published_at": "2026-12-09T21:57:21+00:00",
-            "code": "CA",
-            "event_country": "加拿大",
-            "sources": [
-              {
-                "source": "Google News 加拿大 discovery",
-                "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1HZ2lVU2U0ZnlZeVZacWltc3RzOHFTYmxaR0RRMi1pemFhb1ZEUVpFWUk4cmpfdTdVcExKc1JOaGRkdy1iU2U4bjBzV0t4czZMbG03LTF3ckx4eExXSWs5Si01QU8zN1d1eUd3MkJHTEYyZk42SDBITGdibkkxN3M?oc=5",
-                "published_at": "2026-12-09T21:57:21+00:00",
-                "description": "N.B. unveils new appointees overseeing elections, official languages, ethics Yahoo News Canada"
-              }
-            ],
-            "source": "Google News 加拿大 discovery",
-            "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1HZ2lVU2U0ZnlZeVZacWltc3RzOHFTYmxaR0RRMi1pemFhb1ZEUVpFWUk4cmpfdTdVcExKc1JOaGRkdy1iU2U4bjBzV0t4czZMbG03LTF3ckx4eExXSWs5Si01QU8zN1d1eUd3MkJHTEYyZk42SDBITGdibkkxN3M?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1HZ2lVU2U0ZnlZeVZacWltc3RzOHFTYmxaR0RRMi1pemFhb1ZEUVpFWUk4cmpfdTdVcExKc1JOaGRkdy1iU2U4bjBzV0t4czZMbG03LTF3ckx4eExXSWs5Si01QU8zN1d1eUd3MkJHTEYyZk42SDBITGdibkkxN3M?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 加拿大 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "N.B. unveils new appointees overseeing elections, official languages, ethics Yahoo News Canada",
-            "category": "政治",
-            "domestic_score": 38,
-            "importance": 47,
-            "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "注意：公布监督选举、官方语言和道德的新任命人员 - 雅虎新闻加拿大"
           },
           {
             "id": "5243dae50609e87c",
@@ -6911,6 +6918,39 @@
             "title_zh": "加拿大推出新的“北极星”外交政策计划以减少对美国的依赖"
           },
           {
+            "id": "f5e84b637f95f9d6",
+            "title": "US Dollar Advances Against Canada's Loonie; Investors Await US Interest Rate Decision - Moomoo",
+            "published_at": "2026-12-09T18:29:51+00:00",
+            "code": "CA",
+            "event_country": "加拿大",
+            "sources": [
+              {
+                "source": "Google News 加拿大 discovery",
+                "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOdXljTmNaemtGcVFtZGw2OFlFSUZxYzQzZ2VNaHZURnJXdURVMXc3TVZHX3JtT2M3RXUtOFFDQVlucGx4RGh5YlBGeFI2WkJvR1Q5QWVjbVZMbzJZQXlaYlduVGtNdEM1SEtEeHduQmFvelV0dUtHeXF5ZHpmU1QxNFMwZU84REJ2Mm9McGNNbkNUTUF2N3dVSEhnUlliZTRjZkVNaTNTeTE?oc=5",
+                "published_at": "2026-12-09T18:29:51+00:00",
+                "description": "US Dollar Advances Against Canada's Loonie; Investors Await US Interest Rate Decision Moomoo"
+              }
+            ],
+            "source": "Google News 加拿大 discovery",
+            "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOdXljTmNaemtGcVFtZGw2OFlFSUZxYzQzZ2VNaHZURnJXdURVMXc3TVZHX3JtT2M3RXUtOFFDQVlucGx4RGh5YlBGeFI2WkJvR1Q5QWVjbVZMbzJZQXlaYlduVGtNdEM1SEtEeHduQmFvelV0dUtHeXF5ZHpmU1QxNFMwZU84REJ2Mm9McGNNbkNUTUF2N3dVSEhnUlliZTRjZkVNaTNTeTE?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOdXljTmNaemtGcVFtZGw2OFlFSUZxYzQzZ2VNaHZURnJXdURVMXc3TVZHX3JtT2M3RXUtOFFDQVlucGx4RGh5YlBGeFI2WkJvR1Q5QWVjbVZMbzJZQXlaYlduVGtNdEM1SEtEeHduQmFvelV0dUtHeXF5ZHpmU1QxNFMwZU84REJ2Mm9McGNNbkNUTUF2N3dVSEhnUlliZTRjZkVNaTNTeTE?oc=5",
+            "source_count": 1,
+            "source_names": [
+              "彭博社"
+            ],
+            "source_authority": 55,
+            "summary": "US Dollar Advances Against Canada's Loonie; Investors Await US Interest Rate Decision Moomoo",
+            "category": "宏观经济",
+            "domestic_score": 38,
+            "importance": 45,
+            "why_important": "涉及宏观经济，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "美元兑加拿大加元上涨；投资者等待美国利率决定 - Moomoo"
+          },
+          {
             "id": "e31d4cfc081966f6",
             "title": "Canada Touts G-7 Deals for $11 Billion in Minerals Projects",
             "published_at": "2026-12-09T17:30:00+00:00",
@@ -6942,39 +6982,6 @@
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "加拿大大力宣传七国集团 (G-7) 矿产项目价值 110 亿美元的交易"
-          },
-          {
-            "id": "f84ce37308b2caeb",
-            "title": "Discount on Western Canada Select Oil Widens - EnergyNow",
-            "published_at": "2026-12-09T22:37:03+00:00",
-            "code": "CA",
-            "event_country": "加拿大",
-            "sources": [
-              {
-                "source": "Google News 加拿大 discovery",
-                "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBlS1d2SGcxVVFNVE9BY3BIWlFZbGwwSzY3UzZvX2YxM0V5MlJoU19ZVTljYlFzM29QYmwxOE0wN1VxcnllLWY2VWZDcFdqYVBtT1VZaHRyUTVKT3IyZEhFUEJ6OTRCUHJ6T1NuZTI4M0RQMjRoX3h1dVB5bkFCVms?oc=5",
-                "published_at": "2026-12-09T22:37:03+00:00",
-                "description": "Discount on Western Canada Select Oil Widens EnergyNow"
-              }
-            ],
-            "source": "Google News 加拿大 discovery",
-            "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBlS1d2SGcxVVFNVE9BY3BIWlFZbGwwSzY3UzZvX2YxM0V5MlJoU19ZVTljYlFzM29QYmwxOE0wN1VxcnllLWY2VWZDcFdqYVBtT1VZaHRyUTVKT3IyZEhFUEJ6OTRCUHJ6T1NuZTI4M0RQMjRoX3h1dVB5bkFCVms?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBlS1d2SGcxVVFNVE9BY3BIWlFZbGwwSzY3UzZvX2YxM0V5MlJoU19ZVTljYlFzM29QYmwxOE0wN1VxcnllLWY2VWZDcFdqYVBtT1VZaHRyUTVKT3IyZEhFUEJ6OTRCUHJ6T1NuZTI4M0RQMjRoX3h1dVB5bkFCVms?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 加拿大 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "Discount on Western Canada Select Oil Widens EnergyNow",
-            "category": "能源",
-            "domestic_score": 38,
-            "importance": 44,
-            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "加拿大西部精选石油折扣扩大 - EnergyNow"
           }
         ]
       },
@@ -7064,7 +7071,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "配速员亨利受伤，新西兰面临危险信号"
+            "title_zh": "起搏器亨利受伤，新西兰面临危险信号"
           },
           {
             "id": "b6bfe4ef2b4d773f",
@@ -7509,10 +7516,10 @@
                 "description": "Austria extends compulsory military service amid Russia-Ukraine war Euronews.com"
               },
               {
-                "source": "Google News 澳大利亚 discovery",
-                "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQWHdQVFpNVVYzaDlEbnA4dklYcUpFcjRlUHF6Z1dFUjJBT2JUcW9jNmNDa2JHMXZ6bVJyRGs4b2hfV2tqWFBzRVJiRDJjcFU0RHpTc3dSLV9KcXVBYnY3YUNsRzIxYlplMVJ5c3lBY01ucmo5eVVZVl9YbzM3dm9fX1N2NGtXeVdX?oc=5",
+                "source": "Google News 乌克兰 discovery",
+                "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOSUJsckJQYnB3LXlwT2VzQ0pfdFF5dUVQM19rVE1fOU5ZbVk0a1BkX0tZdzgxUGxXSzBZYnZlLXJWNE9WQVNZekJXYktTNXlEbHRmUXROS05OYzllTHFzN25JZzg4R2FKWE8xclo2LTZWYWk5WDBaN3ZsSWdQX0dNSnlvTVVoN0txV0lydVQwbm9ueXhNNGdjMXg0TEdLaGxVTFFqV253?oc=5",
                 "published_at": "2026-12-09T19:24:15+00:00",
-                "description": "Austria extends compulsory military service amid Russia-Ukraine war Yahoo News Australia"
+                "description": "Austria extends compulsory military service amid Russia-Ukraine war Euronews.com"
               }
             ],
             "source": "Google News 俄罗斯 discovery",
@@ -7521,7 +7528,7 @@
             "source_count": 4,
             "source_names": [
               "Google News 俄罗斯 discovery",
-              "Google News 澳大利亚 discovery"
+              "Google News 乌克兰 discovery"
             ],
             "source_authority": 55,
             "summary": "Austria extends compulsory military service amid Russia-Ukraine war Euronews.com",
@@ -7613,7 +7620,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "乌克兰战争最新消息：俄罗斯军方声称占领奥里希夫，却遭到乌克兰总参谋部的嘲笑 - 基辅独立报"
+            "title_zh": "乌克兰战争最新消息：俄罗斯军方声称占领奥里希夫，遭到乌克兰总参谋部嘲笑 - 基辅独立报"
           },
           {
             "id": "094c5eaaa9535309",
@@ -7875,7 +7882,40 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "欧洲议会要求委员会审查西班牙的孙辈法；了解对意大利的影响 - Italianismo"
+            "title_zh": "欧洲议会要求委员会审查西班牙的孙子法；了解对意大利的影响 - Italianismo"
+          },
+          {
+            "id": "098937d23132aafc",
+            "title": "NASA-Italy Moon Base Deal: Italy Will Build the First Home on the Moon - Diplomacy and Law",
+            "published_at": "2026-12-09T16:35:50+00:00",
+            "code": "IT",
+            "event_country": "意大利",
+            "sources": [
+              {
+                "source": "Google News 意大利 discovery",
+                "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE81TUo3X3kxc05mcV95dGZXcTB0YTRUbEFyckptX0Y2N3c3M2xlb01BUzRMblVvOGF5S2R6WlBFdmJxUG9WckpKZmp5UVZuWHg4U3dUVmpneHpTcVRvMkZMRElHYkxVRmI4cUREVnRvUQ?oc=5",
+                "published_at": "2026-12-09T16:35:50+00:00",
+                "description": "NASA-Italy Moon Base Deal: Italy Will Build the First Home on the Moon Diplomacy and Law"
+              }
+            ],
+            "source": "Google News 意大利 discovery",
+            "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE81TUo3X3kxc05mcV95dGZXcTB0YTRUbEFyckptX0Y2N3c3M2xlb01BUzRMblVvOGF5S2R6WlBFdmJxUG9WckpKZmp5UVZuWHg4U3dUVmpneHpTcVRvMkZMRElHYkxVRmI4cUREVnRvUQ?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE81TUo3X3kxc05mcV95dGZXcTB0YTRUbEFyckptX0Y2N3c3M2xlb01BUzRMblVvOGF5S2R6WlBFdmJxUG9WckpKZmp5UVZuWHg4U3dUVmpneHpTcVRvMkZMRElHYkxVRmI4cUREVnRvUQ?oc=5",
+            "source_count": 1,
+            "source_names": [
+              "Google News 意大利 discovery"
+            ],
+            "source_authority": 55,
+            "summary": "NASA-Italy Moon Base Deal: Italy Will Build the First Home on the Moon Diplomacy and Law",
+            "category": "外交",
+            "domestic_score": 30,
+            "importance": 41,
+            "why_important": "涉及外交，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "美国宇航局与意大利月球基地协议：意大利将在月球上建造第一个家园 - 外交与法律"
           },
           {
             "id": "aa5dd46514eacf78",
@@ -8107,39 +8147,6 @@
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "加拿大 vs 意大利 |比赛亮点| 2026 年板球世界杯预选赛附加赛 - ICC"
-          },
-          {
-            "id": "273b32c7957bc8f1",
-            "title": "Eni stock: Argentina LNG could cover up to 15% of Italy's gas demand - ad-hoc-news.de",
-            "published_at": "2026-12-09T09:25:46+00:00",
-            "code": "IT",
-            "event_country": "意大利",
-            "sources": [
-              {
-                "source": "Google News 阿根廷 discovery",
-                "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNZ0RQd0R3VkNOa2k4M0RiQXNJQzhqLTROeF9JOUhaNFFWSHFoQjZRdlkyYkxEcmdmWXRMZFkzTWktSDZ2bHJqTnBlUGREQXJKdUdzZDB5VldROVFhNXJaRmRtSzItUDZrOWN0cFZzZUlnMzJaQmRzOWhGNTJrcEdpWjhyaTBQaktGVHF6NmF5M1NRMVdUNGgxQmRjanZGYmFlaUtNRGNkSlhZN180eVFDQUloYUEyME55akhJWms0V19hSWIzb3hUQjg3WEhxa25lbEFB?oc=5",
-                "published_at": "2026-12-09T09:25:46+00:00",
-                "description": "Eni stock: Argentina LNG could cover up to 15% of Italy's gas demand ad-hoc-news.de"
-              }
-            ],
-            "source": "Google News 阿根廷 discovery",
-            "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNZ0RQd0R3VkNOa2k4M0RiQXNJQzhqLTROeF9JOUhaNFFWSHFoQjZRdlkyYkxEcmdmWXRMZFkzTWktSDZ2bHJqTnBlUGREQXJKdUdzZDB5VldROVFhNXJaRmRtSzItUDZrOWN0cFZzZUlnMzJaQmRzOWhGNTJrcEdpWjhyaTBQaktGVHF6NmF5M1NRMVdUNGgxQmRjanZGYmFlaUtNRGNkSlhZN180eVFDQUloYUEyME55akhJWms0V19hSWIzb3hUQjg3WEhxa25lbEFB?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNZ0RQd0R3VkNOa2k4M0RiQXNJQzhqLTROeF9JOUhaNFFWSHFoQjZRdlkyYkxEcmdmWXRMZFkzTWktSDZ2bHJqTnBlUGREQXJKdUdzZDB5VldROVFhNXJaRmRtSzItUDZrOWN0cFZzZUlnMzJaQmRzOWhGNTJrcEdpWjhyaTBQaktGVHF6NmF5M1NRMVdUNGgxQmRjanZGYmFlaUtNRGNkSlhZN180eVFDQUloYUEyME55akhJWms0V19hSWIzb3hUQjg3WEhxa25lbEFB?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 阿根廷 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "Eni stock: Argentina LNG could cover up to 15% of Italy's gas demand ad-hoc-news.de",
-            "category": "能源",
-            "domestic_score": 30,
-            "importance": 36,
-            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "埃尼库存：阿根廷液化天然气可满足意大利高达 15% 的天然气需求 - ad-hoc-news.de"
           }
         ]
       },
@@ -8597,39 +8604,6 @@
             "title_zh": "土耳其最高法院在竞争后选举前内政副部长为院长 - 土耳其分钟报"
           },
           {
-            "id": "eff8fecac8e3b9f9",
-            "title": "Greece and Turkey Agree to Expand Cooperation Following Ankara Talks - GreekReporter.com",
-            "published_at": "2026-12-09T20:00:11+00:00",
-            "code": "TR",
-            "event_country": "土耳其",
-            "sources": [
-              {
-                "source": "Google News 土耳其 discovery",
-                "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOdTEyZVNKalJVMUoxUTMtUXExX3NzTUFaNUdHaXFxRUlKeHkyR1FabDRWaGFqcG0yTV80cHIzMTZtcWhWcHhYZUFkak1TNTQxYXQ0TUpCcmZKRXp5OHpXSGt3V0pTMWJOMHdRMC1pVEdhRU52NXIxY2lJOENGRnktLW9VNk43bTF2Y3dmR0JKTXRoVjA?oc=5",
-                "published_at": "2026-12-09T20:00:11+00:00",
-                "description": "Greece and Turkey Agree to Expand Cooperation Following Ankara Talks GreekReporter.com"
-              }
-            ],
-            "source": "Google News 土耳其 discovery",
-            "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOdTEyZVNKalJVMUoxUTMtUXExX3NzTUFaNUdHaXFxRUlKeHkyR1FabDRWaGFqcG0yTV80cHIzMTZtcWhWcHhYZUFkak1TNTQxYXQ0TUpCcmZKRXp5OHpXSGt3V0pTMWJOMHdRMC1pVEdhRU52NXIxY2lJOENGRnktLW9VNk43bTF2Y3dmR0JKTXRoVjA?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOdTEyZVNKalJVMUoxUTMtUXExX3NzTUFaNUdHaXFxRUlKeHkyR1FabDRWaGFqcG0yTV80cHIzMTZtcWhWcHhYZUFkak1TNTQxYXQ0TUpCcmZKRXp5OHpXSGt3V0pTMWJOMHdRMC1pVEdhRU52NXIxY2lJOENGRnktLW9VNk43bTF2Y3dmR0JKTXRoVjA?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 土耳其 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "Greece and Turkey Agree to Expand Cooperation Following Ankara Talks GreekReporter.com",
-            "category": "外交",
-            "domestic_score": 30,
-            "importance": 38,
-            "why_important": "涉及外交，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "希腊和土耳其同意在安卡拉会谈后扩大合作 - GreekReporter.com"
-          },
-          {
             "id": "4e7fd1c9d1bd5089",
             "title": "Kızılelma: Turkey fields its first unmanned fighter jet - Hispanatolia",
             "published_at": "2026-12-09T11:42:41+00:00",
@@ -8696,6 +8670,39 @@
             "title_zh": "土耳其国防部长宣布美国就 F-35 发出积极信号 - 1News.az"
           },
           {
+            "id": "eff8fecac8e3b9f9",
+            "title": "Greece and Turkey Agree to Expand Cooperation Following Ankara Talks - GreekReporter.com",
+            "published_at": "2026-12-09T20:00:11+00:00",
+            "code": "TR",
+            "event_country": "土耳其",
+            "sources": [
+              {
+                "source": "Google News 土耳其 discovery",
+                "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOdTEyZVNKalJVMUoxUTMtUXExX3NzTUFaNUdHaXFxRUlKeHkyR1FabDRWaGFqcG0yTV80cHIzMTZtcWhWcHhYZUFkak1TNTQxYXQ0TUpCcmZKRXp5OHpXSGt3V0pTMWJOMHdRMC1pVEdhRU52NXIxY2lJOENGRnktLW9VNk43bTF2Y3dmR0JKTXRoVjA?oc=5",
+                "published_at": "2026-12-09T20:00:11+00:00",
+                "description": "Greece and Turkey Agree to Expand Cooperation Following Ankara Talks GreekReporter.com"
+              }
+            ],
+            "source": "Google News 土耳其 discovery",
+            "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOdTEyZVNKalJVMUoxUTMtUXExX3NzTUFaNUdHaXFxRUlKeHkyR1FabDRWaGFqcG0yTV80cHIzMTZtcWhWcHhYZUFkak1TNTQxYXQ0TUpCcmZKRXp5OHpXSGt3V0pTMWJOMHdRMC1pVEdhRU52NXIxY2lJOENGRnktLW9VNk43bTF2Y3dmR0JKTXRoVjA?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOdTEyZVNKalJVMUoxUTMtUXExX3NzTUFaNUdHaXFxRUlKeHkyR1FabDRWaGFqcG0yTV80cHIzMTZtcWhWcHhYZUFkak1TNTQxYXQ0TUpCcmZKRXp5OHpXSGt3V0pTMWJOMHdRMC1pVEdhRU52NXIxY2lJOENGRnktLW9VNk43bTF2Y3dmR0JKTXRoVjA?oc=5",
+            "source_count": 1,
+            "source_names": [
+              "Google News 土耳其 discovery"
+            ],
+            "source_authority": 55,
+            "summary": "Greece and Turkey Agree to Expand Cooperation Following Ankara Talks GreekReporter.com",
+            "category": "外交",
+            "domestic_score": 30,
+            "importance": 37,
+            "why_important": "涉及外交，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "希腊和土耳其同意在安卡拉会谈后扩大合作 - GreekReporter.com"
+          },
+          {
             "id": "7a49d684527f415e",
             "title": "Turkey stocks higher at close of trade; BIST 100 up 1.38% - Investing.com",
             "published_at": "2026-12-09T15:38:46+00:00",
@@ -8759,7 +8766,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "世界杯，Gemini 在土耳其 2026 年 Google 搜索趋势中名列前茅 - 土耳其一分钟"
+            "title_zh": "世界杯，双子座在土耳其 2026 年 Google 搜索趋势中名列前茅 - 土耳其一分钟"
           },
           {
             "id": "657ecd9f3fc850a8",
@@ -9027,7 +9034,7 @@
             "summary": "Martin Visits UAE President, Discusses Energy Cooperation with UAE Side 联合日报",
             "category": "政治",
             "domestic_score": 30,
-            "importance": 41,
+            "importance": 40,
             "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
             "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
@@ -9065,7 +9072,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "Mirfa 2 反渗透工厂支持阿布扎比水安全 - 新闻和统计 - IndexBox"
+            "title_zh": "Mirfa 2 反渗透工厂支持阿布扎比水安全 - 新闻和统计数据 - IndexBox"
           },
           {
             "id": "fe853a550f07c18e",
@@ -9667,7 +9674,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "政府关门迫在眉睫，美国众议院通过权宜之计拨款法案"
+            "title_zh": "政府关门迫在眉睫，美国众议院通过权宜之计拨款法案 - 半岛电视台"
           },
           {
             "id": "301ca9037c76f4a8",
@@ -9733,7 +9740,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "值得关注",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "监管机构报告显示，伊朗战争成本已飙升至 460 亿美元以上 - 《军事时报》"
+            "title_zh": "监督机构报告显示，伊朗战争成本已飙升至 460 亿美元以上 - 《军事时报》"
           },
           {
             "id": "7274f46db1894590",
@@ -10073,7 +10080,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "瑞士选举伊格纳齐奥·卡西斯担任 2027 年总统 - 阿塞拜疆的最新消息"
+            "title_zh": "瑞士选举伊格纳齐奥·卡西斯为 2027 年总统 - 阿塞拜疆的最新消息"
           },
           {
             "id": "bafeee5a95eb8d71",
@@ -10228,14 +10235,14 @@
             "sources": [
               {
                 "source": "Google News 法国 discovery",
-                "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxORmlSSzBOQ2E4U0kyOXBjNElPckRJV0k4M1pCb3p0Zm5uU1I5dmI4RmdQVk1jb3JtU3N2R0xuS3pDS0RtUDFsbExPcjF2QlE3TlFmUE1NRDUzZnY1N3h6VUh4akNYNlJuOHdBVFBXeWItLTkyZUY1N1VJTUVGeGgxdQ?oc=5",
+                "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTnhTQ3VrRFpDb0dmUzkzZXZOV3FmYkphcEowZ09Wb1lGbjlocFk4SS1rcklvQ3dmUW5qNWtXS0E3dVU3dFFkc210Yk0wMmo4RjdKWHV4em1CUk9VLTFHUmVQeXZ2Z2dfUzcyWmlKbGh2bDd2SllYU2xndU54Zk1oaA?oc=5",
                 "published_at": "2026-12-09T09:29:10+00:00",
                 "description": "'Mixed opinions' on more nuclear energy to decarbonise France, says French energy expert Yahoo News Singapore"
               }
             ],
             "source": "Google News 法国 discovery",
-            "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxORmlSSzBOQ2E4U0kyOXBjNElPckRJV0k4M1pCb3p0Zm5uU1I5dmI4RmdQVk1jb3JtU3N2R0xuS3pDS0RtUDFsbExPcjF2QlE3TlFmUE1NRDUzZnY1N3h6VUh4akNYNlJuOHdBVFBXeWItLTkyZUY1N1VJTUVGeGgxdQ?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxORmlSSzBOQ2E4U0kyOXBjNElPckRJV0k4M1pCb3p0Zm5uU1I5dmI4RmdQVk1jb3JtU3N2R0xuS3pDS0RtUDFsbExPcjF2QlE3TlFmUE1NRDUzZnY1N3h6VUh4akNYNlJuOHdBVFBXeWItLTkyZUY1N1VJTUVGeGgxdQ?oc=5",
+            "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTnhTQ3VrRFpDb0dmUzkzZXZOV3FmYkphcEowZ09Wb1lGbjlocFk4SS1rcklvQ3dmUW5qNWtXS0E3dVU3dFFkc210Yk0wMmo4RjdKWHV4em1CUk9VLTFHUmVQeXZ2Z2dfUzcyWmlKbGh2bDd2SllYU2xndU54Zk1oaA?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTnhTQ3VrRFpDb0dmUzkzZXZOV3FmYkphcEowZ09Wb1lGbjlocFk4SS1rcklvQ3dmUW5qNWtXS0E3dVU3dFFkc210Yk0wMmo4RjdKWHV4em1CUk9VLTFHUmVQeXZ2Z2dfUzcyWmlKbGh2bDd2SllYU2xndU54Zk1oaA?oc=5",
             "source_count": 1,
             "source_names": [
               "Google News 法国 discovery"
@@ -10356,7 +10363,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "欧洲今夜：俄罗斯石油绕过制裁，欧盟推出中国贸易保护盾 - 雅虎新闻"
+            "title_zh": "今晚的欧洲：俄罗斯石油绕过制裁，欧盟推出中国贸易保护盾 - 雅虎新闻"
           },
           {
             "id": "ee90ea675955324f",
@@ -10881,39 +10888,6 @@
             "title_zh": "Enphase Energy, Inc. (ENPH​​) 在荷兰推出无线计量解决方案 - TradingView"
           },
           {
-            "id": "09cf29e3ed517cbe",
-            "title": "Netherlands Greenhouse Gas Emissions Up Almost 3% in Q3 2026 - News and Statistics - IndexBox",
-            "published_at": "2026-12-09T10:01:55+00:00",
-            "code": "NL",
-            "event_country": "荷兰",
-            "sources": [
-              {
-                "source": "Google News 荷兰 discovery",
-                "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOdGJtdXZkYzZOR20wUG5kMTZsd2s2RUNfeWFLYkRlSC1NenphZV9KdGtkeVhFQzVwTUhjbVBJUV83eTFoQkp4dDY2ZDc3QTVGVzJoeFRxeTJxOXpPbE9vYWdtcFdpbl9wMG5wa3NrRGV6RGdYQkxOVTVmbXVuUGZCbzBPWi13VUM3QXFSX0xhdGRzZFhW?oc=5",
-                "published_at": "2026-12-09T10:01:55+00:00",
-                "description": "Netherlands Greenhouse Gas Emissions Up Almost 3% in Q3 2026 - News and Statistics IndexBox"
-              }
-            ],
-            "source": "Google News 荷兰 discovery",
-            "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOdGJtdXZkYzZOR20wUG5kMTZsd2s2RUNfeWFLYkRlSC1NenphZV9KdGtkeVhFQzVwTUhjbVBJUV83eTFoQkp4dDY2ZDc3QTVGVzJoeFRxeTJxOXpPbE9vYWdtcFdpbl9wMG5wa3NrRGV6RGdYQkxOVTVmbXVuUGZCbzBPWi13VUM3QXFSX0xhdGRzZFhW?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOdGJtdXZkYzZOR20wUG5kMTZsd2s2RUNfeWFLYkRlSC1NenphZV9KdGtkeVhFQzVwTUhjbVBJUV83eTFoQkp4dDY2ZDc3QTVGVzJoeFRxeTJxOXpPbE9vYWdtcFdpbl9wMG5wa3NrRGV6RGdYQkxOVTVmbXVuUGZCbzBPWi13VUM3QXFSX0xhdGRzZFhW?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 荷兰 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "Netherlands Greenhouse Gas Emissions Up Almost 3% in Q3 2026 - News and Statistics IndexBox",
-            "category": "能源",
-            "domestic_score": 30,
-            "importance": 32,
-            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "2026 年第三季度荷兰温室气体排放量增长近 3% - 新闻和统计数据 - IndexBox"
-          },
-          {
             "id": "ffe044e20c633937",
             "title": "Enphase Energy Makes Battery Upgrades Simpler in the Netherlands - Yahoo! Finance Canada",
             "published_at": "2026-12-09T13:00:00+00:00",
@@ -10945,6 +10919,39 @@
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "Enphase Energy 让荷兰的电池升级变得更加简单 - 雅虎！加拿大金融"
+          },
+          {
+            "id": "09cf29e3ed517cbe",
+            "title": "Netherlands Greenhouse Gas Emissions Up Almost 3% in Q3 2026 - News and Statistics - IndexBox",
+            "published_at": "2026-12-09T10:01:55+00:00",
+            "code": "NL",
+            "event_country": "荷兰",
+            "sources": [
+              {
+                "source": "Google News 荷兰 discovery",
+                "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOdGJtdXZkYzZOR20wUG5kMTZsd2s2RUNfeWFLYkRlSC1NenphZV9KdGtkeVhFQzVwTUhjbVBJUV83eTFoQkp4dDY2ZDc3QTVGVzJoeFRxeTJxOXpPbE9vYWdtcFdpbl9wMG5wa3NrRGV6RGdYQkxOVTVmbXVuUGZCbzBPWi13VUM3QXFSX0xhdGRzZFhW?oc=5",
+                "published_at": "2026-12-09T10:01:55+00:00",
+                "description": "Netherlands Greenhouse Gas Emissions Up Almost 3% in Q3 2026 - News and Statistics IndexBox"
+              }
+            ],
+            "source": "Google News 荷兰 discovery",
+            "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOdGJtdXZkYzZOR20wUG5kMTZsd2s2RUNfeWFLYkRlSC1NenphZV9KdGtkeVhFQzVwTUhjbVBJUV83eTFoQkp4dDY2ZDc3QTVGVzJoeFRxeTJxOXpPbE9vYWdtcFdpbl9wMG5wa3NrRGV6RGdYQkxOVTVmbXVuUGZCbzBPWi13VUM3QXFSX0xhdGRzZFhW?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOdGJtdXZkYzZOR20wUG5kMTZsd2s2RUNfeWFLYkRlSC1NenphZV9KdGtkeVhFQzVwTUhjbVBJUV83eTFoQkp4dDY2ZDc3QTVGVzJoeFRxeTJxOXpPbE9vYWdtcFdpbl9wMG5wa3NrRGV6RGdYQkxOVTVmbXVuUGZCbzBPWi13VUM3QXFSX0xhdGRzZFhW?oc=5",
+            "source_count": 1,
+            "source_names": [
+              "Google News 荷兰 discovery"
+            ],
+            "source_authority": 55,
+            "summary": "Netherlands Greenhouse Gas Emissions Up Almost 3% in Q3 2026 - News and Statistics IndexBox",
+            "category": "能源",
+            "domestic_score": 30,
+            "importance": 31,
+            "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "2026 年第三季度荷兰温室气体排放量增长近 3% - 新闻和统计数据 - IndexBox"
           },
           {
             "id": "f8ae7333a0aa0b3a",
@@ -11728,7 +11735,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "Iraq's Pivot Toward Egypt Could Reshape Middle Eastern Energy Flows - Crude Oil Prices Today |石油价格网"
+            "title_zh": "伊拉克转向埃及可能重塑中东能源流动-今日原油价格石油价格网"
           },
           {
             "id": "a39a1d848185e355",
@@ -12382,7 +12389,7 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "阿根廷乌斯怀亚附近发生 M3.6 级地震 - 雪松新闻网"
+            "title_zh": "阿根廷乌斯怀亚附近发生M3.6地震 - 雪松新闻网"
           },
           {
             "id": "a213f559a1bb9513",
@@ -12460,6 +12467,39 @@
         "target_max": 8,
         "count": 8,
         "events": [
+          {
+            "id": "2cb8f1f2d0d3ddc9",
+            "title": "Poland issues warning over threat of air attack — RMF24 - UA.NEWS",
+            "published_at": "2026-12-09T22:41:48+00:00",
+            "code": "PL",
+            "event_country": "波兰",
+            "sources": [
+              {
+                "source": "Google News 波兰 discovery",
+                "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNSkhIYWotQWpleEhXcXZfMXY0Zm5iQnY4RkJUdGJELVozSVhDOUw0Mi1xT05XU3QyT2tDUzBBYTRvUG9lcHZNRllYRk1aQS1jUWlkVEYwNk5JMS1YVE1jR0lHUE9lR2tlSXFaZXBVeWV4dzRwOTNzdzdpMXRBdUhwMG02OW43WkFCdlhJU0xRUU84Y3V6MGFUWA?oc=5",
+                "published_at": "2026-12-09T22:41:48+00:00",
+                "description": "Poland issues warning over threat of air attack — RMF24 UA.NEWS"
+              }
+            ],
+            "source": "Google News 波兰 discovery",
+            "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNSkhIYWotQWpleEhXcXZfMXY0Zm5iQnY4RkJUdGJELVozSVhDOUw0Mi1xT05XU3QyT2tDUzBBYTRvUG9lcHZNRllYRk1aQS1jUWlkVEYwNk5JMS1YVE1jR0lHUE9lR2tlSXFaZXBVeWV4dzRwOTNzdzdpMXRBdUhwMG02OW43WkFCdlhJU0xRUU84Y3V6MGFUWA?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNSkhIYWotQWpleEhXcXZfMXY0Zm5iQnY4RkJUdGJELVozSVhDOUw0Mi1xT05XU3QyT2tDUzBBYTRvUG9lcHZNRllYRk1aQS1jUWlkVEYwNk5JMS1YVE1jR0lHUE9lR2tlSXFaZXBVeWV4dzRwOTNzdzdpMXRBdUhwMG02OW43WkFCdlhJU0xRUU84Y3V6MGFUWA?oc=5",
+            "source_count": 1,
+            "source_names": [
+              "Google News 波兰 discovery"
+            ],
+            "source_authority": 55,
+            "summary": "Poland issues warning over threat of air attack — RMF24 UA.NEWS",
+            "category": "国防安全",
+            "domestic_score": 46,
+            "importance": 47,
+            "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "波兰就空袭威胁发出警告 — RMF24 - UA.NEWS"
+          },
           {
             "id": "ecef52662e944fd3",
             "title": "Tusk takes aim at Poland’s ‘veto machine’ president before 2027 election - Mezha.net",
@@ -12558,7 +12598,7 @@
             "summary": "Meeting of the Presidents of Poland and Argentina \\ News \\ Oficjalna strona Prezydenta Rzeczypospolitej Polskiej https://www.president.pl/",
             "category": "政治",
             "domestic_score": 30,
-            "importance": 38,
+            "importance": 37,
             "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
             "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
@@ -12696,39 +12736,6 @@
             "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证"
-          },
-          {
-            "id": "e9c2037d38f2b823",
-            "title": "US draft bill leaves Poland’s hopes for permanent military base hanging - TVP World",
-            "published_at": "2026-12-09T11:50:16+00:00",
-            "code": "PL",
-            "event_country": "波兰",
-            "sources": [
-              {
-                "source": "Google News 波兰 discovery",
-                "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNZ25aRUgtSVVCQ1JqSURQQTEzQlBRV1R5WWFSSTN3VzBSUWlOTmpQcW1iUnQ3aGVILTRVN3ZqLVFsUUNyUTFYcVhCNDBYUjhQUU9kRTJFUGpKLTVyZUtieTlNVU5oLWJoLUxCNzFWVjJTVUxkOUoyTEQ5T29LZDlianJGWlRPMkZya1hKcHlySTFkcEFjazFKaklTYWpRYXRmQ1dyaEZHMkY?oc=5",
-                "published_at": "2026-12-09T11:50:16+00:00",
-                "description": "US draft bill leaves Poland’s hopes for permanent military base hanging TVP World"
-              }
-            ],
-            "source": "Google News 波兰 discovery",
-            "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNZ25aRUgtSVVCQ1JqSURQQTEzQlBRV1R5WWFSSTN3VzBSUWlOTmpQcW1iUnQ3aGVILTRVN3ZqLVFsUUNyUTFYcVhCNDBYUjhQUU9kRTJFUGpKLTVyZUtieTlNVU5oLWJoLUxCNzFWVjJTVUxkOUoyTEQ5T29LZDlianJGWlRPMkZya1hKcHlySTFkcEFjazFKaklTYWpRYXRmQ1dyaEZHMkY?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNZ25aRUgtSVVCQ1JqSURQQTEzQlBRV1R5WWFSSTN3VzBSUWlOTmpQcW1iUnQ3aGVILTRVN3ZqLVFsUUNyUTFYcVhCNDBYUjhQUU9kRTJFUGpKLTVyZUtieTlNVU5oLWJoLUxCNzFWVjJTVUxkOUoyTEQ5T29LZDlianJGWlRPMkZya1hKcHlySTFkcEFjazFKaklTYWpRYXRmQ1dyaEZHMkY?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 波兰 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "US draft bill leaves Poland’s hopes for permanent military base hanging TVP World",
-            "category": "政治",
-            "domestic_score": 30,
-            "importance": 33,
-            "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "美国法案草案让波兰建立永久军事基地的希望悬而未决 - TVP World"
           }
         ]
       },
@@ -12953,6 +12960,79 @@
             "title_zh": "越南称美国贸易谈判已经结束，河内快速推进特朗普大厦项目 - Mainline Media News"
           },
           {
+            "id": "030454022e747a59",
+            "title": "Vietnam, Seeking a Trade Deal, Unveils Plans for $919 Million Trump Tower",
+            "published_at": "2026-12-09T02:26:45+00:00",
+            "code": "VN",
+            "event_country": "越南",
+            "sources": [
+              {
+                "source": "纽约时报",
+                "link": "https://www.nytimes.com/2026/12/07/world/asia/vietnam-trump-tower-hanoi.html",
+                "published_at": "2026-12-09T02:26:45+00:00",
+                "description": "Facing steep U.S. tariffs again, Vietnam is favoring a project in Hanoi that enriches the Trump family, on land linked t"
+              },
+              {
+                "source": "Google News 越南 discovery",
+                "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQYVFadVFJLVhaeDUyaElsU1JpUzkycHA1YUpZMVBNai1TTzdWdVZjaVN0U1FCeVNweTR6UGx4c2lPeHM4cllJZjBxU29lRW9qUlR0c3YxcVlidTNPNmJUWXFIaVRXVlN0THEycTl1OE5ZRzlmNmtRZDBFMUZmMFl1dmdB?oc=5",
+                "published_at": "2026-12-09T02:26:00+00:00",
+                "description": "Vietnam, Seeking a Trade Deal, Unveils Plans for $919 Million Trump Tower The New York Times"
+              }
+            ],
+            "source": "纽约时报",
+            "url": "https://www.nytimes.com/2026/12/07/world/asia/vietnam-trump-tower-hanoi.html",
+            "source_url": "https://www.nytimes.com/2026/12/07/world/asia/vietnam-trump-tower-hanoi.html",
+            "source_count": 2,
+            "source_names": [
+              "纽约时报",
+              "Google News 越南 discovery"
+            ],
+            "source_authority": 96,
+            "summary": "Facing steep U.S. tariffs again, Vietnam is favoring a project in Hanoi that enriches the Trump family, on land linked to the developer of a Trump golf course.",
+            "category": "产业/商业",
+            "domestic_score": 30,
+            "importance": 40,
+            "why_important": "涉及产业/商业，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "寻求贸易协议的越南公布了耗资 9.19 亿美元的特朗普大厦计划"
+          },
+          {
+            "id": "6626460bb01331da",
+            "title": "PH signs historic military logistics pact with Vietnam - Inquirer.net",
+            "published_at": "2026-12-09T21:52:00+00:00",
+            "code": "VN",
+            "event_country": "越南",
+            "sources": [
+              {
+                "source": "Google News 越南 discovery",
+                "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQbWQyXzBqdzFIRG81c0tQQ2dqc050R056a2NzcGtVWjUzMnlnTWc5UzJPcWFfTW9LdnNKbE5VRWRJWExYQTVmcUZWeXgxeEdVZmZDZElDUWcxSl8xYkpDQ1YwcXFidTc1QXBNZWpaM1BIWmI1dU9GVkR3Y2FRV3JZaDBrS2pWQ1FvWFR0aUoyZHRZbnRNbG9iMUFQWdIBoAFBVV95cUxOdXZUUmp2UllISHUzc3BscG1RYVRIblRnT3RxZGpCbWhZTlN2UEprOTk3Z0k4VmpoLXhnS1pkZ2s5LWVCTkthTWJZR2w5SERfYjliT2ZsbDNPT29DcGZNU1FZN2dNMmFNSW5SS2syWnRFb3hKRHo5RV9FLUNtZm9GNTF2dGE3TjJ1V0xXRnpTcnFOOVFJZC1mTktYQWZSY29J?oc=5",
+                "published_at": "2026-12-09T21:52:00+00:00",
+                "description": "PH signs historic military logistics pact with Vietnam Inquirer.net"
+              }
+            ],
+            "source": "Google News 越南 discovery",
+            "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQbWQyXzBqdzFIRG81c0tQQ2dqc050R056a2NzcGtVWjUzMnlnTWc5UzJPcWFfTW9LdnNKbE5VRWRJWExYQTVmcUZWeXgxeEdVZmZDZElDUWcxSl8xYkpDQ1YwcXFidTc1QXBNZWpaM1BIWmI1dU9GVkR3Y2FRV3JZaDBrS2pWQ1FvWFR0aUoyZHRZbnRNbG9iMUFQWdIBoAFBVV95cUxOdXZUUmp2UllISHUzc3BscG1RYVRIblRnT3RxZGpCbWhZTlN2UEprOTk3Z0k4VmpoLXhnS1pkZ2s5LWVCTkthTWJZR2w5SERfYjliT2ZsbDNPT29DcGZNU1FZN2dNMmFNSW5SS2syWnRFb3hKRHo5RV9FLUNtZm9GNTF2dGE3TjJ1V0xXRnpTcnFOOVFJZC1mTktYQWZSY29J?oc=5",
+            "source_url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQbWQyXzBqdzFIRG81c0tQQ2dqc050R056a2NzcGtVWjUzMnlnTWc5UzJPcWFfTW9LdnNKbE5VRWRJWExYQTVmcUZWeXgxeEdVZmZDZElDUWcxSl8xYkpDQ1YwcXFidTc1QXBNZWpaM1BIWmI1dU9GVkR3Y2FRV3JZaDBrS2pWQ1FvWFR0aUoyZHRZbnRNbG9iMUFQWdIBoAFBVV95cUxOdXZUUmp2UllISHUzc3BscG1RYVRIblRnT3RxZGpCbWhZTlN2UEprOTk3Z0k4VmpoLXhnS1pkZ2s5LWVCTkthTWJZR2w5SERfYjliT2ZsbDNPT29DcGZNU1FZN2dNMmFNSW5SS2syWnRFb3hKRHo5RV9FLUNtZm9GNTF2dGE3TjJ1V0xXRnpTcnFOOVFJZC1mTktYQWZSY29J?oc=5",
+            "source_count": 1,
+            "source_names": [
+              "Google News 越南 discovery"
+            ],
+            "source_authority": 55,
+            "summary": "Prime Minister: Vietnam completes reciprocal tariff negotiations with the United States. Vietnam.vn",
+            "category": "政治",
+            "domestic_score": 38,
+            "importance": 39,
+            "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
+            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+            "importance_level": "一般动态",
+            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+            "title_zh": "总理：越南与美国完成互惠关税谈判。 - 越南.vn"
+          },
+          {
             "id": "03d2115770d96eb9",
             "title": "U.S. mega defence bill includes provisions to improve intelligence ties with India, Vietnam",
             "published_at": "2026-12-09T10:35:41+00:00",
@@ -12991,39 +13071,6 @@
             "importance_level": "一般动态",
             "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
             "title_zh": "美国大型国防法案包括改善与印度、越南情报关系的条款"
-          },
-          {
-            "id": "8f94741e8866b836",
-            "title": "President of Tajikistan: Vietnam and Tajikistan have much potential for cooperation that can complement each other. - Vietnam.vn",
-            "published_at": "2026-12-09T16:39:48+00:00",
-            "code": "VN",
-            "event_country": "越南",
-            "sources": [
-              {
-                "source": "Google News 越南 discovery",
-                "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOQWlPeWxudjc4SmwxYnJ3a1R4bEZnbldoRlBTZWpEeXE0MDJqQ1B5d0FhUTFaNFNoZTZvSXRlU0RoOWJpSmFjV1VYT1ppQW5vSk05dHFNbDAyQ1o5WU9PQkRnbHlIYjlvakdMZXpad25OalkwUzZieW1BckZwNXhvWmJYVGZrWXRteTV5WXRteFBJSGFBVzRuUmRoNkttRUVTaWkzWHBnemhDZXVaNGZmcy1tZnhBUTIwT3lWR0R3?oc=5",
-                "published_at": "2026-12-09T16:39:48+00:00",
-                "description": "President of Tajikistan: Vietnam and Tajikistan have much potential for cooperation that can complement each other. Viet"
-              }
-            ],
-            "source": "Google News 越南 discovery",
-            "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOQWlPeWxudjc4SmwxYnJ3a1R4bEZnbldoRlBTZWpEeXE0MDJqQ1B5d0FhUTFaNFNoZTZvSXRlU0RoOWJpSmFjV1VYT1ppQW5vSk05dHFNbDAyQ1o5WU9PQkRnbHlIYjlvakdMZXpad25OalkwUzZieW1BckZwNXhvWmJYVGZrWXRteTV5WXRteFBJSGFBVzRuUmRoNkttRUVTaWkzWHBnemhDZXVaNGZmcy1tZnhBUTIwT3lWR0R3?oc=5",
-            "source_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOQWlPeWxudjc4SmwxYnJ3a1R4bEZnbldoRlBTZWpEeXE0MDJqQ1B5d0FhUTFaNFNoZTZvSXRlU0RoOWJpSmFjV1VYT1ppQW5vSk05dHFNbDAyQ1o5WU9PQkRnbHlIYjlvakdMZXpad25OalkwUzZieW1BckZwNXhvWmJYVGZrWXRteTV5WXRteFBJSGFBVzRuUmRoNkttRUVTaWkzWHBnemhDZXVaNGZmcy1tZnhBUTIwT3lWR0R3?oc=5",
-            "source_count": 1,
-            "source_names": [
-              "Google News 越南 discovery"
-            ],
-            "source_authority": 55,
-            "summary": "President of Tajikistan: Vietnam and Tajikistan have much potential for cooperation that can complement each other. Vietnam.vn",
-            "category": "政治",
-            "domestic_score": 30,
-            "importance": 35,
-            "why_important": "涉及政治，结合多源报道与时效性评估后值得关注。",
-            "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-            "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-            "importance_level": "一般动态",
-            "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-            "title_zh": "塔吉克斯坦总统：越南与塔吉克斯坦合作潜力巨大，优势互补。 - 越南.vn"
           }
         ]
       }
@@ -13248,6 +13295,46 @@
       "title_zh": "为什么俄罗斯依靠退伍军人来使永久军事冲突正常化 - Kursiv Media"
     },
     {
+      "id": "78fb9609322b07ca",
+      "title": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal - Reuters",
+      "published_at": "2026-12-09T17:46:01+00:00",
+      "code": "US",
+      "event_country": "美国",
+      "sources": [
+        {
+          "source": "Reuters",
+          "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
+          "published_at": "2026-12-09T17:46:01+00:00",
+          "description": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal Reuters"
+        },
+        {
+          "source": "Google News 沙特阿拉伯 discovery",
+          "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
+          "published_at": "2026-12-09T17:46:01+00:00",
+          "description": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal Reuters"
+        }
+      ],
+      "source": "Reuters",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
+      "source_url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
+      "source_count": 2,
+      "source_names": [
+        "Reuters",
+        "Google News 沙特阿拉伯 discovery"
+      ],
+      "source_authority": 98,
+      "summary": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal Reuters",
+      "category": "能源",
+      "domestic_score": 38,
+      "importance": 75,
+      "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
+      "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+      "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+      "importance_level": "重要事件",
+      "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+      "title_zh": "美国参议院以微弱优势拒绝阻止特朗普沙特核协议的提议 - 路透"
+    },
+    {
       "id": "cd8bfb63d5a1e15f",
       "title": "美国追加制裁 贝森特：伊朗经济正加速崩溃",
       "published_at": "2026-12-09T15:15:06+00:00",
@@ -13358,39 +13445,6 @@
       "importance_level": "重要事件",
       "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
       "title_zh": "印度爆发尼帕病毒，造成 5 人死亡，近 700 人被隔离"
-    },
-    {
-      "id": "78fb9609322b07ca",
-      "title": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal - Reuters",
-      "published_at": "2026-12-09T17:46:01+00:00",
-      "code": "US",
-      "event_country": "美国",
-      "sources": [
-        {
-          "source": "Reuters",
-          "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
-          "published_at": "2026-12-09T17:46:01+00:00",
-          "description": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal Reuters"
-        }
-      ],
-      "source": "Reuters",
-      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUkZHY0VBTjIzZVlvNG83WUItWnd3VGNScFpNbWhRZmVaTDY0T1ZjamRfVVgzeXprLVhxNV9RR1dtaU9JLTVBdXVDc0hoMUx3aGl1TENuMnkzeXlUVldLUTRnemRaMHBrY2lsZzJZc2VPOHNRUUlHdmVRa3pkME5FV1ptNl8zODZxTVNNbXE5T1B1WkVIcmxuZkk4bGg?oc=5",
-      "source_count": 1,
-      "source_names": [
-        "Reuters"
-      ],
-      "source_authority": 98,
-      "summary": "US Senate narrowly rejects bid to stop Trump's Saudi nuclear deal Reuters",
-      "category": "能源",
-      "domestic_score": 38,
-      "importance": 72,
-      "why_important": "涉及能源，结合多源报道与时效性评估后值得关注。",
-      "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-      "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-      "importance_level": "重要事件",
-      "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-      "title_zh": "美国参议院以微弱优势拒绝阻止特朗普沙特核协议的提议 - 路透"
     }
   ],
   "supplement": [
@@ -13650,6 +13704,37 @@
       "title_zh": "7 岁女孩因在绍斯波特袭击中的英勇行为而获得英国最高平民荣誉"
     },
     {
+      "id": "994d1f7c2cb64e1e",
+      "title": "CITA: A Chinese Implicit Toxicity Attack Benchmark via Implicit Enhancement and Obfuscation Rewriting",
+      "published_at": "2026-12-09T05:00:00+00:00",
+      "code": "GLOBAL",
+      "event_country": "国际/全球",
+      "sources": [
+        {
+          "source": "arXiv cs.CL",
+          "link": "https://arxiv.org/abs/2605.22258",
+          "published_at": "2026-12-09T05:00:00+00:00",
+          "description": "arXiv:2605.22258v2 Announce Type: replace Abstract: Large language models (LLMs) require robust toxicity evaluation beyo"
+        }
+      ],
+      "source": "arXiv cs.CL",
+      "url": "https://arxiv.org/abs/2605.22258",
+      "source_url": "https://arxiv.org/abs/2605.22258",
+      "source_count": 1,
+      "source_names": [
+        "arXiv cs.CL"
+      ],
+      "source_authority": 92,
+      "summary": "arXiv:2605.22258v2 Announce Type: replace Abstract: Large language models (LLMs) require robust toxicity evaluation beyond explicit wording. This challenge remains underexplored in",
+      "category": "国防安全",
+      "domestic_score": 12,
+      "importance": 71,
+      "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
+      "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+      "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+      "title_zh": "CITA：通过隐式增强和混淆重写的中国隐式毒性攻击基准"
+    },
+    {
       "id": "48f17387bca8ddbd",
       "title": "PhaseTex: Phase-Guided Multi-View Texture Attacks on Vision-Language-Action Models",
       "published_at": "2026-12-09T05:00:00+00:00",
@@ -13679,37 +13764,6 @@
       "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
       "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
       "title_zh": "PhaseTex：对视觉-语言-动作模型的相位引导多视图纹理攻击"
-    },
-    {
-      "id": "b3c11d26d1a7803f",
-      "title": "Poisoning Multimodal RAG Through Visual Content Alone: Attacks, Analysis, and Defenses",
-      "published_at": "2026-12-09T05:00:00+00:00",
-      "code": "GLOBAL",
-      "event_country": "国际/全球",
-      "sources": [
-        {
-          "source": "arXiv cs.AI",
-          "link": "https://arxiv.org/abs/2612.12639",
-          "published_at": "2026-12-09T05:00:00+00:00",
-          "description": "arXiv:2612.12639v1 Announce Type: cross Abstract: Multimodal retrieval-augmented generation (RAG) is vulnerable to visua"
-        }
-      ],
-      "source": "arXiv cs.AI",
-      "url": "https://arxiv.org/abs/2612.12639",
-      "source_url": "https://arxiv.org/abs/2612.12639",
-      "source_count": 1,
-      "source_names": [
-        "arXiv cs.AI"
-      ],
-      "source_authority": 92,
-      "summary": "arXiv:2612.12639v1 Announce Type: cross Abstract: Multimodal retrieval-augmented generation (RAG) is vulnerable to visual knowledge poisoning when retrieved images misrepresent que",
-      "category": "国防安全",
-      "domestic_score": 12,
-      "importance": 71,
-      "why_important": "涉及国防安全，结合多源报道与时效性评估后值得关注。",
-      "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-      "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-      "title_zh": "仅通过视觉内容毒害多模式 RAG：攻击、分析和防御"
     }
   ],
   "ai_news": [
@@ -13812,6 +13866,39 @@
       "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证"
     },
     {
+      "id": "518679ba5072491c",
+      "title": "OpenAI Is Testing Ability for AI Tool to Make Outbound Calls - Bloomberg",
+      "published_at": "2026-12-09T22:41:34+00:00",
+      "code": "GLOBAL",
+      "event_country": "AI / LLM",
+      "sources": [
+        {
+          "source": "Bloomberg AI",
+          "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQUXZTSlFTcnd6OE5Ka1VSelZRSjg1U1p5S2lJNUNvQ3pFNHdpeGZONVVIRXQxQWE2RmZyTThTZU9tNm1TVFRiSWczbG9pOFpUd2gtaVdOZy1UaUpfcE1hNk5sbXBpNkpwZU1WMmRGMGN3V3ItZjlmRTNhT0xCYjEwNnR3UzA0VXptZnA5czlpWnZhNXZ5bDFDRXRZX1hiYThRd3JDVVZfRmJ0SWwxeUt5aA?oc=5",
+          "published_at": "2026-12-09T22:41:34+00:00",
+          "description": "OpenAI Is Testing Ability for AI Tool to Make Outbound Calls Bloomberg"
+        }
+      ],
+      "source": "Bloomberg AI",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQUXZTSlFTcnd6OE5Ka1VSelZRSjg1U1p5S2lJNUNvQ3pFNHdpeGZONVVIRXQxQWE2RmZyTThTZU9tNm1TVFRiSWczbG9pOFpUd2gtaVdOZy1UaUpfcE1hNk5sbXBpNkpwZU1WMmRGMGN3V3ItZjlmRTNhT0xCYjEwNnR3UzA0VXptZnA5czlpWnZhNXZ5bDFDRXRZX1hiYThRd3JDVVZfRmJ0SWwxeUt5aA?oc=5",
+      "source_url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQUXZTSlFTcnd6OE5Ka1VSelZRSjg1U1p5S2lJNUNvQ3pFNHdpeGZONVVIRXQxQWE2RmZyTThTZU9tNm1TVFRiSWczbG9pOFpUd2gtaVdOZy1UaUpfcE1hNk5sbXBpNkpwZU1WMmRGMGN3V3ItZjlmRTNhT0xCYjEwNnR3UzA0VXptZnA5czlpWnZhNXZ5bDFDRXRZX1hiYThRd3JDVVZfRmJ0SWwxeUt5aA?oc=5",
+      "source_count": 1,
+      "source_names": [
+        "Bloomberg AI"
+      ],
+      "source_authority": 97,
+      "summary": "OpenAI Is Testing Ability for AI Tool to Make Outbound Calls Bloomberg",
+      "category": "AI/LLM",
+      "domestic_score": 12,
+      "importance": 38,
+      "why_important": "涉及AI/LLM，结合多源报道与时效性评估后值得关注。",
+      "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+      "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+      "importance_level": "一般动态",
+      "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
+      "title_zh": "OpenAI 正在测试 AI 工具拨打外线电话的能力 - Bloomberg"
+    },
+    {
       "id": "9f1012769dab2354",
       "title": "Gemini trails only the World Cup in Turkey's 2026 Google searches - PPC Land",
       "published_at": "2026-12-09T20:58:04+00:00",
@@ -13850,39 +13937,6 @@
       "importance_level": "一般动态",
       "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
       "title_zh": "Gemini 在土耳其 2026 年 Google 搜索中仅落后于世界杯 - PPC Land"
-    },
-    {
-      "id": "8f24ae28ce3abd1f",
-      "title": "How Anthropic’s AI Discovery Ignited a Race to Protect the Internet - The New York Times",
-      "published_at": "2026-12-09T20:08:15+00:00",
-      "code": "GLOBAL",
-      "event_country": "AI / LLM",
-      "sources": [
-        {
-          "source": "New York Times China",
-          "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOc01GZWVoMGl2bHpPOHB6ZzZuSy0zYmFMaTBYNDVHdEd1b2t4T0Y1N01GalZjRWVwU3M0UzlVU0VOeEZlNVQxZWdkems5YmtlZFBqNjcxMnVlWkp1ZDZxRC1EeGh3blg3UkVRWWZkSHp5dFJfMVlLOXVPNGVUYjZQSVZCb2x5VHo4S19Qbg?oc=5",
-          "published_at": "2026-12-09T20:08:15+00:00",
-          "description": "How Anthropic’s AI Discovery Ignited a Race to Protect the Internet The New York Times"
-        }
-      ],
-      "source": "New York Times China",
-      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOc01GZWVoMGl2bHpPOHB6ZzZuSy0zYmFMaTBYNDVHdEd1b2t4T0Y1N01GalZjRWVwU3M0UzlVU0VOeEZlNVQxZWdkems5YmtlZFBqNjcxMnVlWkp1ZDZxRC1EeGh3blg3UkVRWWZkSHp5dFJfMVlLOXVPNGVUYjZQSVZCb2x5VHo4S19Qbg?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOc01GZWVoMGl2bHpPOHB6ZzZuSy0zYmFMaTBYNDVHdEd1b2t4T0Y1N01GalZjRWVwU3M0UzlVU0VOeEZlNVQxZWdkems5YmtlZFBqNjcxMnVlWkp1ZDZxRC1EeGh3blg3UkVRWWZkSHp5dFJfMVlLOXVPNGVUYjZQSVZCb2x5VHo4S19Qbg?oc=5",
-      "source_count": 1,
-      "source_names": [
-        "New York Times China"
-      ],
-      "source_authority": 96,
-      "summary": "How Anthropic’s AI Discovery Ignited a Race to Protect the Internet The New York Times",
-      "category": "AI/LLM",
-      "domestic_score": 12,
-      "importance": 38,
-      "why_important": "涉及AI/LLM，结合多源报道与时效性评估后值得关注。",
-      "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
-      "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
-      "importance_level": "一般动态",
-      "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-      "title_zh": "Anthropic 的人工智能发现如何引发一场保护互联网的竞赛 - 纽约时报中文网"
     },
     {
       "id": "e1af82a6ee217594",
@@ -14218,7 +14272,39 @@
       "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
       "importance_level": "一般动态",
       "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-      "title_zh": "深窥-harness/packages/exemptental/client-ui-office-frame-forward/src/config.ts 在主机上 深窥-ai/深窥-harness-GitHub"
+      "title_zh": "在主机上深层搜索/掩体/包件/实验/客户-办公室-框架前方/弧度/配置"
+    },
+    {
+      "id": "e1042e9f3734f2a6",
+      "title": "Black Forest Labs 发布 FLUX 3.1 Video 视频模型：支持图、视频、音乐、音频等多素材参考 一次出片",
+      "published_at": "2026-12-10T00:00:00+00:00",
+      "code": "GLOBAL",
+      "event_country": "AI / LLM",
+      "sources": [
+        {
+          "source": "小互 AI 解读",
+          "link": "https://xiaohu.ai/article/flux-3-1-video/",
+          "published_at": "2026-12-10T00:00:00+00:00",
+          "description": "做 AI 视频最怕换个镜头主角就变脸、产品一动花纹就走样。FLUX 3.1 Video 让你把人物照、场景图、动作视频和配乐一起丢进去，再点名每样素材管什么。"
+        }
+      ],
+      "source": "小互 AI 解读",
+      "url": "https://xiaohu.ai/article/flux-3-1-video/",
+      "source_url": "https://xiaohu.ai/article/flux-3-1-video/",
+      "source_count": 1,
+      "source_names": [
+        "小互 AI 解读"
+      ],
+      "source_authority": 55,
+      "summary": "做 AI 视频最怕换个镜头主角就变脸、产品一动花纹就走样。FLUX 3.1 Video 让你把人物照、场景图、动作视频和配乐一起丢进去，再点名每样素材管什么。",
+      "category": "科技",
+      "domestic_score": 12,
+      "importance": 27,
+      "why_important": "涉及科技，结合多源报道与时效性评估后值得关注。",
+      "impact": "关注政策、市场、产业、安全及国际关系的后续影响。",
+      "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
+      "importance_level": "一般动态",
+      "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证"
     },
     {
       "id": "e1042e9f3734f2a6",
@@ -14286,8 +14372,8 @@
       "title_zh": "CITA：通过隐式增强和混淆重写的中国隐式毒性攻击基准"
     },
     {
-      "id": "e4c8a6d4a0ab80a8",
-      "title": "Decomposing Where IC3 Gets Stuck with LLM Agents for Hardware Model Checking",
+      "id": "555aeb37124e140f",
+      "title": "BRIDGE: A Bias Register-Integrated Dataset for Generalized Evaluation of LLM Bias Detection",
       "published_at": "2026-12-09T05:00:00+00:00",
       "code": "GLOBAL",
       "event_country": "AI / LLM",
@@ -14316,7 +14402,7 @@
       "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
       "importance_level": "一般动态",
       "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-      "title_zh": "使用 LLM 代理分解 IC3 陷入困境的地方进行硬件模型检查"
+      "title_zh": "BRIDGE：用于 LLM 偏差检测广义评估的偏差寄存器集成数据集"
     },
     {
       "id": "2b9f0e1d69c6f9ef",
@@ -14349,7 +14435,7 @@
       "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
       "importance_level": "一般动态",
       "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-      "title_zh": "工具剪枝：针对 AI 代理的校准模式剪枝、亚毫秒级离线量化检索和置信门控工具路由"
+      "title_zh": "人工智能审稿人会趋同吗？模型生成的同行评审中的多样性崩溃"
     },
     {
       "id": "78a10aeb9d2db68b",
@@ -14382,7 +14468,7 @@
       "next_72h": "关注官方声明、政策落地、市场反应及相关方后续行动。",
       "importance_level": "一般动态",
       "importance_model": "V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证",
-      "title_zh": "用于冷启动认知诊断的机制感知认知重新校准"
+      "title_zh": "从监督稀缺到可扩展实践：针对阻力意识辅导员培训的结构化法学硕士反馈"
     }
   ],
   "ai_news_count": 20,
@@ -14421,21 +14507,21 @@
       "war_conflict": 4,
       "protests_politics": 2,
       "other": 1,
+      "us_politics": 1,
       "macro_economy": 1,
-      "disaster_health": 1,
-      "us_politics": 1
+      "disaster_health": 1
     }
   },
   "dedupe_previous_edition": {
-    "previous_date": "2026-12-08",
-    "removed": 8,
-    "undated_removed": 30,
+    "previous_date": "2026-12-09",
+    "removed": 7,
+    "undated_removed": 31,
     "buffered_candidates_used": true
   },
   "translation": {
     "language": "zh-CN",
     "field": "title_zh",
-    "translated": 385,
+    "translated": 384,
     "failed": 0,
     "remaining_english": 0,
     "degraded": false,
