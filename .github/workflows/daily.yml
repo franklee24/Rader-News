@@ -95,7 +95,7 @@ jobs:
           print('Latest run failed sources:',[(x['source'],x.get('error')) for x in failed])
           print('Latest run sources returned zero items:',[x['source'] for x in empty])
           PY
-      - name: Apply deterministic V24 baseline scoring
+      - name: Apply deterministic V25 country-neutral baseline scoring
         run: python scripts/score_importance.py
       - name: Apply AI editorial scoring when credentials are configured
         env:
