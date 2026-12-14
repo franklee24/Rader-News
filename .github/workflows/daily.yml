@@ -11,6 +11,7 @@ on:
       - 'scripts/ai_client.py'
       - 'scripts/ai_news_enhance.py'
       - 'scripts/apply_reader_feedback.py'
+      - 'scripts/test_reader_feedback_calibration.py'
       - 'scripts/test_ai_client.py'
       - 'scripts/test_translation_quality.py'
       - 'scripts/translate_titles.py'
@@ -69,7 +70,9 @@ jobs:
       - name: Test AI/LLM daily coverage and importance parity
         run: python scripts/test_ai_news_contract.py
       - name: Syntax-check AI modules
-        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/apply_reader_feedback.py scripts/translate_titles.py scripts/test_ai_client.py scripts/test_translation_quality.py scripts/test_importance_feedback.py
+        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/apply_reader_feedback.py scripts/translate_titles.py scripts/test_ai_client.py scripts/test_translation_quality.py scripts/test_importance_feedback.py scripts/test_reader_feedback_calibration.py
+      - name: Test reader feedback calibration
+        run: python scripts/test_reader_feedback_calibration.py
       - name: Test optional AI provider contract
         run: |
           python scripts/test_ai_client.py
