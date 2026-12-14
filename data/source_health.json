@@ -1,62 +1,87 @@
 {
-  "updated_at": "2026-12-14T06:00:20.882721+00:00",
+  "updated_at": "2026-12-14T06:04:37.885779+00:00",
   "retained_runs": 30,
   "window_runs": 30,
   "sources": [
     {
-      "source": "Google News 南非 discovery",
-      "checks": 30,
+      "source": "a16z",
+      "checks": 15,
       "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.933,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.867,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 南非 discovery",
+      "checks": 30,
+      "failed_checks": 3,
+      "empty_checks": 0,
+      "success_rate": 0.9,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 沙特阿拉伯 discovery",
       "checks": 30,
-      "failed_checks": 2,
+      "failed_checks": 3,
       "empty_checks": 0,
-      "success_rate": 0.933,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.9,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 法国 discovery",
       "checks": 30,
-      "failed_checks": 2,
+      "failed_checks": 3,
       "empty_checks": 0,
-      "success_rate": 0.933,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "a16z",
-      "checks": 15,
-      "failed_checks": 1,
-      "empty_checks": 0,
-      "success_rate": 0.933,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.9,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Associated Press",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 1,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Associated Press AI",
@@ -77,233 +102,898 @@
     {
       "source": "Associated Press China",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Bloomberg China",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "DeepSeek",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Financial Times China",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 乌克兰 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 以色列 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 印度 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 德国 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 新加坡 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 波兰 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 瑞士 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 荷兰 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 越南 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 阿联酋 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Google News 韩国 discovery",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Meta AI",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "MiniMax",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Moonshot Kimi",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Reuters",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "Reuters China",
       "checks": 30,
-      "failed_checks": 1,
+      "failed_checks": 2,
       "empty_checks": 0,
-      "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "The Economist China",
       "checks": 30,
+      "failed_checks": 2,
+      "empty_checks": 0,
+      "success_rate": 0.933,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Alibaba Qwen",
+      "checks": 30,
       "failed_checks": 1,
       "empty_checks": 0,
       "success_rate": 0.967,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Anthropic News Watch",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Associated Press AI",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "BBC China",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Baidu ERNIE",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 29,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Bloomberg AI",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "ByteDance Seed",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "CBC World",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Financial Times AI",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google DeepMind",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 中国 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 伊朗 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 429: Too Many Requests",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 429: Too Many Requests"
+        }
+      ]
+    },
+    {
+      "source": "Google News 俄罗斯 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 加拿大 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 印度尼西亚 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 土耳其 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 埃及 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 墨西哥 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 尼日利亚 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 巴西 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 意大利 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 日本 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 澳大利亚 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 美国 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 英国 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 西班牙 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Google News 阿根廷 discovery",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "NPR China",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "New York Times AI",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "New York Times China",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Official China investigations search",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable; HTTP Error 503: Service Unavailable; HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable; HTTP Error 503: Service Unavailable; HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Reuters AI",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "StepFun",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Tencent Hunyuan",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "The Guardian China",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "WHO News",
@@ -312,9 +1002,73 @@
       "empty_checks": 0,
       "success_rate": 0.967,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
+    },
+    {
+      "source": "Wall Street Journal AI",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Wall Street Journal China",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "Zhipu GLM",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
+    },
+    {
+      "source": "华盛顿邮报",
+      "checks": 30,
+      "failed_checks": 1,
+      "empty_checks": 0,
+      "success_rate": 0.967,
+      "last_status": "failed",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
+      "last_error": "HTTP Error 503: Service Unavailable",
+      "recent_failures": [
+        {
+          "checked_at": "2026-12-14T06:04:37.885779+00:00",
+          "error": "HTTP Error 503: Service Unavailable"
+        }
+      ]
     },
     {
       "source": "ABC Australia",
@@ -323,7 +1077,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -334,18 +1088,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Alibaba Qwen",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -356,18 +1099,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Anthropic News Watch",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -378,18 +1110,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "BBC China",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -400,7 +1121,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -411,7 +1132,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -422,51 +1143,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Baidu ERNIE",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 30,
-      "success_rate": 1.0,
-      "last_status": "empty",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Bloomberg AI",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "ByteDance Seed",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "CBC World",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -477,18 +1154,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Financial Times AI",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -499,7 +1165,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -510,205 +1176,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google DeepMind",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 中国 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 伊朗 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 俄罗斯 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 加拿大 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 印度尼西亚 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 土耳其 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 埃及 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 墨西哥 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 尼日利亚 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 巴西 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 意大利 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 日本 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 澳大利亚 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 美国 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 英国 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 西班牙 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Google News 阿根廷 discovery",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -719,7 +1187,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -730,7 +1198,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -741,7 +1209,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -752,7 +1220,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -763,7 +1231,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -774,7 +1242,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -785,7 +1253,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -796,7 +1264,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -807,7 +1275,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -818,18 +1286,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "NPR China",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -840,7 +1297,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -851,40 +1308,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "New York Times AI",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "New York Times China",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Official China investigations search",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -895,18 +1319,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Reuters AI",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -917,18 +1330,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "StepFun",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -939,7 +1341,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -950,29 +1352,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Tencent Hunyuan",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "The Guardian China",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -983,7 +1363,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -994,7 +1374,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1005,29 +1385,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Wall Street Journal AI",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Wall Street Journal China",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1038,18 +1396,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "Zhipu GLM",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1060,7 +1407,7 @@
       "empty_checks": 7,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1071,7 +1418,7 @@
       "empty_checks": 9,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1082,7 +1429,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1093,7 +1440,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1104,7 +1451,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1115,18 +1462,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
-      "last_error": null,
-      "recent_failures": []
-    },
-    {
-      "source": "华盛顿邮报",
-      "checks": 30,
-      "failed_checks": 0,
-      "empty_checks": 0,
-      "success_rate": 1.0,
-      "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1137,7 +1473,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1148,7 +1484,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1159,7 +1495,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1170,7 +1506,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1181,7 +1517,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1192,7 +1528,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1203,7 +1539,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1214,7 +1550,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1225,7 +1561,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     },
@@ -1236,7 +1572,7 @@
       "empty_checks": 0,
       "success_rate": 1.0,
       "last_status": "ok",
-      "last_checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "last_checked_at": "2026-12-14T06:04:37.885779+00:00",
       "last_error": null,
       "recent_failures": []
     }
@@ -27252,54 +27588,14 @@
       ]
     },
     {
-      "checked_at": "2026-12-14T06:00:20.882721+00:00",
+      "checked_at": "2026-12-14T06:04:37.885779+00:00",
       "observations": [
         {
           "source": "纽约时报",
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 55,
-          "elapsed_seconds": 0.129,
-          "error": null
-        },
-        {
-          "source": "纽约时报-日本",
-          "country": "JP",
-          "status": "ok",
-          "items_returned": 10,
-          "elapsed_seconds": 0.15,
-          "error": null
-        },
-        {
-          "source": "联合早报",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 24,
-          "elapsed_seconds": 0.071,
-          "error": null
-        },
-        {
-          "source": "彭博社",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 20,
-          "elapsed_seconds": 0.248,
-          "error": null
-        },
-        {
-          "source": "卫报",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 45,
-          "elapsed_seconds": 0.071,
-          "error": null
-        },
-        {
-          "source": "BBC中文",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 38,
-          "elapsed_seconds": 0.451,
+          "elapsed_seconds": 0.166,
           "error": null
         },
         {
@@ -27307,23 +27603,23 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 20,
-          "elapsed_seconds": 0.343,
+          "elapsed_seconds": 0.07,
           "error": null
         },
         {
-          "source": "NHK World",
-          "country": "JP",
-          "status": "ok",
-          "items_returned": 7,
-          "elapsed_seconds": 0.349,
-          "error": null
-        },
-        {
-          "source": "BBC World",
+          "source": "联合早报",
           "country": "GLOBAL",
           "status": "ok",
-          "items_returned": 32,
-          "elapsed_seconds": 0.429,
+          "items_returned": 24,
+          "elapsed_seconds": 0.057,
+          "error": null
+        },
+        {
+          "source": "卫报",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 45,
+          "elapsed_seconds": 0.053,
           "error": null
         },
         {
@@ -27331,15 +27627,23 @@
           "country": "CN",
           "status": "ok",
           "items_returned": 30,
-          "elapsed_seconds": 0.762,
+          "elapsed_seconds": 0.439,
           "error": null
         },
         {
-          "source": "经济学人",
+          "source": "纽约时报-日本",
+          "country": "JP",
+          "status": "ok",
+          "items_returned": 10,
+          "elapsed_seconds": 0.463,
+          "error": null
+        },
+        {
+          "source": "BBC World",
           "country": "GLOBAL",
           "status": "ok",
-          "items_returned": 300,
-          "elapsed_seconds": 0.094,
+          "items_returned": 32,
+          "elapsed_seconds": 0.166,
           "error": null
         },
         {
@@ -27347,7 +27651,15 @@
           "country": "CN",
           "status": "ok",
           "items_returned": 100,
-          "elapsed_seconds": 0.802,
+          "elapsed_seconds": 0.527,
+          "error": null
+        },
+        {
+          "source": "彭博社",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 20,
+          "elapsed_seconds": 0.549,
           "error": null
         },
         {
@@ -27355,15 +27667,7 @@
           "country": "JP",
           "status": "ok",
           "items_returned": 30,
-          "elapsed_seconds": 0.37,
-          "error": null
-        },
-        {
-          "source": "France24",
-          "country": "FR",
-          "status": "ok",
-          "items_returned": 24,
-          "elapsed_seconds": 0.108,
+          "elapsed_seconds": 0.146,
           "error": null
         },
         {
@@ -27371,7 +27675,23 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 83,
-          "elapsed_seconds": 0.491,
+          "elapsed_seconds": 0.124,
+          "error": null
+        },
+        {
+          "source": "经济学人",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 300,
+          "elapsed_seconds": 0.116,
+          "error": null
+        },
+        {
+          "source": "BBC中文",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 38,
+          "elapsed_seconds": 0.678,
           "error": null
         },
         {
@@ -27379,7 +27699,31 @@
           "country": "US",
           "status": "ok",
           "items_returned": 10,
-          "elapsed_seconds": 0.366,
+          "elapsed_seconds": 0.112,
+          "error": null
+        },
+        {
+          "source": "France24",
+          "country": "FR",
+          "status": "ok",
+          "items_returned": 24,
+          "elapsed_seconds": 0.064,
+          "error": null
+        },
+        {
+          "source": "DW",
+          "country": "DE",
+          "status": "ok",
+          "items_returned": 141,
+          "elapsed_seconds": 0.137,
+          "error": null
+        },
+        {
+          "source": "NHK World",
+          "country": "JP",
+          "status": "ok",
+          "items_returned": 7,
+          "elapsed_seconds": 0.394,
           "error": null
         },
         {
@@ -27387,15 +27731,7 @@
           "country": "GB",
           "status": "ok",
           "items_returned": 31,
-          "elapsed_seconds": 0.379,
-          "error": null
-        },
-        {
-          "source": "金融时报",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 9,
-          "elapsed_seconds": 0.566,
+          "elapsed_seconds": 0.208,
           "error": null
         },
         {
@@ -27403,15 +27739,15 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 25,
-          "elapsed_seconds": 0.214,
+          "elapsed_seconds": 0.167,
           "error": null
         },
         {
-          "source": "新华-国际",
-          "country": "CN",
+          "source": "金融时报",
+          "country": "GLOBAL",
           "status": "ok",
-          "items_returned": 300,
-          "elapsed_seconds": 1.447,
+          "items_returned": 9,
+          "elapsed_seconds": 0.676,
           "error": null
         },
         {
@@ -27419,15 +27755,7 @@
           "country": "IN",
           "status": "ok",
           "items_returned": 60,
-          "elapsed_seconds": 0.103,
-          "error": null
-        },
-        {
-          "source": "Reuters",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.43,
+          "elapsed_seconds": 0.044,
           "error": null
         },
         {
@@ -27443,15 +27771,15 @@
           "country": "RU",
           "status": "ok",
           "items_returned": 76,
-          "elapsed_seconds": 0.747,
+          "elapsed_seconds": 0.872,
           "error": null
         },
         {
-          "source": "Le Monde English",
-          "country": "FR",
+          "source": "新华-国际",
+          "country": "CN",
           "status": "ok",
-          "items_returned": 14,
-          "elapsed_seconds": 0.177,
+          "items_returned": 300,
+          "elapsed_seconds": 1.816,
           "error": null
         },
         {
@@ -27459,79 +27787,15 @@
           "country": "AU",
           "status": "ok",
           "items_returned": 25,
-          "elapsed_seconds": 0.242,
+          "elapsed_seconds": 0.299,
           "error": null
         },
         {
-          "source": "Associated Press",
-          "country": "GLOBAL",
+          "source": "Le Monde English",
+          "country": "FR",
           "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.734,
-          "error": null
-        },
-        {
-          "source": "华盛顿邮报",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 1.165,
-          "error": null
-        },
-        {
-          "source": "CBC World",
-          "country": "CA",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.572,
-          "error": null
-        },
-        {
-          "source": "South China Morning Post",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 50,
-          "elapsed_seconds": 0.549,
-          "error": null
-        },
-        {
-          "source": "Reuters China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.576,
-          "error": null
-        },
-        {
-          "source": "新华-时政",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 300,
-          "elapsed_seconds": 2.565,
-          "error": null
-        },
-        {
-          "source": "BBC China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.547,
-          "error": null
-        },
-        {
-          "source": "New York Times China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.518,
-          "error": null
-        },
-        {
-          "source": "Associated Press China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.781,
+          "items_returned": 14,
+          "elapsed_seconds": 0.086,
           "error": null
         },
         {
@@ -27539,127 +27803,23 @@
           "country": "KR",
           "status": "ok",
           "items_returned": 98,
-          "elapsed_seconds": 1.642,
+          "elapsed_seconds": 1.097,
           "error": null
         },
         {
-          "source": "Bloomberg China",
+          "source": "新华-时政",
           "country": "CN",
           "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.61,
+          "items_returned": 300,
+          "elapsed_seconds": 2.129,
           "error": null
         },
         {
-          "source": "Wall Street Journal China",
-          "country": "CN",
+          "source": "South China Morning Post",
+          "country": "GLOBAL",
           "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.746,
-          "error": null
-        },
-        {
-          "source": "Financial Times China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.646,
-          "error": null
-        },
-        {
-          "source": "The Economist China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.459,
-          "error": null
-        },
-        {
-          "source": "NPR China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.48,
-          "error": null
-        },
-        {
-          "source": "DW",
-          "country": "DE",
-          "status": "ok",
-          "items_returned": 141,
-          "elapsed_seconds": 2.688,
-          "error": null
-        },
-        {
-          "source": "Google News 美国 discovery",
-          "country": "US",
-          "status": "ok",
-          "items_returned": 59,
-          "elapsed_seconds": 0.409,
-          "error": null
-        },
-        {
-          "source": "Google News 英国 discovery",
-          "country": "GB",
-          "status": "ok",
-          "items_returned": 57,
-          "elapsed_seconds": 0.441,
-          "error": null
-        },
-        {
-          "source": "Google News 法国 discovery",
-          "country": "FR",
-          "status": "ok",
-          "items_returned": 87,
+          "items_returned": 50,
           "elapsed_seconds": 0.408,
-          "error": null
-        },
-        {
-          "source": "The Guardian China",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.91,
-          "error": null
-        },
-        {
-          "source": "Google News 中国 discovery",
-          "country": "CN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.604,
-          "error": null
-        },
-        {
-          "source": "Google News 德国 discovery",
-          "country": "DE",
-          "status": "ok",
-          "items_returned": 75,
-          "elapsed_seconds": 0.466,
-          "error": null
-        },
-        {
-          "source": "Google News 俄罗斯 discovery",
-          "country": "RU",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.483,
-          "error": null
-        },
-        {
-          "source": "Google News 日本 discovery",
-          "country": "JP",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.484,
-          "error": null
-        },
-        {
-          "source": "Google News 巴西 discovery",
-          "country": "BR",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.413,
           "error": null
         },
         {
@@ -27667,183 +27827,327 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 30,
-          "elapsed_seconds": 2.383,
+          "elapsed_seconds": 2.311,
           "error": null
+        },
+        {
+          "source": "CBC World",
+          "country": "CA",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.321,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Associated Press",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.907,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Associated Press China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 5.694,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "BBC China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.334,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "华盛顿邮报",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.236,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Reuters China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.55,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Reuters",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.646,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "New York Times China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.357,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Bloomberg China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.169,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Financial Times China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.388,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "The Guardian China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 5.891,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Wall Street Journal China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.496,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "NPR China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.408,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 中国 discovery",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.281,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "The Economist China",
+          "country": "CN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.592,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 美国 discovery",
+          "country": "US",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.344,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 英国 discovery",
+          "country": "GB",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.71,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 俄罗斯 discovery",
+          "country": "RU",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 5.643,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 法国 discovery",
+          "country": "FR",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.442,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 德国 discovery",
+          "country": "DE",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.196,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 日本 discovery",
+          "country": "JP",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.434,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 巴西 discovery",
+          "country": "BR",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.637,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "Google News 印度 discovery",
           "country": "IN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.598,
-          "error": null
-        },
-        {
-          "source": "Google News 韩国 discovery",
-          "country": "KR",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.517,
-          "error": null
-        },
-        {
-          "source": "Google News 沙特阿拉伯 discovery",
-          "country": "SA",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.568,
-          "error": null
-        },
-        {
-          "source": "Google News 加拿大 discovery",
-          "country": "CA",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.514,
-          "error": null
-        },
-        {
-          "source": "Google News 澳大利亚 discovery",
-          "country": "AU",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.491,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.3,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "Google News 乌克兰 discovery",
           "country": "UA",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.504,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.48,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
-          "source": "Google News 印度尼西亚 discovery",
-          "country": "ID",
-          "status": "ok",
-          "items_returned": 62,
-          "elapsed_seconds": 0.385,
-          "error": null
+          "source": "Google News 沙特阿拉伯 discovery",
+          "country": "SA",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.756,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
-          "source": "Google News 意大利 discovery",
-          "country": "IT",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.502,
-          "error": null
+          "source": "Google News 加拿大 discovery",
+          "country": "CA",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.392,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
-          "source": "Google News 瑞士 discovery",
-          "country": "CH",
-          "status": "ok",
-          "items_returned": 35,
-          "elapsed_seconds": 0.357,
-          "error": null
+          "source": "Google News 韩国 discovery",
+          "country": "KR",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.91,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
-          "source": "Google News 土耳其 discovery",
-          "country": "TR",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.515,
-          "error": null
-        },
-        {
-          "source": "Google News 阿联酋 discovery",
-          "country": "AE",
-          "status": "ok",
-          "items_returned": 62,
-          "elapsed_seconds": 0.516,
-          "error": null
-        },
-        {
-          "source": "Google News 墨西哥 discovery",
-          "country": "MX",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.529,
-          "error": null
+          "source": "Google News 澳大利亚 discovery",
+          "country": "AU",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.711,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "Google News 伊朗 discovery",
           "country": "IR",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.527,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 0.413,
+          "error": "HTTP Error 429: Too Many Requests"
+        },
+        {
+          "source": "Google News 意大利 discovery",
+          "country": "IT",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.539,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 土耳其 discovery",
+          "country": "TR",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 5.847,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 印度尼西亚 discovery",
+          "country": "ID",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.762,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 阿联酋 discovery",
+          "country": "AE",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.188,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "Google News 新加坡 discovery",
           "country": "SG",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.436,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.516,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 以色列 discovery",
+          "country": "IL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 5.383,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 墨西哥 discovery",
+          "country": "MX",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.811,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 瑞士 discovery",
+          "country": "CH",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.162,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "Google News 南非 discovery",
           "country": "ZA",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.475,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.468,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "Google News 荷兰 discovery",
           "country": "NL",
-          "status": "ok",
-          "items_returned": 35,
-          "elapsed_seconds": 0.427,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.186,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "小互 AI 解读",
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 784,
-          "elapsed_seconds": 0.193,
-          "error": null
-        },
-        {
-          "source": "Google News 阿根廷 discovery",
-          "country": "AR",
-          "status": "ok",
-          "items_returned": 40,
-          "elapsed_seconds": 0.35,
-          "error": null
-        },
-        {
-          "source": "Google News 西班牙 discovery",
-          "country": "ES",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.469,
-          "error": null
-        },
-        {
-          "source": "Google News 埃及 discovery",
-          "country": "EG",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.498,
-          "error": null
-        },
-        {
-          "source": "Google AI Blog",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 20,
-          "elapsed_seconds": 0.115,
-          "error": null
-        },
-        {
-          "source": "Google News 以色列 discovery",
-          "country": "IL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.605,
+          "elapsed_seconds": 0.198,
           "error": null
         },
         {
@@ -27851,103 +28155,15 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 1459,
-          "elapsed_seconds": 0.183,
+          "elapsed_seconds": 0.141,
           "error": null
         },
         {
-          "source": "Google News 波兰 discovery",
-          "country": "PL",
-          "status": "ok",
-          "items_returned": 86,
-          "elapsed_seconds": 0.548,
-          "error": null
-        },
-        {
-          "source": "Google News 尼日利亚 discovery",
-          "country": "NG",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.685,
-          "error": null
-        },
-        {
-          "source": "Google DeepMind",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 5,
-          "elapsed_seconds": 0.311,
-          "error": null
-        },
-        {
-          "source": "Google News 越南 discovery",
-          "country": "VN",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.589,
-          "error": null
-        },
-        {
-          "source": "NVIDIA AI Blog",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 18,
-          "elapsed_seconds": 0.195,
-          "error": null
-        },
-        {
-          "source": "Anthropic News Watch",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 6,
-          "elapsed_seconds": 0.26,
-          "error": null
-        },
-        {
-          "source": "Meta AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 33,
-          "elapsed_seconds": 0.284,
-          "error": null
-        },
-        {
-          "source": "Microsoft AI Blog",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 10,
-          "elapsed_seconds": 0.104,
-          "error": null
-        },
-        {
-          "source": "AWS ML Blog",
+          "source": "Google AI Blog",
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 20,
-          "elapsed_seconds": 0.09,
-          "error": null
-        },
-        {
-          "source": "Mistral AI News",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 99,
-          "elapsed_seconds": 0.071,
-          "error": null
-        },
-        {
-          "source": "Microsoft Research AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 10,
-          "elapsed_seconds": 0.119,
-          "error": null
-        },
-        {
-          "source": "Apple ML Research",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 10,
-          "elapsed_seconds": 0.073,
+          "elapsed_seconds": 0.208,
           "error": null
         },
         {
@@ -27955,7 +28171,31 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 100,
-          "elapsed_seconds": 0.446,
+          "elapsed_seconds": 0.46,
+          "error": null
+        },
+        {
+          "source": "Google News 西班牙 discovery",
+          "country": "ES",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.414,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 越南 discovery",
+          "country": "VN",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 5.695,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "NVIDIA AI Blog",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 18,
+          "elapsed_seconds": 0.076,
           "error": null
         },
         {
@@ -27963,15 +28203,31 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 100,
-          "elapsed_seconds": 0.307,
+          "elapsed_seconds": 0.186,
           "error": null
         },
         {
-          "source": "ByteDance Seed",
+          "source": "Microsoft AI Blog",
           "country": "GLOBAL",
           "status": "ok",
-          "items_returned": 14,
-          "elapsed_seconds": 0.207,
+          "items_returned": 10,
+          "elapsed_seconds": 0.275,
+          "error": null
+        },
+        {
+          "source": "Google News 波兰 discovery",
+          "country": "PL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.768,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "AWS ML Blog",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 20,
+          "elapsed_seconds": 0.078,
           "error": null
         },
         {
@@ -27979,79 +28235,159 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 937,
-          "elapsed_seconds": 0.337,
+          "elapsed_seconds": 0.145,
           "error": null
         },
         {
-          "source": "Baidu ERNIE",
-          "country": "GLOBAL",
-          "status": "empty",
+          "source": "Google News 尼日利亚 discovery",
+          "country": "NG",
+          "status": "failed",
           "items_returned": 0,
-          "elapsed_seconds": 0.218,
+          "elapsed_seconds": 8.376,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Google News 埃及 discovery",
+          "country": "EG",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.74,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Mistral AI News",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 99,
+          "elapsed_seconds": 0.128,
           "error": null
         },
         {
-          "source": "Zhipu GLM",
+          "source": "Microsoft Research AI",
           "country": "GLOBAL",
           "status": "ok",
-          "items_returned": 14,
-          "elapsed_seconds": 0.295,
+          "items_returned": 10,
+          "elapsed_seconds": 0.582,
           "error": null
         },
         {
-          "source": "Moonshot Kimi",
+          "source": "Apple ML Research",
           "country": "GLOBAL",
           "status": "ok",
-          "items_returned": 11,
-          "elapsed_seconds": 0.291,
+          "items_returned": 10,
+          "elapsed_seconds": 0.099,
           "error": null
         },
         {
-          "source": "Alibaba Qwen",
+          "source": "Google DeepMind",
           "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 69,
-          "elapsed_seconds": 0.368,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.805,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
-          "source": "Tencent Hunyuan",
+          "source": "Google News 阿根廷 discovery",
+          "country": "AR",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.976,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Anthropic News Watch",
           "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 49,
-          "elapsed_seconds": 0.247,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.225,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Meta AI",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.173,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "DeepSeek",
           "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.463,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 5.851,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
-          "source": "StepFun",
+          "source": "ByteDance Seed",
           "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 3,
-          "elapsed_seconds": 0.222,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.553,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Zhipu GLM",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.051,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Alibaba Qwen",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.279,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Moonshot Kimi",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.793,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Baidu ERNIE",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.983,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Tencent Hunyuan",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.278,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "MiniMax",
           "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.326,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.856,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "a16z",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.175,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "TechCrunch AI",
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 20,
-          "elapsed_seconds": 0.049,
+          "elapsed_seconds": 0.035,
           "error": null
         },
         {
@@ -28059,7 +28395,7 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 10,
-          "elapsed_seconds": 0.079,
+          "elapsed_seconds": 0.077,
           "error": null
         },
         {
@@ -28067,63 +28403,7 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 10,
-          "elapsed_seconds": 0.06,
-          "error": null
-        },
-        {
-          "source": "a16z",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.482,
-          "error": null
-        },
-        {
-          "source": "Associated Press AI",
-          "country": "GLOBAL",
-          "status": "failed",
-          "items_returned": 0,
-          "elapsed_seconds": 0.306,
-          "error": "HTTP Error 429: Too Many Requests"
-        },
-        {
-          "source": "New York Times AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.469,
-          "error": null
-        },
-        {
-          "source": "Reuters AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.559,
-          "error": null
-        },
-        {
-          "source": "Bloomberg AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.561,
-          "error": null
-        },
-        {
-          "source": "Financial Times AI",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.605,
-          "error": null
-        },
-        {
-          "source": "arXiv cs.CL",
-          "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 149,
-          "elapsed_seconds": 0.231,
+          "elapsed_seconds": 0.032,
           "error": null
         },
         {
@@ -28131,24 +28411,80 @@
           "country": "GLOBAL",
           "status": "ok",
           "items_returned": 381,
-          "elapsed_seconds": 0.363,
+          "elapsed_seconds": 0.122,
           "error": null
+        },
+        {
+          "source": "arXiv cs.CL",
+          "country": "GLOBAL",
+          "status": "ok",
+          "items_returned": 149,
+          "elapsed_seconds": 0.177,
+          "error": null
+        },
+        {
+          "source": "Financial Times AI",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 6.403,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "StepFun",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.926,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Reuters AI",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.409,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Bloomberg AI",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.122,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "New York Times AI",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 8.675,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "Wall Street Journal AI",
           "country": "GLOBAL",
-          "status": "ok",
-          "items_returned": 100,
-          "elapsed_seconds": 0.771,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 7.048,
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "source": "Associated Press AI",
+          "country": "GLOBAL",
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 9.684,
+          "error": "HTTP Error 503: Service Unavailable"
         },
         {
           "source": "Official China investigations search",
           "country": "CN",
-          "status": "ok",
-          "items_returned": 300,
-          "elapsed_seconds": 1.426,
-          "error": null
+          "status": "failed",
+          "items_returned": 0,
+          "elapsed_seconds": 21.163,
+          "error": "HTTP Error 503: Service Unavailable; HTTP Error 503: Service Unavailable; HTTP Error 503: Service Unavailable"
         }
       ]
     }
