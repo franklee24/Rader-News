@@ -7,6 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 build = runpy.run_path(str(ROOT / "scripts" / "build_daily.py"))
 scoring = runpy.run_path(str(ROOT / "scripts" / "score_importance.py"))
+ai_editorial = runpy.run_path(str(ROOT / "scripts" / "ai_news_enhance.py"))
+prompt = ai_editorial["SYSTEM"].lower()
+assert "new applications" in prompt, "AI scoring prompt must value new applications"
+assert "capability frontiers" in prompt, "AI scoring prompt must value new capability heights"
+assert "new competition" in prompt, "AI scoring prompt must value meaningful competition"
+assert "no category-based penalty or score ceiling" in prompt, "academic research must have no category-based penalty/ceiling"
+assert "political preference or identity" in prompt, "political neutrality rule missing"
 
 feeds = build["AI_FEEDS"]
 feed_names = {feed[0] for feed in feeds}
