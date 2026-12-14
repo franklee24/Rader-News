@@ -155,15 +155,27 @@ jobs:
           # Keep all dated country stories from the 24-hour collection window, including stories
           # that appeared in the prior edition. Repetition is controlled in GLOBAL TOP instead.
           undated=0
-          for tier in d.get('tiers',{}).values():
+          # Dynamic per-country story counts: use the AI/V24 importance score instead of
+          # filling every country's configured maximum. Thresholds are calibrated by tier
+          # because the deterministic baseline intentionally gives different country-context
+          # weights. Always preserve the configured minimum when enough dated candidates exist.
+          score_thresholds={'tier1':55,'tier2':50,'tier3':40,'tier4':35}
+          for tier_name,tier in d.get('tiers',{}).items():
+              threshold=score_thresholds.get(tier_name,50)
               for c in tier.values():
                   keep=[]
                   for e in c.get('events',[]):
                       if not e.get('published_at'): undated+=1; continue
                       keep.append(e)
-                  limit=min(30,int(c.get('target_max') or 30))
-                  c['events']=keep[:limit]
+                  keep.sort(key=lambda e:(int(e.get('importance',0)),e.get('published_at') or ''),reverse=True)
+                  minimum=max(0,int(c.get('target_min') or 0))
+                  maximum=max(minimum,int(c.get('target_max') or 30))
+                  qualifying=sum(1 for e in keep if int(e.get('importance',0))>=threshold)
+                  desired=min(maximum,max(minimum,qualifying))
+                  c['events']=keep[:desired]
                   c['count']=len(c['events'])
+                  c['selection_score_threshold']=threshold
+                  c['selection_strategy']='AI/V24 importance threshold with configured minimum and maximum'
           removed=0
           # Drop the duplicate description field after scoring; the UI uses summary.
           for tier in d.get('tiers',{}).values():
