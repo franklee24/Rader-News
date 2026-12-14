@@ -95,27 +95,6 @@ jobs:
           print('Latest run failed sources:',[(x['source'],x.get('error')) for x in failed])
           print('Latest run sources returned zero items:',[x['source'] for x in empty])
           PY
-      - name: Verify current high-priority China story
-        run: |
-          python - <<'PY'
-          import json
-          from datetime import datetime, timezone, timedelta
-          from pathlib import Path
-          now=datetime.now(timezone.utc)
-          published=datetime(2026,10,13,10,0,tzinfo=timezone.utc)
-          if now <= published + timedelta(hours=72):
-              data=json.loads(Path('data/daily.json').read_text(encoding='utf-8'))
-              events=data.get('tiers',{}).get('tier1',{}).get('中国',{}).get('events',[])
-              matches=[(i,e) for i,e in enumerate(events) if any(k in ((e.get('title') or '')+' '+(e.get('title_zh') or '')) for k in ['黄奇帆','Huang Qifan','huang qifan'])]
-              if not matches:
-                  raise SystemExit('QUALITY GATE FAILED: Huang Qifan story missing from China section; check CCDI source fetch/parser.')
-              index,event=matches[0]
-              if index>=5 or int(event.get('importance',0))<95:
-                  raise SystemExit(f'QUALITY GATE FAILED: Huang Qifan story ranked #{index+1} with score {event.get("importance")}; expected top 5 and score >=95.')
-              print(f'CRITICAL CHINA STORY GATE PASSED: rank #{index+1}, score {event.get("importance")}')
-          else:
-              print('Time-limited Huang Qifan live-story gate expired; synthetic regression test remains active.')
-          PY
       - name: Apply deterministic V24 baseline scoring
         run: python scripts/score_importance.py
       - name: Apply AI editorial scoring when credentials are configured
@@ -155,27 +134,24 @@ jobs:
           # Keep all dated country stories from the 24-hour collection window, including stories
           # that appeared in the prior edition. Repetition is controlled in GLOBAL TOP instead.
           undated=0
-          # Dynamic per-country story counts: use the AI/V24 importance score instead of
-          # filling every country's configured maximum. Thresholds are calibrated by tier
-          # because the deterministic baseline intentionally gives different country-context
-          # weights. Always preserve the configured minimum when enough dated candidates exist.
-          score_thresholds={'tier1':55,'tier2':50,'tier3':40,'tier4':35}
+          # Use one country-neutral threshold. Minimums are coverage goals, not filler quotas;
+          # only dated stories that meet the same value threshold are shown. Per-country maxima
+          # remain hard caps, so counts vary with the quality of the current news cycle.
+          score_threshold=55
           for tier_name,tier in d.get('tiers',{}).items():
-              threshold=score_thresholds.get(tier_name,50)
               for c in tier.values():
                   keep=[]
                   for e in c.get('events',[]):
                       if not e.get('published_at'): undated+=1; continue
                       keep.append(e)
                   keep.sort(key=lambda e:(int(e.get('importance',0)),e.get('published_at') or ''),reverse=True)
-                  minimum=max(0,int(c.get('target_min') or 0))
-                  maximum=max(minimum,int(c.get('target_max') or 30))
-                  qualifying=sum(1 for e in keep if int(e.get('importance',0))>=threshold)
-                  desired=min(maximum,max(minimum,qualifying))
+                  maximum=max(0,int(c.get('target_max') or 30))
+                  qualifying=sum(1 for e in keep if int(e.get('importance',0))>=score_threshold)
+                  desired=min(maximum,qualifying)
                   c['events']=keep[:desired]
                   c['count']=len(c['events'])
-                  c['selection_score_threshold']=threshold
-                  c['selection_strategy']='AI/V24 importance threshold with configured minimum and maximum'
+                  c['selection_score_threshold']=score_threshold
+                  c['selection_strategy']='country-neutral importance threshold; minimum is a goal, never a filler quota'
           removed=0
           # Drop the duplicate description field after scoring; the UI uses summary.
           for tier in d.get('tiers',{}).values():
