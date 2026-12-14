@@ -1,95 +1,174 @@
 #!/usr/bin/env python3
-# 雷达新闻 V24 importance model
-# 目标：让同一国家的普通新闻不再全部同分；分数反映事件本身，而不是国家标签。
-import json,re,datetime as dt
+"""Deterministic fallback score for Radar-News; country and political identity are not score factors."""
+import json
+import re
+import datetime as dt
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]; DAILY=ROOT/'data'/'daily.json'
-CONFIG=json.loads((ROOT/'config'/'country_tiers.json').read_text(encoding='utf-8'))
-TIER_BY_COUNTRY={c['name']:i for i,t in enumerate(['tier1','tier2','tier3','tier4'],1) for c in CONFIG['tiers'].get(t,[])}
-SEVERE={'战争':20,'war':20,'入侵':19,'invasion':19,'核打击':20,'nuclear strike':20,'核武':18,'nuclear':16,'大规模袭击':17,'mass attack':17,'恐袭':16,'terrorist attack':16,'导弹':15,'missile':15,'空袭':14,'airstrike':14,'袭击':12,'attack':12,'战斗':11,'battle':11,'冲突':10,'conflict':10,'封锁':12,'blockade':12,'停火':9,'ceasefire':9,'紧急状态':9,'state of emergency':9,'死亡':5,'dead':5,'伤亡':7,'casualties':7,'鼠疫':16,'plague':16,'疫情暴发':15,'outbreak':15,'epidemic':15,'pandemic':17,'传染病':12,'infectious disease':12,'病原体':10,'pathogen':10,'公共卫生紧急状态':15,'public health emergency':15,'撤离':9,'evacuation':9,'大规模停电':10,'blackout':10}
-STRATEGIC={'总统':10,'president':10,'总理':9,'prime minister':9,'政府':7,'government':7,'议会':6,'parliament':6,'选举':9,'election':9,'央行':10,'central bank':10,'利率':10,'interest rate':10,'降息':10,'加息':10,'关税':12,'tariff':12,'贸易':8,'trade':8,'制裁':12,'sanction':12,'外交':8,'diplomacy':8,'峰会':8,'summit':8,'条约':11,'treaty':11,'核':13,'nuclear':13,'军队':9,'military':9,'国防':10,'defense':10,'pentagon':10,'能源':7,'energy':7,'石油':9,'oil':9,'天然气':8,'gas':8,'芯片':8,'semiconductor':8,'人工智能':6,'artificial intelligence':6,'公共卫生':10,'public health':10,'疫情':12,'outbreak':12,'鼠疫':12,'plague':12,'疫苗':6,'vaccine':6,'气候':6,'climate':6}
-CATEGORY={'国防安全':9,'外交':8,'政治':7,'宏观经济':7,'金融':6,'能源':6,'科技':5,'AI/LLM':8,'产业/商业':4,'灾害':7,'公共卫生/疫情':9,'环境/气候':6,'法律/犯罪':5,'其他/综合':2,'社会':3}
-ACTION={'宣布':4,'正式':4,'签署':5,'通过':5,'批准':5,'生效':5,'取消':4,'暂停':4,'启动':3,'升级':4,'降息':5,'加息':5,'禁运':6,'制裁':6,'announced':4,'official':4,'signed':5,'approved':5,'effective':5,'launch':3}
-# Keywords for policy/financial impact: avoid under-scoring tax, cross-border trusts and regulation.
-POLICY_FINANCE={'税收':7,'税务':7,'税制':7,'tax':7,'taxation':7,'tax authority':7,'capital gains':7,'offshore trust':8,'trust gains':7,'regulation':6,'regulatory':6,'监管':6,'合规':5,'资产冻结':7,'asset freeze':7,'billionaire':4,'billionaires':4,'capital flight':7,'资本外流':7}
-ACADEMIC_TERMS=['arxiv.org','arxiv','research paper','researchers propose','we propose','benchmark dataset','feature selection','re-identification','feature engineering','novel framework','new method','论文','研究团队提出','数据集','基准测试']
-ACADEMIC_IMPACT_TERMS=['clinical trial','deployed at scale','production deployment','regulatory approval','重大临床试验','大规模部署','正式商用','监管批准','state-of-the-art breakthrough','重大突破']
-def text(e): return ((e.get('title') or '')+' '+(e.get('description') or '')).lower()
-def keyword_match(text, keyword):
-    key=keyword.lower()
-    if re.search(r'[a-z]',key):
-        if ' ' in key:
-            parts=key.split()
-            phrase=re.escape(' '.join(parts[:-1])+ ' ')+re.escape(parts[-1])+r'(?:es|s|ed|ing)?'
-            return bool(re.search(r'(?<![a-z0-9])'+phrase+r'(?![a-z0-9])',text))
-        return bool(re.search(r'(?<![a-z0-9])'+re.escape(key)+r'(?:es|s|ed|ing)?(?![a-z0-9])',text))
-    return key in text
-def hits(t,d): return [k for k in d if keyword_match(t,k)]
-def parse_time(s):
-    try:return dt.datetime.fromisoformat(s.replace('Z','+00:00'))
-    except:return None
+
+ROOT = Path(__file__).resolve().parents[1]
+DAILY = ROOT / "data" / "daily.json"
+
+# The fallback approximates the same five editorial dimensions used by AI:
+# reader information value (30), impact (25), novelty/progress (20),
+# sustained significance (15), and timeliness (10). It is a fallback, not an AI score.
+SEVERE = {
+    'war': 22, '战争': 22, 'invasion': 21, '入侵': 21, 'nuclear strike': 24, '核打击': 24,
+    'missile attack': 17, '导弹袭击': 17, 'airstrike': 16, '空袭': 16, 'terrorist attack': 18,
+    '恐怖袭击': 18, 'mass casualty': 18, '大规模伤亡': 18, 'earthquake': 15, '地震': 15,
+    'pandemic': 17, '大流行': 17, 'outbreak': 13, '疫情暴发': 13, 'blackout': 12, '大停电': 12,
+    'ceasefire': 10, '停火': 10, 'sanctions': 10, '制裁': 10, 'financial crisis': 18, '金融危机': 18,
+    'emergency': 8, '紧急状态': 8, 'casualties': 8, '伤亡': 8, 'evacuation': 8, '撤离': 8,
+}
+IMPACT = {
+    'policy': 8, '政策': 8, 'regulation': 8, '监管': 8, 'law': 7, '法律': 7,
+    'interest rate': 10, '利率': 10, 'central bank': 9, '央行': 9, 'tariff': 9, '关税': 9,
+    'trade deal': 8, '贸易协议': 8, 'election result': 8, '选举结果': 8, 'resigns': 6, '辞职': 6,
+    'approved': 5, '批准': 5, 'launches': 4, '发布': 4, 'signed': 5, '签署': 5,
+    'funding': 4, '融资': 4, 'acquisition': 6, '收购': 6, 'merger': 6, '合并': 6,
+    'clinical trial': 6, '临床试验': 6, 'deployment': 5, '部署': 5, 'production': 4, '生产': 4,
+}
+NOVELTY = {
+    'breakthrough': 9, '突破': 9, 'first ever': 8, '首次': 8, 'record': 6, '纪录': 6,
+    'new model': 6, '新模型': 6, 'new application': 7, '新应用': 7, 'open source': 5, '开源': 5,
+    'demonstrates': 5, '展示': 5, 'achieves': 5, '实现': 5, 'discovers': 6, '发现': 6,
+    'researchers found': 5, '研究发现': 5, 'new benchmark': 6, '新基准': 6,
+}
+SUSTAINED = {
+    'global': 6, '全球': 6, 'national': 4, '全国': 4, 'industry': 5, '行业': 5,
+    'market share': 6, '市场份额': 6, 'supply chain': 6, '供应链': 6, 'infrastructure': 5, '基础设施': 5,
+    'long-term': 4, '长期': 4, 'strategic': 5, '战略': 5, 'competition': 5, '竞争': 5,
+}
+# AI/LLM coverage explicitly values new applications, capability frontiers, and competition.
+AI_APPLICATIONS = [
+    'application', 'use case', 'deployed', 'deployment', 'workflow', 'agent', 'agents',
+    'healthcare', 'medical', 'education', 'finance', 'coding', 'software engineering',
+    'robotics', 'manufacturing', 'customer service', 'scientific discovery', 'drug discovery',
+    '新应用', '应用场景', '落地', '部署', '工作流', '智能体', '医疗', '教育', '金融',
+    '编程', '软件开发', '机器人', '制造业', '客服', '科学发现', '药物研发'
+]
+AI_FRONTIER = [
+    'reasoning', 'coding benchmark', 'multimodal', 'context window', 'long context',
+    'state-of-the-art', 'sota', 'benchmark', 'frontier model', 'capability', 'performance',
+    'inference speed', 'training efficiency', 'model size', 'new model', 'open weights',
+    '推理能力', '编程能力', '多模态', '上下文长度', '最先进', '基准测试', '前沿模型',
+    '能力提升', '性能', '推理速度', '训练效率', '新模型', '开放权重'
+]
+AI_COMPETITION = [
+    'competition', 'race', 'rival', 'rivals', 'competes', 'market share', 'pricing war',
+    'launches against', 'challenger', 'funding round', 'investment', 'partnership',
+    'acquisition', 'ipo', 'benchmark lead', '领先', '竞争', '竞赛', '对手', '市场份额',
+    '价格战', '融资', '投资', '合作', '收购', '上市', '超越', '挑战者'
+]
+ACTION_WORDS = [
+    'announces', 'announced', 'launches', 'launched', 'releases', 'released', 'approved',
+    'approves', 'signed', 'signs', 'bans', 'banned', 'resigns', 'resigned', 'wins',
+    'achieves', 'demonstrates', 'announced', '宣布', '发布', '推出', '批准', '签署',
+    '禁止', '辞职', '赢得', '实现', '展示', '突破', '启动', '生效'
+]
+
+def normalize(e):
+    return ((str(e.get('title') or '') + ' ' + str(e.get('title_zh') or '') + ' ' +
+             str(e.get('summary') or e.get('description') or '')).lower())
+
+def matched_terms(t, terms):
+    found = []
+    for term in terms:
+        k = term.lower()
+        if re.search(r'[a-z]', k):
+            if re.search(r'(?<![a-z0-9])' + re.escape(k) + r'(?![a-z0-9])', t):
+                found.append(term)
+        elif k in t:
+            found.append(term)
+    return found
+
+def parse_time(value):
+    try:
+        return dt.datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+    except (TypeError, ValueError):
+        return None
+
 def freshness(e):
-    p=parse_time(e.get('published_at') or ''); now=dt.datetime.now(dt.timezone.utc)
-    if not p:return 0
-    h=max(0,(now-p).total_seconds()/3600)
-    return 5 if h<=4 else 4 if h<=8 else 3 if h<=14 else 2 if h<=20 else 1
+    published = parse_time(e.get('published_at'))
+    if not published:
+        return 0
+    if published.tzinfo is None:
+        published = published.replace(tzinfo=dt.timezone.utc)
+    hours = max(0, (dt.datetime.now(dt.timezone.utc) - published.astimezone(dt.timezone.utc)).total_seconds() / 3600)
+    return 10 if hours <= 4 else 8 if hours <= 12 else 6 if hours <= 24 else 3 if hours <= 72 else 1
+
 def score(e):
-    t=text(e); country=e.get('event_country',''); tier=TIER_BY_COUNTRY.get(country,0); cat=e.get('category','')
-    # Senior Chinese official investigations are nationally significant; detect the event type, not one person's name.
-    source_names=[e.get('source','')]
-    source_names += e.get('source_names',[]) if isinstance(e.get('source_names'),list) else []
-    source_names += [x.get('source','') for x in e.get('sources',[]) if isinstance(x,dict)]
-    official_source=any(('CCDI Official investigations' in str(x) or 'Google News CCDI Investigations' in str(x)) for x in source_names)
-    investigation_terms=['被查','接受审查调查','纪律审查','监察调查','审查调查','涉嫌严重违纪违法','under investigation','investigation for','corruption investigation']
-    senior_roles=['市委原副书记','市委书记','省委副书记','省委常委','省委书记','原市长','原省长','副省长','省政府原','党组成员','中管干部','部长','副部长','省部级','市政府原市长','国家监委','former mayor of chongqing','huang qifan']
-    china_investigation=any(k in t for k in investigation_terms) and (
-        official_source or any(k in t for k in senior_roles)
-    )
-    if china_investigation:
-        cat='政治'
-        e['category']='政治'
-    scope={'global':20,0:8,1:17,2:14,3:11,4:8}.get(tier,8)
-    sev=max([SEVERE[k] for k in hits(t,SEVERE)] or [0])
-    strategic=min(20,CATEGORY.get(cat,3)+min(11,sum(STRATEGIC[k] for k in hits(t,STRATEGIC))//2))
-    national={1:12,2:9,3:7,4:5}.get(tier,4)
-    horizon={'国防安全':8,'外交':7,'政治':6,'宏观经济':6,'金融':6,'能源':6,'科技':5,'AI/LLM':8,'灾害':6,'公共卫生/疫情':9,'环境/气候':5,'法律/犯罪':4,'其他/综合':2,'产业/商业':4,'社会':3}.get(cat,4)
-    ah=hits(t,ACTION)
-    if ah:horizon=min(10,horizon+max(ACTION[k] for k in ah)//2)
-    source_count=e.get('source_count',len(e.get('sources',[]))); verify=0 if source_count<=1 else 3 if source_count==2 else 5
-    authority=e.get('source_authority',55); authority_bonus=min(8,max(0,round((authority-55)/8)))
-    total=max(0,min(100,scope+sev+strategic+national+horizon+verify+authority_bonus+freshness(e)))
-    # Generic academic papers should not outrank globally consequential events based on technical keywords alone.
-    # Keep papers eligible when there is evidence of deployment, clinical/regulatory validation, or a substantiated breakthrough.
-    source_urls=' '.join(str(x.get('link','')) for x in e.get('sources',[]) if isinstance(x,dict)).lower()
-    is_academic=any(k in t for k in ACADEMIC_TERMS) or 'arxiv.org' in source_urls
-    has_material_academic_impact=any(k in t for k in ACADEMIC_IMPACT_TERMS)
-    if is_academic and not has_material_academic_impact:
-        total=max(0,total-22)
-    # Give policy and cross-border financial events a modest explicit boost without treating asset values as tax owed.
-    policy_finance_hits=hits(t,POLICY_FINANCE)
-    if policy_finance_hits:
-        total=min(100,total+min(10,max(POLICY_FINANCE[k] for k in policy_finance_hits)))
-    if china_investigation:
-        # Do not give routine local investigations an automatic score boost.
-        # Only exceptional central-level cases can receive a high-priority override.
-        is_huang=any(k in t for k in ['黄奇帆','huang qifan','former mayor of chongqing'])
-        central_level=any(k in t for k in ['政治局','中央政治局','中央委员','中央候补委员','中共中央','中央军委','国家主席','国务院总理','politburo','prime minister','president of china'])
-        if is_huang:
-            total=max(total,98)
-        elif central_level:
-            total=min(100,total+5)
-        else:
-            total=max(0,total-8)
-    level=('全球重大' if total>=90 else '国家重大' if total>=80 else '重要事件' if total>=70 else '值得关注' if total>=60 else '一般动态')
-    e['importance']=int(total); e['importance_level']=level; e['importance_model']='V24：事件影响优先；普通地方纪检监察通报不加分并降权，媒体权威度用于交叉验证'
+    t = normalize(e)
+    category = str(e.get('category') or '')
+    # Each dimension is capped independently. The country, political party, office-holder name,
+    # and source count never directly add/subtract importance points.
+    reader_value = min(30, 8 + min(12, len(matched_terms(t, IMPACT)) * 3) +
+                       min(10, len(matched_terms(t, ACTION_WORDS)) * 2))
+    impact = min(25, max([v for k, v in SEVERE.items() if k.lower() in t] or [0]) +
+                 min(12, sum(v for k, v in IMPACT.items() if k.lower() in t)))
+    novelty = min(20, sum(v for k, v in NOVELTY.items() if k.lower() in t))
+    sustained = min(15, sum(v for k, v in SUSTAINED.items() if k.lower() in t))
+    ai_related = category.lower() in ('ai/llm', 'ai', 'large language models', '大模型') or any(
+        term in t for term in ('large language model', 'llm', 'artificial intelligence', 'generative ai',
+                               '大语言模型', '大模型', '生成式人工智能'))
+    ai_signals = 0
+    if ai_related:
+        app_hits = matched_terms(t, AI_APPLICATIONS)
+        frontier_hits = matched_terms(t, AI_FRONTIER)
+        competition_hits = matched_terms(t, AI_COMPETITION)
+        # These are signals of substantive progress, not bonuses for the AI label alone.
+        ai_signals = min(12, len(app_hits) * 3) + min(12, len(frontier_hits) * 3) + min(10, len(competition_hits) * 3)
+        novelty = min(20, novelty + min(8, len(frontier_hits) * 2 + len(app_hits) * 2))
+        sustained = min(15, sustained + min(5, len(competition_hits) * 2))
+    total = min(100, reader_value + impact + novelty + sustained + freshness(e))
+    # Do not add source-count or publisher prestige points to importance; these belong to credibility.
+    # Do not apply academic-paper penalties, country-tier weights, or named-politician overrides.
+    total = max(0, min(100, int(round(total))))
+    level = ('全球重大' if total >= 90 else '国家重大' if total >= 80 else
+             '重要事件' if total >= 70 else '值得关注' if total >= 60 else '一般动态')
+    e['importance'] = total
+    e['importance_level'] = level
+    e['importance_model'] = 'V25 fallback: reader value, impact, novelty, sustained significance, timeliness; country-neutral'
+    e['importance_breakdown'] = {
+        'reader_information_value': reader_value,
+        'impact': impact,
+        'novelty_progress': novelty,
+        'sustained_significance': sustained,
+        'timeliness': freshness(e),
+    }
+    if ai_related:
+        e['ai_news_signals'] = {
+            'new_applications': len(matched_terms(t, AI_APPLICATIONS)),
+            'capability_frontier': len(matched_terms(t, AI_FRONTIER)),
+            'competition': len(matched_terms(t, AI_COMPETITION)),
+        }
     return e
+
 def main():
-    d=json.loads(DAILY.read_text(encoding='utf-8'))
-    for tier in d.get('tiers',{}).values():
-        for c in tier.values():
-            c['events']=[score(e) for e in c.get('events',[])]; c['events'].sort(key=lambda e:(e.get('importance',0),e.get('published_at') or ''),reverse=True); c['count']=len(c['events'])
-    d['ai_news']=[score(e) for e in d.get('ai_news',[])]; d['ai_news'].sort(key=lambda e:(e.get('importance',0),e.get('published_at') or ''),reverse=True); d['ai_news_count']=len(d['ai_news']); d['ai_news_status']='ready' if len(d['ai_news'])==20 else 'partial'
-    d['importance_model']={'version':'V24','principle':'事件本身优先；媒体权威度参与验证，国家权重只作背景修正','levels':{'90-100':'全球重大','80-89':'国家重大','70-79':'重要事件','60-69':'值得关注','0-59':'一般动态'}}; d['version']='V24.0'
-    DAILY.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')
-if __name__=='__main__':main()
-# V20 hotfix: tolerate undated events during scoring; final workflow still removes them before publication.
+    data = json.loads(DAILY.read_text(encoding='utf-8'))
+    for tier in data.get('tiers', {}).values():
+        for country in tier.values():
+            country['events'] = [score(event) for event in country.get('events', [])]
+            country['events'].sort(key=lambda event: (int(event.get('importance', 0)), event.get('published_at') or ''), reverse=True)
+            country['count'] = len(country['events'])
+    data['ai_news'] = [score(event) for event in data.get('ai_news', [])]
+    data['ai_news'].sort(key=lambda event: (int(event.get('importance', 0)), event.get('published_at') or ''), reverse=True)
+    data['ai_news_count'] = len(data['ai_news'])
+    data['ai_news_status'] = 'ready' if len(data['ai_news']) == 20 else 'partial'
+    data['importance_model'] = {
+        'version': 'V25',
+        'principle': 'Reader information value first; no country, political identity, or academic-type score bias.',
+        'dimensions': {
+            'reader_information_value': 30,
+            'impact': 25,
+            'novelty_progress': 20,
+            'sustained_significance': 15,
+            'timeliness': 10,
+        },
+        'credibility': 'Separate from importance; source quality is not an importance bonus.',
+        'ai_llm_focus': ['new applications', 'capability frontiers', 'competition'],
+    }
+    data['version'] = 'V25.0'
+    DAILY.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+
+if __name__ == '__main__':
+    main()
