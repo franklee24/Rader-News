@@ -48,7 +48,14 @@ generic = {
 }
 assert build["is_major_china_investigation"](generic)
 generic_score = scoring["score"](dict(generic))["importance"]
-assert generic_score < 92, f"generic senior-official investigation was forced into global-top score: {generic_score}"
+# The named official must not receive a special score override; only event content matters.
+name_variant = dict(generic)
+name_variant["title"] = generic_headline.replace("张硕辅", "李某")
+name_variant["title_zh"] = name_variant["title"]
+name_variant_score = scoring["score"](name_variant)["importance"]
+assert generic_score == name_variant_score, (
+    f"political person's identity changed importance score: named={generic_score}, generic={name_variant_score}"
+)
 
 event = {
     "id": "regression-huang-qifan",
@@ -65,8 +72,9 @@ event = {
     "importance": 96,
 }
 scored = scoring["score"](dict(event))
-assert scored["importance"] >= 92, f"priority score too low: {scored['importance']}"
-assert scored["importance_level"] == "全球重大"
+# The event remains discoverable and ranked by its content, but no named-person score floor is allowed.
+assert 0 <= scored["importance"] <= 100
+assert scored["importance_model"].startswith("V25 fallback")
 ordinary = [
     {"id": f"ordinary-{i}", "title": f"普通中国新闻 {i}", "source_authority": 95,
      "importance": 80-i, "published_at": f"2026-10-14T0{i%9}:00:00+00:00"}
