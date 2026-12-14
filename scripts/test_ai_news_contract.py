@@ -46,14 +46,34 @@ assert scoring["score"](dict(fresh))["importance_model"] == scoring["score"](
     dict(fixture("Major central bank changes interest-rate policy", "宏观经济", now.isoformat()))
 )["importance_model"], "AI and mainstream news must use the same importance model"
 
-# Regression: generic academic papers should not dominate GLOBAL TOP; material policy/finance stories must remain competitive.
-paper = fixture("Feature selection method for Siamese Networks research paper", "科技", now.isoformat(), country="GLOBAL")
-paper["sources"] = [{"source": "arXiv", "link": "https://arxiv.org/abs/2610.39499"}]
-paper["source_count"] = 1
-paper_score = scoring["score"](dict(paper))["importance"]
-macro = fixture("China tax authority widens tax net for offshore trust gains", "金融", now.isoformat(), country="GLOBAL")
-macro_score = scoring["score"](dict(macro))["importance"]
-assert paper_score <= 60, f"generic academic paper should be down-ranked: {paper_score}"
-assert macro_score > paper_score, f"material tax/financial regulation should outrank generic paper: finance={macro_score}, paper={paper_score}"
+# Academic research must not receive a fixed penalty simply because the source is arXiv.
+paper = fixture("A new method improves feature selection for Siamese Networks", "科技", now.isoformat(), country="GLOBAL")
+paper_arxiv = dict(paper)
+paper_arxiv["sources"] = [{"source": "arXiv", "link": "https://arxiv.org/abs/2610.39499"}]
+paper_arxiv["source_count"] = 1
+paper_publisher = dict(paper)
+paper_publisher["sources"] = [{"source": "Research publisher", "link": "https://example.com/research"}]
+paper_publisher["source_count"] = 1
+assert scoring["score"](paper_arxiv)["importance"] == scoring["score"](paper_publisher)["importance"], (
+    "academic source/type must not apply a fixed importance penalty"
+)
 
-print(f"AI/LLM regression tests passed: {len(feeds)} configured feeds; shared scoring and freshness verified.")
+# Country and political identity are not direct score factors.
+same_us = fixture("Central bank announces a major interest-rate policy change", "宏观经济", now.isoformat(), country="美国")
+same_other = fixture("Central bank announces a major interest-rate policy change", "宏观经济", now.isoformat(), country="巴西")
+assert scoring["score"](same_us)["importance"] == scoring["score"](same_other)["importance"], (
+    "the same event must receive the same deterministic score across countries"
+)
+
+# AI/LLM stories should explicitly detect applications, capability frontiers, and competition.
+ai_breakthrough = fixture(
+    "A new AI model sets a coding benchmark, launches a healthcare agent, and intensifies competition",
+    "AI/LLM", now.isoformat(), country="GLOBAL"
+)
+scored_ai = scoring["score"](ai_breakthrough)
+signals = scored_ai.get("ai_news_signals", {})
+assert signals.get("new_applications", 0) > 0, f"new AI application not detected: {signals}"
+assert signals.get("capability_frontier", 0) > 0, f"AI capability frontier not detected: {signals}"
+assert signals.get("competition", 0) > 0, f"AI competition not detected: {signals}"
+
+print(f"AI/LLM regression tests passed: {len(feeds)} configured feeds; neutral scoring, research parity, freshness, and AI innovation signals verified.")
