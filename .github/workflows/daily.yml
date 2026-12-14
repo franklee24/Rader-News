@@ -120,9 +120,10 @@ jobs:
         run: python scripts/score_importance.py
       - name: Apply AI editorial scoring when credentials are configured
         env:
-          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
-          AI_MODEL: ${{ secrets.AI_MODEL }}
+          AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
           AI_BATCH_SIZE: '20'
         run: python scripts/ai_news_enhance.py
       - name: Remove repeats and undated events
