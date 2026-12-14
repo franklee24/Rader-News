@@ -69,7 +69,7 @@ jobs:
       - name: Test AI/LLM daily coverage and importance parity
         run: python scripts/test_ai_news_contract.py
       - name: Syntax-check AI modules
-        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/translate_titles.py scripts/test_ai_client.py scripts/test_translation_quality.py
+        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/apply_reader_feedback.py scripts/translate_titles.py scripts/test_ai_client.py scripts/test_translation_quality.py scripts/test_importance_feedback.py
       - name: Test optional AI provider contract
         run: |
           python scripts/test_ai_client.py
