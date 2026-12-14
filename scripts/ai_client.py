@@ -12,14 +12,14 @@ import urllib.error
 
 def configured():
     # Supports either generic OpenAI-compatible secrets or a dedicated Gemini key.
-    return bool((os.getenv("AI_API_KEY") or os.getenv("GEMINI_API_KEY")) and
-                (os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL")))
+    return bool((os.getenv("AI_API_KEY") or os.getenv("GEMINI_API_KEY")) and _model())
 
 def _api_key():
     return os.getenv("AI_API_KEY") or os.getenv("GEMINI_API_KEY")
 
 def _model():
-    return os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL")
+    return (os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or
+            ("gemini-3.5-flash-lite" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else None))
 
 def _base_url():
     default = ("https://generativelanguage.googleapis.com/v1beta/openai"
@@ -30,7 +30,7 @@ def _base_url():
 def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
     """Call an OpenAI-compatible chat-completions endpoint and return parsed JSON."""
     if not configured():
-        raise RuntimeError("AI disabled: configure AI_API_KEY and AI_MODEL repository secrets")
+        raise RuntimeError("AI disabled: configure GEMINI_API_KEY, or AI_API_KEY with AI_MODEL repository secrets")
     body = {
         "model": _model(),
         "temperature": 0,
