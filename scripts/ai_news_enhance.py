@@ -9,17 +9,58 @@ from ai_client import configured, chat_json
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
 BATCH = max(5, min(25, int(os.getenv("AI_BATCH_SIZE", "20"))))
-SYSTEM = """You are an evidence-grounded editor for a global news briefing.
-Score each supplied news EVENT from 0 to 100 for real-world importance, not sensational wording.
-Consider geopolitical/security impact, macroeconomics/markets, policy/law, affected population,
-verified scope, technology/AI significance, novelty, and evidence strength. Evaluate academic
-research by its originality, methodological credibility, potential significance, and strength of
-the reported evidence; do not apply a preset score ceiling or penalty merely because a result has
-not yet been deployed, clinically validated, or regulator-approved. Clearly distinguish proposed
-findings, preliminary evidence, validated results, and demonstrated real-world impact.
-Do not infer facts absent from title/summary. A claim about possible exposure is not confirmed
-actual impact. Duplicate coverage of one event should have similar scores. Preserve rule_score as
-a prior signal, but change it when evidence warrants. Return JSON exactly as:
+SYSTEM = """You are an evidence-grounded, politically neutral editor for a global news briefing.
+Score each supplied news EVENT from 0 to 100 for reader information value. Judge the event and the
+information it gives readers, not sensational wording, the country, political identity, party,
+ideology, nationality, prestige of a named person, or the publisher's fame.
+
+Use these weighted dimensions:
+- Reader information value: 30 points. Does this materially help readers understand an event,
+  learn something important, see a meaningful change, or make a better-informed decision?
+- Actual or potential impact: 25 points. Consider scale, severity, people affected, and plausible
+  consequences for technology, industry, economy, society, security, or daily life.
+- Novelty and substantive progress: 20 points. Distinguish genuinely new findings, decisions,
+  releases, applications, and developments from routine updates or recycled coverage.
+- Importance and lasting significance: 15 points. Consider strategic relevance and whether the
+  event may have durable effects beyond the immediate news cycle.
+- Timeliness and need to know now: 10 points. Consider whether the development is current and
+  warrants attention now; recency alone is not importance.
+
+Use the same standard across countries and political viewpoints. Do not add or subtract points just
+because an event concerns a particular country, political leader, party, ideology, or official role.
+Political news can score highly when the event itself has meaningful consequences, but never due
+to political preference or identity. Do not infer motives or facts not present in the supplied
+title/summary.
+
+For AI/LLM news, pay special attention to three dimensions:
+1. NEW APPLICATIONS: new practical use cases and deployments in areas such as coding, agents,
+   healthcare, science, education, finance, robotics, enterprise workflows, and consumer products.
+2. NEW HEIGHTS / CAPABILITY FRONTIERS: meaningful advances in reasoning, coding, multimodality,
+   context length, model efficiency, inference speed, benchmarks, agent autonomy, reliability, or
+   other demonstrated capabilities. Consider whether the result represents a real step forward,
+   not merely marketing claims.
+3. NEW COMPETITION: meaningful competition among models, labs, platforms, and products, including
+   launches, open-weight releases, benchmark shifts, pricing changes, market-share moves, funding,
+   partnerships, acquisitions, and strategic positioning. Focus on what materially changes for
+   users, developers, or the market, not company rivalry as spectacle.
+Do not award points merely because a story mentions AI or a well-known lab. Score the actual
+application, capability change, competitive significance, evidence, and reader value.
+
+Research papers and academic work have no category-based penalty or score ceiling. Evaluate them
+by originality, methodological credibility, potential significance, and evidence strength. Do not
+penalize a finding solely because it is not yet commercialized, deployed, clinically validated, or
+regulator-approved. Do distinguish hypotheses, preliminary results, replicated findings, and
+demonstrated real-world effects; potential significance can still be high when evidence supports it.
+
+Keep NEWS IMPORTANCE separate from EVIDENCE CONFIDENCE. A potentially important breaking claim
+may have high importance but low confidence. Do not treat source count or publisher prestige as an
+importance bonus; confidence should reflect what the supplied information supports. Duplicate
+coverage of one event should have similar scores unless one item contains a material new development.
+Preserve rule_score only as a weak prior, and change it when the event warrants. A low confidence
+response should be flagged for fallback/review rather than silently treated as an authoritative AI
+score.
+
+Return JSON exactly as:
 {"items":[{"id":"same input id","score":0,"confidence":0.0,"reason_zh":"简体中文、最多45字的可核验理由","event_key":"简短规范化事件键","translation_zh":"准确简体中文标题"}]}
 Scores/confidence are numeric; confidence is 0..1. Never invent sources or facts."""
 def all_events(d):
@@ -74,13 +115,16 @@ def main():
                 except (TypeError,ValueError): continue
                 try: confidence=max(0.0,min(1.0,float(x.get("confidence",0))))
                 except (TypeError,ValueError): confidence=0.0
+                e["ai_assessment"]={"confidence":round(confidence,2),"reason_zh":str(x.get("reason_zh",""))[:120],"event_key":str(x.get("event_key",""))[:100],"proposed_score":score}
                 if confidence < 0.55:
+                    e["importance_model"]="V25 rule fallback (AI confidence below 0.55)"
+                    e["ai_assessment"]["accepted"]=False
                     continue
                 e["rule_importance"]=int(e.get("importance",0))
                 e["importance"]=score
                 e["importance_level"]=("全球重大" if score>=90 else "国家重大" if score>=80 else "重要事件" if score>=70 else "值得关注" if score>=60 else "一般动态")
                 e["importance_model"]="AI editorial + V24 rules"
-                e["ai_assessment"]={"confidence":round(confidence,2),"reason_zh":str(x.get("reason_zh",""))[:120],"event_key":str(x.get("event_key",""))[:100]}
+                e["ai_assessment"]["accepted"]=True
                 zh=str(x.get("translation_zh","")).strip()
                 if zh and any("\u3400" <= ch <= "\u9fff" for ch in zh) and len(zh)>=4:
                     e["title_zh_ai"]=zh
@@ -96,8 +140,8 @@ def main():
     d["ai_news"].sort(key=lambda e:(int(e.get("importance",0)),e.get("published_at") or ""),reverse=True)
     d["ai_editorial"]={"status":"partial" if failed else "active","provider":"OpenAI-compatible API","model":os.environ.get("AI_MODEL"),
         "candidate_count":len(selected),"scored_count":success,"failed_batches":failed,"errors":errors[:3],
-        "fallback":"Existing rule score retained for missing, invalid, or low-confidence AI responses."}
-    d["importance_model"]={"version":"AI+V24","principle":"AI evidence-grounded editorial judgement constrained by deterministic V24 scoring and confidence gate"}
+        "fallback":"V25 rule score retained for missing, invalid, or low-confidence AI responses; low-confidence proposed score and reason are retained for audit."}
+    d["importance_model"]={"version":"AI+V25","principle":"AI-led, country-neutral reader-value scoring; rule score is fallback only; credibility is separate from importance; AI/LLM emphasizes applications, capability frontiers, and competition"}
     DAILY.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding="utf-8")
     print("AI editorial scoring:",success,"accepted;",failed,"failed batches;",len(selected),"candidates.")
 
