@@ -11,7 +11,7 @@ assert feedback_adjustment(1, 1, 1) == (0, "no_clear_direction", 3)
 assert feedback_adjustment(3, 0, 0) == (8, "applied", 3)
 assert feedback_adjustment(0, 0, 3) == (-8, "applied", 3)
 assert feedback_adjustment(2, 1, 0) == (5, "applied", 3)
-assert feedback_adjustment(1, 0, 2) == (-3, "applied", 3)
+assert feedback_adjustment(0, 1, 2) == (-5, "applied", 3)
 assert normalize_key("  Gemini  新模型! ") == "gemini-新模型"
 assert level(90) == "全球重大" and level(59) == "一般动态"
 print("Reader feedback calibration unit tests passed.")
