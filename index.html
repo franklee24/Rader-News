@@ -373,7 +373,7 @@ const IMPORTANCE_FEEDBACK_API_KEY='sb_publishable_77SOF_KaKyWTg-lCRo732A_yBJTTLH
 const IMPORTANCE_VOTER_KEY='radernews-importance-voter-v1';
 function importanceFeedbackKey(e){
  const stable=String(e?.event_key||e?.ai_assessment?.event_key||e?.title_zh||e?.title||e?.title_zh_ai||e?.url||e?.source_url||e?.id||'unknown').trim().normalize('NFKC').toLowerCase();
- return stable.replace(/[^\\p{L}\\p{N}_]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,240)||'unknown';
+ return stable.replace(/[^\p{L}\p{N}_]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,240)||'unknown';
 }
 function getImportanceVoterId(){
  try{let id=localStorage.getItem(IMPORTANCE_VOTER_KEY);if(!id){id=crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem(IMPORTANCE_VOTER_KEY,id)}return id}catch(_){return 'session-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
