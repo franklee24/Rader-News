@@ -101,12 +101,12 @@ def score(e):
     category = str(e.get('category') or '')
     # Each dimension is capped independently. The country, political party, office-holder name,
     # and source count never directly add/subtract importance points.
-    reader_value = min(30, 8 + min(12, len(matched_terms(t, IMPACT)) * 3) +
-                       min(10, len(matched_terms(t, ACTION_WORDS)) * 2))
-    impact = min(25, max([v for k, v in SEVERE.items() if k.lower() in t] or [0]) +
+    reader_value = min(30, 15 + min(8, len(matched_terms(t, IMPACT)) * 2) +
+                       min(7, len(matched_terms(t, ACTION_WORDS)) * 2))
+    impact = min(25, 5 + max([v for k, v in SEVERE.items() if k.lower() in t] or [0]) +
                  min(12, sum(v for k, v in IMPACT.items() if k.lower() in t)))
-    novelty = min(20, sum(v for k, v in NOVELTY.items() if k.lower() in t))
-    sustained = min(15, sum(v for k, v in SUSTAINED.items() if k.lower() in t))
+    novelty = min(20, 4 + sum(v for k, v in NOVELTY.items() if k.lower() in t))
+    sustained = min(15, 4 + sum(v for k, v in SUSTAINED.items() if k.lower() in t))
     ai_related = category.lower() in ('ai/llm', 'ai', 'large language models', '大模型') or any(
         term in t for term in ('large language model', 'llm', 'artificial intelligence', 'generative ai',
                                '大语言模型', '大模型', '生成式人工智能'))
