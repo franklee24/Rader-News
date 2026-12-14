@@ -137,7 +137,7 @@ jobs:
           # Use one country-neutral threshold. Minimums are coverage goals, not filler quotas;
           # only dated stories that meet the same value threshold are shown. Per-country maxima
           # remain hard caps, so counts vary with the quality of the current news cycle.
-          score_threshold=55
+          score_threshold=50
           for tier_name,tier in d.get('tiers',{}).items():
               for c in tier.values():
                   keep=[]
