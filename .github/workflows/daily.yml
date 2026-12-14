@@ -10,6 +10,7 @@ on:
       - 'scripts/test_ai_news_contract.py'
       - 'scripts/ai_client.py'
       - 'scripts/ai_news_enhance.py'
+      - 'scripts/apply_reader_feedback.py'
       - 'scripts/test_ai_client.py'
       - 'scripts/test_translation_quality.py'
       - 'scripts/translate_titles.py'
@@ -105,6 +106,30 @@ jobs:
           AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
           AI_BATCH_SIZE: '20'
         run: python scripts/ai_news_enhance.py
+      - name: Fetch anonymous reader feedback aggregates
+        env:
+          FEEDBACK_ENDPOINT: https://apbalfbnqsdgsrpqccth.supabase.co/functions/v1/rader-importance-feedback
+        run: |
+          if curl --fail --silent --show-error --max-time 20 -H 'apikey: sb_publishable_77SOF_KaKyWTg-lCRo732A_yBJTTLH5' "$FEEDBACK_ENDPOINT?days=90" -o /tmp/rader_feedback_summary.json; then
+            python - <<'PY'
+            import json
+            from pathlib import Path
+            p=Path('/tmp/rader_feedback_summary.json')
+            try:
+                d=json.loads(p.read_text(encoding='utf-8'))
+                if not isinstance(d,dict) or not isinstance(d.get('items'),list):
+                    raise ValueError('invalid response shape')
+                print('Reader feedback aggregates fetched:',len(d['items']))
+            except Exception as exc:
+                print('WARNING: invalid feedback response; continuing without reader calibration:',exc)
+                p.write_text('{"items":[]}',encoding='utf-8')
+            PY
+          else
+            echo 'WARNING: reader feedback endpoint unavailable; continuing with AI/rule scoring only.'
+            printf '{"items":[]}' > /tmp/rader_feedback_summary.json
+          fi
+      - name: Calibrate importance scores with reader feedback
+        run: python scripts/apply_reader_feedback.py
       - name: Remove repeats and undated events
         run: |
           python - <<'PY'
