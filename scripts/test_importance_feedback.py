@@ -17,11 +17,19 @@ required = [
     'submitImportanceFeedback(\'lower\')',
     'localStorage.setItem(IMPORTANCE_FEEDBACK_KEY',
     'original_score:Number(e.score)||0',
-    '尚未同步到共享数据库或 AI 评分流程',
+    'IMPORTANCE_FEEDBACK_ENDPOINT',
+    'rader-importance-feedback',
+    'getImportanceVoterId',
+    'shared-database',
 ]
 missing = [item for item in required if item not in html]
 if missing:
     raise SystemExit("IMPORTANCE FEEDBACK CONTRACT FAILED; missing: " + ", ".join(missing))
+
+calibration = (root / "scripts" / "apply_reader_feedback.py").read_text(encoding="utf-8")
+for item in ("MIN_VOTES = 3", "MAX_ADJUSTMENT = 8", "higher_count", "reader_feedback_calibration"):
+    if item not in calibration:
+        raise SystemExit("READER FEEDBACK CALIBRATION CONTRACT FAILED; missing: " + item)
 
 scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
 if not scripts:
