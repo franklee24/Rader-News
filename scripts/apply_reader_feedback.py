@@ -49,6 +49,18 @@ def level(score: int) -> str:
             "重要事件" if score >= 70 else "值得关注" if score >= 60 else "一般动态")
 
 
+def feedback_adjustment(higher: int, acceptable: int, lower: int) -> tuple[int, str, int]:
+    total = higher + acceptable + lower
+    if total < MIN_VOTES:
+        return 0, "insufficient_sample", total
+    ratio = (higher - lower) / total
+    if abs(ratio) < MIN_DIRECTION_RATIO:
+        return 0, "no_clear_direction", total
+    adjustment = max(-MAX_ADJUSTMENT, min(MAX_ADJUSTMENT,
+                      int(round(MAX_ADJUSTMENT * ratio))))
+    return adjustment, "applied" if adjustment else "no_clear_direction", total
+
+
 def main() -> None:
     data = json.loads(DAILY.read_text(encoding="utf-8"))
     try:
@@ -79,14 +91,9 @@ def main() -> None:
         if not feedback:
             continue
         matched += 1
-        total = feedback["total"]
+        adjustment, calibration, total = feedback_adjustment(
+            feedback["higher"], feedback["acceptable"], feedback["lower"])
         before = max(0, min(100, int(round(float(event.get("importance", 0) or 0)))))
-        direction = feedback["higher"] - feedback["lower"]
-        ratio = direction / total if total else 0.0
-        adjustment = 0
-        if total >= MIN_VOTES and abs(ratio) >= MIN_DIRECTION_RATIO:
-            adjustment = max(-MAX_ADJUSTMENT, min(MAX_ADJUSTMENT,
-                              int(round(MAX_ADJUSTMENT * ratio))))
         after = max(0, min(100, before + adjustment))
         event["reader_feedback"] = {
             "higher": feedback["higher"],
@@ -94,8 +101,7 @@ def main() -> None:
             "lower": feedback["lower"],
             "total": total,
             "adjustment": adjustment,
-            "calibration": "applied" if adjustment else
-                           ("insufficient_sample" if total < MIN_VOTES else "no_clear_direction"),
+            "calibration": calibration,
         }
         if adjustment:
             event["importance_before_reader_feedback"] = before
