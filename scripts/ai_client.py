@@ -11,17 +11,28 @@ import urllib.request
 import urllib.error
 
 def configured():
-    return bool(os.getenv("AI_API_KEY") and os.getenv("AI_MODEL"))
+    # Supports either generic OpenAI-compatible secrets or a dedicated Gemini key.
+    return bool((os.getenv("AI_API_KEY") or os.getenv("GEMINI_API_KEY")) and
+                (os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL")))
+
+def _api_key():
+    return os.getenv("AI_API_KEY") or os.getenv("GEMINI_API_KEY")
+
+def _model():
+    return os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL")
 
 def _base_url():
-    return (os.getenv("AI_API_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+    default = ("https://generativelanguage.googleapis.com/v1beta/openai"
+               if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY")
+               else "https://api.openai.com/v1")
+    return (os.getenv("AI_API_BASE_URL") or default).rstrip("/")
 
 def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
     """Call an OpenAI-compatible chat-completions endpoint and return parsed JSON."""
     if not configured():
         raise RuntimeError("AI disabled: configure AI_API_KEY and AI_MODEL repository secrets")
     body = {
-        "model": os.environ["AI_MODEL"],
+        "model": _model(),
         "temperature": 0,
         "max_tokens": max_tokens,
         "response_format": {"type": "json_object"},
@@ -34,7 +45,7 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
         _base_url() + "/chat/completions",
         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
         headers={
-            "Authorization": "Bearer " + os.environ["AI_API_KEY"],
+            "Authorization": "Bearer " + _api_key(),
             "Content-Type": "application/json",
             "User-Agent": "Radar-News/AI-quality"
         },
