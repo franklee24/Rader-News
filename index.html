@@ -366,30 +366,48 @@ function openEvent(e){
  let summary=String(e.summary||e.description||e.sources?.find(s=>s.description)?.description||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
  const feedback=getImportanceFeedback(e),eventKey=importanceFeedbackKey(e),currentScore=Number(e.importance)||0;
  document.getElementById('modalbody').innerHTML=`<div class="kicker">${esc(e.event_country||'全球')} · ${esc(e.category||'')}</div><h2>${esc(title)}</h2>${original}<p><b>重要性：</b>${currentScore}　<b>等级：</b>${esc(e.importance_level||'')}</p><div class="feedback-panel" data-event-key="${esc(eventKey)}"><div class="feedback-heading"><span class="feedback-dot"></span>重要性评价</div><div class="feedback-caption">你认为 AI 对这条新闻的重要性评分是否合理？</div><div class="feedback-options"><button type="button" class="feedback-option higher ${feedback?.rating==='higher'?'selected':''}" aria-pressed="${feedback?.rating==='higher'?'true':'false'}" onclick="submitImportanceFeedback('higher')"><span class="feedback-icon">↑</span><strong>更高</strong><small>应提高评分</small></button><button type="button" class="feedback-option acceptable ${feedback?.rating==='acceptable'?'selected':''}" aria-pressed="${feedback?.rating==='acceptable'?'true':'false'}" onclick="submitImportanceFeedback('acceptable')"><span class="feedback-icon">✓</span><strong>尚可</strong><small>评分合理</small></button><button type="button" class="feedback-option lower ${feedback?.rating==='lower'?'selected':''}" aria-pressed="${feedback?.rating==='lower'?'true':'false'}" onclick="submitImportanceFeedback('lower')"><span class="feedback-icon">↓</span><strong>更低</strong><small>应降低评分</small></button></div><div id="feedbackStatus" class="feedback-status" role="status" aria-live="polite">${feedback ? '已选择「'+importanceFeedbackLabel(feedback.rating)+'」；可以再次选择修改。' : '可选评价，不影响正常阅读。'}</div></div><h3>新闻摘要</h3><p class="summary">${esc(summary.slice(0,500)||'暂无可用摘要')}</p><h3>相关来源</h3>${sources||'<p class="sub">暂无多源记录</p>'}`;
- window.__radarCurrentFeedbackEvent={id:e.id||'',title:title,url:e.url||e.source_url||'',score:currentScore,country:e.event_country||'全球',category:e.category||'',published_at:e.published_at||'',source:e.source||e.source_names?.[0]||''};
+ window.__radarCurrentFeedbackEvent={id:e.id||'',event_key:e.ai_assessment?.event_key||e.event_key||e.title_zh||e.title||title,title:e.title||title,title_zh:e.title_zh||e.title_zh_ai||'',url:e.url||e.source_url||'',score:currentScore,country:e.event_country||'全球',category:e.category||'',published_at:e.published_at||'',source:e.source||e.source_names?.[0]||''};
  document.getElementById('modal').style.display='block'}const IMPORTANCE_FEEDBACK_KEY='radernews-importance-feedback-v1';
+const IMPORTANCE_FEEDBACK_ENDPOINT='https://apbalfbnqsdgsrpqccth.supabase.co/functions/v1/rader-importance-feedback';
+const IMPORTANCE_FEEDBACK_API_KEY='sb_publishable_77SOF_KaKyWTg-lCRo732A_yBJTTLH5';
+const IMPORTANCE_VOTER_KEY='radernews-importance-voter-v1';
 function importanceFeedbackKey(e){
- const stable=String(e?.id||e?.event_key||e?.url||e?.source_url||e?.title||e?.title_zh||'unknown').trim().toLowerCase();
- return stable.replace(/[^a-z0-9\u0080-\uFFFF]+/g,'-').slice(0,240)||'unknown';
+ const stable=String(e?.event_key||e?.ai_assessment?.event_key||e?.title_zh||e?.title||e?.title_zh_ai||e?.url||e?.source_url||e?.id||'unknown').trim().normalize('NFKC').toLowerCase();
+ return stable.replace(/[^\\p{L}\\p{N}_]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,240)||'unknown';
+}
+function getImportanceVoterId(){
+ try{let id=localStorage.getItem(IMPORTANCE_VOTER_KEY);if(!id){id=crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem(IMPORTANCE_VOTER_KEY,id)}return id}catch(_){return 'session-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
 }
 function readImportanceFeedback(){
  try{const x=JSON.parse(localStorage.getItem(IMPORTANCE_FEEDBACK_KEY)||'{}');return x&&typeof x==='object'?x:{}}catch(_){return {}}
 }
 function getImportanceFeedback(e){return readImportanceFeedback()[importanceFeedbackKey(e)]||null}
 function importanceFeedbackLabel(r){return r==='higher'?'更高':r==='acceptable'?'尚可':r==='lower'?'更低':'未评价'}
-function submitImportanceFeedback(rating){
+async function submitImportanceFeedback(rating){
  const allowed=['higher','acceptable','lower'];if(!allowed.includes(rating))return;
  const e=window.__radarCurrentFeedbackEvent;if(!e)return;
  const key=importanceFeedbackKey(e),allFeedback=readImportanceFeedback(),previous=allFeedback[key];
- const record={event_id:String(e.id||key),event_key:key,title:String(e.title||'').slice(0,500),url:String(e.url||'').slice(0,2000),country:String(e.country||'').slice(0,80),category:String(e.category||'').slice(0,80),published_at:String(e.published_at||''),source:String(e.source||'').slice(0,200),original_score:Number(e.score)||0,rating:rating,created_at:previous?.created_at||new Date().toISOString(),updated_at:new Date().toISOString(),storage:'local-browser'};
+ const record={event_id:String(e.id||key),event_key:key,title:String(e.title||'').slice(0,500),url:String(e.url||'').slice(0,2000),country:String(e.country||'').slice(0,80),category:String(e.category||'').slice(0,80),published_at:String(e.published_at||''),source:String(e.source||'').slice(0,200),original_score:Number(e.score)||0,rating:rating,created_at:previous?.created_at||new Date().toISOString(),updated_at:new Date().toISOString(),storage:'shared-pending'};
  try{
   allFeedback[key]=record;localStorage.setItem(IMPORTANCE_FEEDBACK_KEY,JSON.stringify(allFeedback));
   document.querySelectorAll('.feedback-option').forEach(b=>{const selected=b.classList.contains(rating);b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});
   const status=document.getElementById('feedbackStatus');
-  if(status)status.innerHTML='<strong>已记录「'+importanceFeedbackLabel(rating)+'」。</strong> 可再次选择修改。当前反馈仅保存在此浏览器，尚未同步到共享数据库或 AI 评分流程。';
+  if(status)status.textContent='评价已保存到本地，正在同步到共享反馈库…';
  }catch(err){
   const status=document.getElementById('feedbackStatus');
-  if(status)status.textContent='暂时无法保存反馈，请检查浏览器存储权限后重试。';
+  if(status)status.textContent='本地保存失败，请检查浏览器存储权限后重试。';
+  return;
+ }
+ try{
+  const response=await fetch(IMPORTANCE_FEEDBACK_ENDPOINT,{method:'POST',mode:'cors',headers:{'Content-Type':'application/json','apikey':IMPORTANCE_FEEDBACK_API_KEY},body:JSON.stringify({...record,voter_id:getImportanceVoterId()})});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const result=await response.json();if(!result.ok)throw new Error('save rejected');
+  record.storage='shared-database';allFeedback[key]=record;localStorage.setItem(IMPORTANCE_FEEDBACK_KEY,JSON.stringify(allFeedback));
+  const status=document.getElementById('feedbackStatus');
+  if(status)status.innerHTML='<strong>已提交至共享反馈库：「'+importanceFeedbackLabel(rating)+'」。</strong> 可再次选择修改；反馈将用于后续评分校准。';
+ }catch(err){
+  const status=document.getElementById('feedbackStatus');
+  if(status)status.textContent='本地已保存，但共享同步失败；再次点击可重试同步。';
  }
 }
 function closeModal(){document.getElementById('modal').style.display='none'}
