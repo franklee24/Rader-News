@@ -114,19 +114,7 @@ jobs:
           FEEDBACK_ENDPOINT: https://apbalfbnqsdgsrpqccth.supabase.co/functions/v1/rader-importance-feedback
         run: |
           if curl --fail --silent --show-error --max-time 20 -H 'apikey: sb_publishable_77SOF_KaKyWTg-lCRo732A_yBJTTLH5' "$FEEDBACK_ENDPOINT?days=90" -o /tmp/rader_feedback_summary.json; then
-            python - <<'PY'
-            import json
-            from pathlib import Path
-            p=Path('/tmp/rader_feedback_summary.json')
-            try:
-                d=json.loads(p.read_text(encoding='utf-8'))
-                if not isinstance(d,dict) or not isinstance(d.get('items'),list):
-                    raise ValueError('invalid response shape')
-                print('Reader feedback aggregates fetched:',len(d['items']))
-            except Exception as exc:
-                print('WARNING: invalid feedback response; continuing without reader calibration:',exc)
-                p.write_text('{"items":[]}',encoding='utf-8')
-            PY
+            python -c 'import json; from pathlib import Path; p=Path("/tmp/rader_feedback_summary.json"); d=json.loads(p.read_text(encoding="utf-8")); assert isinstance(d,dict) and isinstance(d.get("items"),list); print("Reader feedback aggregates fetched:",len(d["items"]))' || { echo 'WARNING: invalid feedback response; using empty aggregates.'; printf '{"items":[]}' > /tmp/rader_feedback_summary.json; }
           else
             echo 'WARNING: reader feedback endpoint unavailable; continuing with AI/rule scoring only.'
             printf '{"items":[]}' > /tmp/rader_feedback_summary.json
