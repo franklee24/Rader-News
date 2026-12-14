@@ -1,0 +1,26 @@
+name: Feedback UI validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/test_importance_feedback.py'
+      - '.github/workflows/feedback-ui-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-feedback-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Validate feedback UI contract and JavaScript syntax
+        run: python scripts/test_importance_feedback.py
