@@ -293,14 +293,20 @@ jobs:
               print('WARNING: OFFLINE EN-ZH MODEL NOT AVAILABLE; online translation and non-blocking fallbacks will be used.')
           print('Required Argos English-to-Chinese model is ready.')
           PY
-      - name: Translate all English titles with AI and existing fallbacks
+      - name: Translate all English titles with Gemini AI and existing fallbacks
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
-          AI_MODEL: ${{ secrets.AI_MODEL }}
-          AI_TRANSLATION_BATCH_SIZE: '20'
+          AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
+          AI_TRANSLATION_BATCH_SIZE: '25'
         run: python scripts/translate_titles.py
       - name: Persist translated titles to the published history snapshot
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
+          AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
         run: |
           python - <<'PY'
           import json
