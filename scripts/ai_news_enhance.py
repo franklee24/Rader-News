@@ -86,16 +86,36 @@ def main():
         DAILY.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding="utf-8")
         print("AI editorial scoring skipped: API credentials not configured; rules remain active.")
         return
-    # Rank only candidates that can affect displayed lists, plus the AI/LLM section.
-    # Keep at least the best 100 rule-ranked country/global stories and all AI/LLM entries.
-    country=[e for tier in d.get("tiers",{}).values() for c in tier.values() for e in c.get("events",[])]
-    supplement=d.get("supplement",[])
+    # Give every country a fair chance to receive AI scoring, then use remaining slots
+    # for the strongest rule-ranked candidates. All AI/LLM items are always included so new
+    # applications, capability frontiers, and competition are not crowded out by country news.
+    country_groups=[]
+    for tier_name,tier in d.get("tiers",{}).items():
+        for country_name,c in tier.items():
+            rows=sorted(c.get("events",[]),key=lambda x:int(x.get("importance",0)),reverse=True)
+            if rows:
+                country_groups.append(rows)
+    supplement=sorted(d.get("supplement",[]),key=lambda x:int(x.get("importance",0)),reverse=True)
     ai=d.get("ai_news",[])
     selected=[]; seen=set()
-    for e in sorted(country+supplement,key=lambda x:int(x.get("importance",0)),reverse=True)[:100]+ai:
+    def add_candidate(e):
         key=str(e.get("id") or e.get("url") or e.get("title") or id(e))
         if key not in seen:
             seen.add(key); selected.append(e)
+    # Round-robin the top 3 from each country before global fill; no country gets a score bonus.
+    for rank in range(3):
+        for rows in country_groups:
+            if rank < len(rows) and len(selected) < 100:
+                add_candidate(rows[rank])
+    # Fill remaining scoring slots by rule score from all country and supplement candidates.
+    pool=[e for rows in country_groups for e in rows]+supplement
+    for e in sorted(pool,key=lambda x:int(x.get("importance",0)),reverse=True):
+        if len(selected)>=100:
+            break
+        add_candidate(e)
+    # AI/LLM is a dedicated editorial priority; always score all its daily candidates.
+    for e in ai:
+        add_candidate(e)
     success=failed=0; errors=[]
     for start in range(0,len(selected),BATCH):
         chunk=selected[start:start+BATCH]
