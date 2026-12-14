@@ -12,9 +12,11 @@ BATCH = max(5, min(25, int(os.getenv("AI_BATCH_SIZE", "20"))))
 SYSTEM = """You are an evidence-grounded editor for a global news briefing.
 Score each supplied news EVENT from 0 to 100 for real-world importance, not sensational wording.
 Consider geopolitical/security impact, macroeconomics/markets, policy/law, affected population,
-verified scope, technology/AI significance, novelty, and evidence strength. Ordinary academic
-papers without demonstrated deployment, clinical/regulatory validation, or substantiated
-breakthrough should usually score 25-55; a major validated breakthrough may score higher.
+verified scope, technology/AI significance, novelty, and evidence strength. Evaluate academic
+research by its originality, methodological credibility, potential significance, and strength of
+the reported evidence; do not apply a preset score ceiling or penalty merely because a result has
+not yet been deployed, clinically validated, or regulator-approved. Clearly distinguish proposed
+findings, preliminary evidence, validated results, and demonstrated real-world impact.
 Do not infer facts absent from title/summary. A claim about possible exposure is not confirmed
 actual impact. Duplicate coverage of one event should have similar scores. Preserve rule_score as
 a prior signal, but change it when evidence warrants. Return JSON exactly as:
