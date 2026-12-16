@@ -41,7 +41,7 @@ def event_key(e):
 
 def normalize_feedback_key(value):
     value = unicodedata.normalize("NFKC", str(value or "")).strip().lower()
-    return re.sub(r"[^\\w]+", "-", value, flags=re.UNICODE).strip("-")[:240] or "unknown"
+    return re.sub(r"[^\w]+", "-", value, flags=re.UNICODE).strip("-")[:240] or "unknown"
 
 def load_reader_feedback():
     path = Path("/tmp/rader_feedback_summary.json")
