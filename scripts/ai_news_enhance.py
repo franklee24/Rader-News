@@ -68,7 +68,7 @@ def all_event_objects(d):
     for tier in d.get("tiers", {}).values():
         for country in tier.values():
             rows.extend(country.get("events", []))
-    for field in ("global_top", "supplement", "ai_news"):
+    for field in ("global_top", "supplement", "ai_news", "_ai_candidates"):
         rows.extend(d.get(field, []))
     return [e for e in rows if isinstance(e, dict)]
 
@@ -104,7 +104,7 @@ def remove_rejected(d, decisions):
             country["events"] = [e for e in old if decisions.get(event_key(e), {}).get("accepted") is not False]
             removed += len(old) - len(country["events"])
             country["count"] = len(country["events"])
-    for field in ("global_top", "supplement", "ai_news"):
+    for field in ("global_top", "supplement", "ai_news", "_ai_candidates"):
         old = d.get(field, [])
         d[field] = [e for e in old if decisions.get(event_key(e), {}).get("accepted") is not False]
         removed += len(old) - len(d[field])
@@ -248,6 +248,14 @@ def main():
             copy["title_zh"] = x["translation_zh"] or copy.get("title","")
 
     removed = remove_rejected(d, decisions)
+    # The AI—not the deterministic baseline—chooses the final AI/LLM top 20.
+    ai_candidates = [e for e in d.get("_ai_candidates", [])
+                     if (decisions.get(event_key(e)) or {}).get("accepted") is True]
+    ai_candidates.sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
+    d["ai_news"] = ai_candidates[:20]
+    d["ai_news_count"] = len(d["ai_news"])
+    d["ai_news_status"] = "ready" if len(d["ai_news"]) == 20 else "partial"
+    d.pop("_ai_candidates", None)
     # Rebuild final visible-event inventory and enforce that no visible event missed any task.
     final_events = all_events(d)
     missing = [event_key(e) for e in final_events if event_key(e) not in decisions or
