@@ -99,16 +99,6 @@ jobs:
           print('Latest run failed sources:',[(x['source'],x.get('error')) for x in failed])
           print('Latest run sources returned zero items:',[x['source'] for x in empty])
           PY
-      - name: Apply deterministic V25 country-neutral baseline scoring
-        run: python scripts/score_importance.py
-      - name: Apply AI editorial scoring when credentials are configured
-        env:
-          AI_API_KEY: ${{ secrets.AI_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
-          AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
-          AI_BATCH_SIZE: '20'
-        run: python scripts/ai_news_enhance.py
       - name: Fetch anonymous reader feedback aggregates
         env:
           FEEDBACK_ENDPOINT: https://apbalfbnqsdgsrpqccth.supabase.co/functions/v1/rader-importance-feedback
@@ -119,8 +109,14 @@ jobs:
             echo 'WARNING: reader feedback endpoint unavailable; continuing with AI/rule scoring only.'
             printf '{"items":[]}' > /tmp/rader_feedback_summary.json
           fi
-      - name: Calibrate importance scores with reader feedback
-        run: python scripts/apply_reader_feedback.py
+      - name: Apply AI editorial scoring when credentials are configured
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
+          AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
+          AI_BATCH_SIZE: '20'
+        run: python scripts/ai_news_enhance.py
       - name: Remove repeats and undated events
         run: |
           python - <<'PY'
