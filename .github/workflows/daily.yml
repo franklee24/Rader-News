@@ -16,6 +16,7 @@ on:
       - 'scripts/test_translation_quality.py'
       - 'scripts/translate_titles.py'
       - '.github/workflows/daily.yml'
+      - '.github/workflows/source-validation.yml'
   workflow_dispatch:
   schedule:
     # Beijing time 06:00 and 17:00 daily (UTC 22:00 previous day and 09:00). Trigger a fresh production run after schedule repair. Manual recovery trigger: 2026-11-27.
