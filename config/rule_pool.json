@@ -22,6 +22,55 @@
   ],
   "rules": [
     {
+      "id": "SCREEN-FEED-001",
+      "type": "screening",
+      "name": "专题订阅源相关性",
+      "status": "active",
+      "scope": "topic_targeted_feeds",
+      "source": "现有 build_daily.py 中对中国专题国际新闻源的相关性门槛",
+      "description": "专题订阅源中的结果必须与该专题相关；例如中国专题检索源的标题或摘要应明确涉及中国，否则不进入中国专题展示区。",
+      "constraints": [
+        "只对标记为专题定向的来源应用，不把该限制扩展到一般国际新闻。",
+        "判断不确定时保留为待审，不得编造相关性。"
+      ],
+      "history": [
+        {
+          "action": "created",
+          "note": "从现有代码的确定性相关性筛选中登记为规则池规则。"
+        }
+      ]
+    },
+    {
+      "id": "SCREEN-GEN-001",
+      "type": "screening",
+      "name": "通用新闻入选筛选",
+      "status": "active",
+      "scope": "all_news",
+      "source": "现有 build_daily.py 候选过滤逻辑的规则化基线；AI 必须逐条给出决定",
+      "description": "对进入展示池的候选新闻逐条判断是否应展示。仅在存在明确规则依据时淘汰；不因国家、政治身份、来源名气、研究尚未商业化或观点立场淘汰。",
+      "reject_if": [
+        "同一事件的重复报道且没有实质新增信息；优先保留信息更完整、来源链接可用的条目。",
+        "明显低信号的人情/猎奇内容，且不具备公共利益、重要影响或实用信息价值。",
+        "标题/摘要无法支持其核心主张，内容明显无关、垃圾、广告或无法识别为新闻事件。"
+      ],
+      "keep_if": [
+        "对公共政策、经济、社会、安全、科学、技术或日常生活具有实质影响。",
+        "AI/LLM 实际应用、能力进展、产品发布、价格变化、开源发布、竞争格局或研究进展具有信息价值。",
+        "重大突发事件即使证据置信度暂时较低，也应区分重要性与证据置信度；不得仅因不确定就自动淘汰。"
+      ],
+      "constraints": [
+        "筛选与重要性评分必须分别输出。",
+        "若没有明确的拒绝规则依据，默认保留并说明理由。",
+        "不得仅凭媒体或国家身份判断真假或重要性。"
+      ],
+      "history": [
+        {
+          "action": "created",
+          "note": "将候选淘汰原则明确登记为运行时 AI 筛选规则。"
+        }
+      ]
+    },
+    {
       "id": "SCORE-GEN-001",
       "type": "scoring",
       "name": "通用新闻重要性评分",
@@ -30,11 +79,26 @@
       "source": "existing_ai_news_enhance.py prompt; captured as a baseline, not a claim that every historical item was successfully AI-scored",
       "description": "从读者信息价值、实际或潜在影响、新颖性与实质进展、长期重要性、时效性与当下关注必要性评估新闻，满分100分。",
       "dimensions": [
-        {"name": "reader_information_value", "max_points": 30},
-        {"name": "actual_or_potential_impact", "max_points": 25},
-        {"name": "novelty_and_substantive_progress", "max_points": 20},
-        {"name": "lasting_significance", "max_points": 15},
-        {"name": "timeliness_and_need_to_know_now", "max_points": 10}
+        {
+          "name": "reader_information_value",
+          "max_points": 30
+        },
+        {
+          "name": "actual_or_potential_impact",
+          "max_points": 25
+        },
+        {
+          "name": "novelty_and_substantive_progress",
+          "max_points": 20
+        },
+        {
+          "name": "lasting_significance",
+          "max_points": 15
+        },
+        {
+          "name": "timeliness_and_need_to_know_now",
+          "max_points": 10
+        }
       ],
       "constraints": [
         "国家、政治身份、党派、意识形态、国籍或发布媒体名气本身不得带来加减分。",
@@ -42,7 +106,10 @@
         "不得根据输入中没有的信息臆测事实或动机。"
       ],
       "history": [
-        {"action": "baseline_recorded", "note": "从当前代码中的既有评分提示词整理；后续调整应新增版本或变更记录。"}
+        {
+          "action": "baseline_recorded",
+          "note": "从当前代码中的既有评分提示词整理；后续调整应新增版本或变更记录。"
+        }
       ]
     },
     {
@@ -63,7 +130,10 @@
         "研究论文按原创性、方法可信度、潜在意义和证据强度评估，不因尚未商业化而自动扣分。"
       ],
       "history": [
-        {"action": "baseline_recorded", "note": "从当前代码中的既有专项提示词整理。"}
+        {
+          "action": "baseline_recorded",
+          "note": "从当前代码中的既有专项提示词整理。"
+        }
       ]
     },
     {
@@ -75,7 +145,10 @@
       "source": "existing translation workflow and user requirement",
       "description": "面向用户展示的外文新闻标题应提供准确、可读的简体中文标题；翻译不能替代原文标题与来源链接。",
       "history": [
-        {"action": "baseline_recorded", "note": "工作流中已有翻译步骤；当前仍需通过严格验证门禁确认每次发布都完整。"}
+        {
+          "action": "baseline_recorded",
+          "note": "工作流中已有翻译步骤；当前仍需通过严格验证门禁确认每次发布都完整。"
+        }
       ]
     },
     {
@@ -93,13 +166,16 @@
         "只有经过验证并启用的规则才能标记为生产生效。"
       ],
       "history": [
-        {"action": "created", "note": "由用户明确提出的规则池治理要求建立。"}
+        {
+          "action": "created",
+          "note": "由用户明确提出的规则池治理要求建立。"
+        }
       ]
     }
   ],
   "pending_design_notes": [
-    "现有筛选流程中的候选淘汰条件需要从代码中进一步提取并登记，不能把当前所有筛选行为假定为已由AI执行。",
     "规则池目前是可审查的配置基线；在完成配置读取、规则冲突检查、测试和发布前，不应宣称所有规则已由运行时自动执行。",
-    "后续评分权重变化应保留旧版记录，并明确生效版本与日期。"
+    "后续评分权重变化应保留旧版记录，并明确生效版本与日期。",
+    "当前规则池已接入 AI 运行时；新增/修改筛选规则仍需通过测试并保留版本历史。"
   ]
 }
