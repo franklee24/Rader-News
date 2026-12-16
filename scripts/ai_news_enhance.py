@@ -252,6 +252,10 @@ def main():
     for tier in d.get("tiers", {}).values():
         for country in tier.values():
             country["events"].sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
+            # Country target_max is a ceiling, never a quota; omit accepted but low-value items below 50.
+            quality_floor = int(country.get("selection_score_threshold", 50) or 50)
+            ceiling = max(1, int(country.get("target_max", 20) or 20))
+            country["events"] = [e for e in country["events"] if int(e.get("importance", 0) or 0) >= quality_floor][:ceiling]
             country["count"] = len(country["events"])
     d["supplement"].sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
     visible_pool = []
