@@ -12,6 +12,11 @@ import validate_ai_pipeline as validator
 
 def fake_response(system, payload, max_tokens=3000, timeout=45):
     items = []
+    # Simulate a truncated/partial provider response for multi-item batches.
+    # The production client must split and retry rather than mark the whole run successful.
+    if len(payload["items"]) > 1:
+        items = payload["items"]
+        payload = {"items": items[:1]}
     for item in payload["items"]:
         title = item["title"]
         accepted = "LOW-SIGNAL" not in title
