@@ -105,13 +105,11 @@ def main():
     # Round-robin the top 3 from each country before global fill; no country gets a score bonus.
     for rank in range(3):
         for rows in country_groups:
-            if rank < len(rows) and len(selected) < 100:
+            if rank < len(rows):
                 add_candidate(rows[rank])
     # Fill remaining scoring slots by rule score from all country and supplement candidates.
     pool=[e for rows in country_groups for e in rows]+supplement
     for e in sorted(pool,key=lambda x:int(x.get("importance",0)),reverse=True):
-        if len(selected)>=100:
-            break
         add_candidate(e)
     # AI/LLM is a dedicated editorial priority; always score all its daily candidates.
     for e in ai:
@@ -127,18 +125,24 @@ def main():
         try:
             result=chat_json(SYSTEM,payload,max_tokens=3500)
             returned={str(x.get("id")):x for x in result.get("items",[]) if isinstance(x,dict)}
+            batch_missing = 0
             for i,e in enumerate(chunk):
                 key=str(e.get("id") or e.get("url") or e.get("title") or i)
                 x=returned.get(key)
-                if not x: continue
+                if not x:
+                    batch_missing += 1
+                    continue
                 try: score=max(0,min(100,int(round(float(x.get("score"))))))
-                except (TypeError,ValueError): continue
+                except (TypeError,ValueError):
+                    batch_missing += 1
+                    continue
                 try: confidence=max(0.0,min(1.0,float(x.get("confidence",0))))
                 except (TypeError,ValueError): confidence=0.0
                 e["ai_assessment"]={"confidence":round(confidence,2),"reason_zh":str(x.get("reason_zh",""))[:120],"event_key":str(x.get("event_key",""))[:100],"proposed_score":score}
                 if confidence < 0.55:
                     e["importance_model"]="V25 rule fallback (AI confidence below 0.55)"
                     e["ai_assessment"]["accepted"]=False
+                    batch_missing += 1
                     continue
                 e["rule_importance"]=int(e.get("importance",0))
                 e["importance"]=score
@@ -149,6 +153,10 @@ def main():
                 if zh and any("\u3400" <= ch <= "\u9fff" for ch in zh) and len(zh)>=4:
                     e["title_zh_ai"]=zh
                 success+=1
+            if batch_missing:
+                failed += 1
+                errors.append(f"batch {start // BATCH + 1}: {batch_missing} missing, invalid, or low-confidence items")
+                print(f"AI scoring batch incomplete: {batch_missing} items need retry/review.")
         except Exception as exc:
             failed+=1; errors.append(str(exc)[:250])
             print("AI scoring batch fallback:",str(exc)[:250])
