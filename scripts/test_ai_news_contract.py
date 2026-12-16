@@ -10,7 +10,13 @@ scoring = runpy.run_path(str(ROOT / "scripts" / "score_importance.py"))
 ai_editorial = runpy.run_path(str(ROOT / "scripts" / "ai_news_enhance.py"))
 prompt = ai_editorial["BASE_SYSTEM"].lower()
 source_ai = (ROOT / "scripts" / "ai_news_enhance.py").read_text(encoding="utf-8")
+source_client = (ROOT / "scripts" / "ai_client.py").read_text(encoding="utf-8")
 workflow = (ROOT / ".github" / "workflows" / "daily.yml").read_text(encoding="utf-8")
+assert ai_editorial["BATCH"] >= 30, "AI batch cap must avoid hundreds of tiny requests for the full candidate pool"
+assert "process_batch([item for item, _ in missing], depth + 1)" in source_ai, "retry only missing/invalid items, not successful items"
+assert "AI_PIPELINE_CIRCUIT_BREAKER" in source_ai, "persistent provider failures must stop early with diagnostics"
+assert "'7.0'" in source_client, "Gemini requests must be paced for free-tier quotas"
+assert "AI_BATCH_SIZE: '40'" in workflow, "production workflow must use the larger AI batch size"
 assert "precomputed/deterministic score" in prompt, "AI must ignore deterministic baseline scores"
 assert '"rule_score":int(e.get("importance") or 0)' not in source_ai, "baseline score must not be passed to AI"
 assert 'run: python scripts/score_importance.py' not in workflow, "deterministic scoring must not run before AI"
