@@ -248,6 +248,26 @@ def main():
             copy["title_zh"] = x["translation_zh"] or copy.get("title","")
 
     removed = remove_rejected(d, decisions)
+    # Re-rank visible sections using AI scores, never the pre-AI deterministic baseline.
+    for tier in d.get("tiers", {}).values():
+        for country in tier.values():
+            country["events"].sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
+            country["count"] = len(country["events"])
+    d["supplement"].sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
+    visible_pool = []
+    seen_visible = set()
+    for tier in d.get("tiers", {}).values():
+        for country in tier.values():
+            for event in country.get("events", []):
+                key = event_key(event)
+                if key and key not in seen_visible:
+                    seen_visible.add(key); visible_pool.append(event)
+    for event in d.get("supplement", []):
+        key = event_key(event)
+        if key and key not in seen_visible:
+            seen_visible.add(key); visible_pool.append(event)
+    visible_pool.sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
+    d["global_top"] = visible_pool[:20]
     # The AI—not the deterministic baseline—chooses the final AI/LLM top 20.
     ai_candidates = [e for e in d.get("_ai_candidates", [])
                      if (decisions.get(event_key(e)) or {}).get("accepted") is True]
