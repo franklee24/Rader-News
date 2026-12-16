@@ -299,6 +299,8 @@ def apply_curated_translations(events):
     for event in events:
         title = str(event.get("title", "")).strip()
         curated = MANUAL_TRANSLATIONS.get(title)
+        if event.get("translation_model") == "AI rule-pool translation" and translation_is_usable(title, event.get("title_zh")):
+            continue
         if curated and translation_is_usable(title, curated) and event.get("title_zh") != curated:
             event["title_zh"] = curated
             applied_titles.add(title)

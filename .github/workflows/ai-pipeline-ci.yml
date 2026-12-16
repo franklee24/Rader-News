@@ -1,0 +1,27 @@
+name: AI pipeline contract tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/strict-ai-pipeline-gates]
+
+permissions:
+  contents: read
+
+jobs:
+  ai-pipeline-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate rule pool JSON
+        run: python -c "import json; d=json.load(open('config/rule_pool.json', encoding='utf-8')); assert d['rules']; assert any(r.get('type') == 'screening' and r.get('status') == 'active' for r in d['rules']); print('Rule pool JSON and active screening rules valid.')"
+      - name: Syntax-check AI pipeline
+        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/validate_ai_pipeline.py scripts/translate_titles.py scripts/test_ai_pipeline.py
+      - name: Run offline end-to-end contract test
+        run: python scripts/test_ai_pipeline.py
