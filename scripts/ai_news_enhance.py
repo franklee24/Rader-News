@@ -23,8 +23,7 @@ If no applicable rejection rule is present, accept. Explain acceptance/rejection
 Importance dimensions and weights: reader information value 30, actual/potential impact 25, novelty and
 substantive progress 20, lasting significance 15, timeliness/need-to-know-now 10. Country, nationality,
 political identity, ideology, and publisher fame are not scoring bonuses/penalties. Evidence confidence is
-separate from importance. For AI/LLM stories, consider practical applications/deployments, demonstrated
-capability frontiers, and material competition/market changes. Do not award points merely for mentioning AI.
+separate from importance. For AI/LLM stories, explicitly value new applications (including practical applications/deployments), demonstrated capability frontiers, and material competition/market changes. Do not award points merely for mentioning AI.
 Research is not automatically penalized for being pre-commercial. Do not invent facts or motives.
 Return ONLY valid JSON: {"items":[{"id":"exact input id","accepted":true,"screening_reason_zh":"简体中文理由",
 "score":0,"confidence":0.0,"reason_zh":"简体中文评分理由","event_key":"normalized event key",
