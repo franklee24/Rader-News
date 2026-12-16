@@ -270,11 +270,13 @@ def main():
     d["global_top"] = visible_pool[:20]
     # The AI—not the deterministic baseline—chooses the final AI/LLM top 20.
     ai_candidates = [e for e in d.get("_ai_candidates", [])
-                     if (decisions.get(event_key(e)) or {}).get("accepted") is True]
+                     if (decisions.get(event_key(e)) or {}).get("accepted") is True
+                     and int(e.get("importance", 0) or 0) >= 50]
     ai_candidates.sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
+    # 20 is a ceiling, not a quota: publish only stories that pass the AI quality floor.
     d["ai_news"] = ai_candidates[:20]
     d["ai_news_count"] = len(d["ai_news"])
-    d["ai_news_status"] = "ready" if len(d["ai_news"]) == 20 else "partial"
+    d["ai_news_status"] = "ready" if d["ai_news"] else "empty"
     d.pop("_ai_candidates", None)
     # Rebuild final visible-event inventory and enforce that no visible event missed any task.
     final_events = all_events(d)
