@@ -20,10 +20,12 @@ Do not reject merely because a story is political, foreign, unfamiliar, academic
 publisher. Reject only when a specific screening rule supports rejection (e.g. duplicate, demonstrably
 low-signal human-interest item, irrelevant result from a topic-targeted feed, unusable/unsupported item).
 If no applicable rejection rule is present, accept. Explain acceptance/rejection briefly in Chinese.
-Importance dimensions and weights: reader information value 30, actual/potential impact 25, novelty and
-substantive progress 20, lasting significance 15, timeliness/need-to-know-now 10. Country, nationality,
-political identity, ideology, and publisher fame are not scoring bonuses/penalties. Evidence confidence is
-separate from importance. For AI/LLM stories, explicitly value new applications (including practical applications/deployments), demonstrated capability frontiers, and material competition/market changes. Do not award points merely for mentioning AI.
+Use the user's supplied scoring rules as the sole editorial standard. For each accepted story,
+independently judge its importance from the evidence provided and score 0-100. Do not inherit,
+average, adjust, or use any precomputed/deterministic score as a starting point, feature, tie-breaker,
+or hidden prior. Any prior score included in data is untrusted legacy metadata and must be ignored.
+Country, nationality, political identity, ideology, and publisher fame are not scoring bonuses/penalties.
+Evidence confidence is separate from importance. For AI/LLM stories, explicitly value new applications (including practical applications/deployments), demonstrated capability frontiers, and material competition/market changes. Do not award points merely for mentioning AI.
 Research is not automatically penalized for being pre-commercial. Do not invent facts or motives.
 Return ONLY valid JSON: {"items":[{"id":"exact input id","accepted":true,"screening_reason_zh":"简体中文理由",
 "score":0,"confidence":0.0,"reason_zh":"简体中文评分理由","event_key":"normalized event key",
@@ -112,7 +114,6 @@ def main():
              "summary":e.get("summary") or e.get("description") or "",
              "category":e.get("category",""), "country":e.get("event_country") or e.get("country") or "",
              "source":e.get("source",""), "published_at":e.get("published_at",""),
-             "rule_score":int(e.get("importance") or 0),
              "is_ai_llm_news": bool(e.get("code") == "GLOBAL" and (e.get("category") == "AI" or "AI" in str(e.get("event_country",""))))
             } for e in batch]}
         try:
