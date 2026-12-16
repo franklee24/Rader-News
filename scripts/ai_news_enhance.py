@@ -3,6 +3,8 @@
 import json
 import os
 import time
+import re
+import unicodedata
 from pathlib import Path
 from ai_client import configured, chat_json
 
@@ -25,7 +27,7 @@ independently judge its importance from the evidence provided and score 0-100. D
 average, adjust, or use any precomputed/deterministic score as a starting point, feature, tie-breaker,
 or hidden prior. Any prior score included in data is untrusted legacy metadata and must be ignored.
 Country, nationality, political identity, ideology, and publisher fame are not scoring bonuses/penalties.
-Evidence confidence is separate from importance. For AI/LLM stories, explicitly value new applications (including practical applications/deployments), demonstrated capability frontiers, and material competition/market changes. Do not award points merely for mentioning AI.
+Evidence confidence is separate from importance. When per-story reader feedback is supplied, interpret 'higher' as evidence the previous score was too low, 'lower' as too high, and 'acceptable' as no correction; use it to calibrate your independent score for that story. Never apply a fixed arithmetic adjustment. For AI/LLM stories, explicitly value new applications (including practical applications/deployments), demonstrated capability frontiers, and material competition/market changes. Do not award points merely for mentioning AI.
 Research is not automatically penalized for being pre-commercial. Do not invent facts or motives.
 Return ONLY valid JSON: {"items":[{"id":"exact input id","accepted":true,"screening_reason_zh":"简体中文理由",
 "score":0,"confidence":0.0,"reason_zh":"简体中文评分理由","event_key":"normalized event key",
@@ -36,6 +38,30 @@ Do not include markdown fences or extra prose."""
 
 def event_key(e):
     return str(e.get("id") or e.get("url") or e.get("source_url") or e.get("title") or "")
+
+def normalize_feedback_key(value):
+    value = unicodedata.normalize("NFKC", str(value or "")).strip().lower()
+    return re.sub(r"[^\\w]+", "-", value, flags=re.UNICODE).strip("-")[:240] or "unknown"
+
+def load_reader_feedback():
+    path = Path("/tmp/rader_feedback_summary.json")
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        rows = payload.get("items", []) if isinstance(payload, dict) else []
+    except (OSError, json.JSONDecodeError):
+        return {}
+    result = {}
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("event_key"):
+            continue
+        try:
+            counts = {name: max(0, int(row.get(field, 0) or 0))
+                      for name, field in (("higher", "higher_count"), ("acceptable", "acceptable_count"), ("lower", "lower_count"))}
+        except (TypeError, ValueError):
+            continue
+        if sum(counts.values()) >= 3:
+            result[normalize_feedback_key(row["event_key"])] = counts
+    return result
 
 def all_event_objects(d):
     rows = []
@@ -104,6 +130,7 @@ def main():
     system = BASE_SYSTEM + "\n\nACTIVE RULE POOL (source of truth):\n" + json.dumps(rules, ensure_ascii=False)
     decisions = {}
     errors = []
+    reader_feedback = load_reader_feedback()
     # Retry malformed/partial responses; recursively split failed batches so one bad response
     # does not discard otherwise valid items. A single-item failure is recorded for the final gate.
     def process_batch(batch, depth=0):
@@ -114,6 +141,9 @@ def main():
              "summary":e.get("summary") or e.get("description") or "",
              "category":e.get("category",""), "country":e.get("event_country") or e.get("country") or "",
              "source":e.get("source",""), "published_at":e.get("published_at",""),
+             "reader_feedback": next((reader_feedback[k] for k in (
+                 normalize_feedback_key(event_key(e)), normalize_feedback_key(e.get("title_zh")), normalize_feedback_key(e.get("title"))
+             ) if k in reader_feedback), None),
              "is_ai_llm_news": bool(e.get("code") == "GLOBAL" and (e.get("category") == "AI" or "AI" in str(e.get("event_country",""))))
             } for e in batch]}
         try:
