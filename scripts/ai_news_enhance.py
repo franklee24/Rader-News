@@ -181,12 +181,22 @@ def main():
                     for e, why in missing:
                         errors.append(f"{event_key(e)[:60]}: {why}")
         except Exception as exc:
-            if len(batch) > 1 and depth < 3:
+            message = str(exc)
+            # Provider/network failures are batch-level outages (quota, auth, model, timeout).
+            # Splitting those batches into individual calls multiplies requests and can exhaust
+            # the provider quota; ai_client already retries transient errors with backoff.
+            if isinstance(exc, RuntimeError) and (
+                message.startswith("AI provider HTTP ")
+                or message.startswith("AI provider network error:")
+            ):
+                errors.append(f"{','.join(ids)[:80]}: {message[:240]}")
+            elif len(batch) > 1 and depth < 3:
+                # Split only response/JSON/schema failures, where smaller output can recover.
                 mid = max(1, len(batch)//2)
                 process_batch(batch[:mid], depth+1)
                 process_batch(batch[mid:], depth+1)
             else:
-                errors.append(f"{','.join(ids)[:80]}: {str(exc)[:180]}")
+                errors.append(f"{','.join(ids)[:80]}: {message[:180]}")
         time.sleep(0.1)
 
     for start in range(0, len(events), BATCH):
