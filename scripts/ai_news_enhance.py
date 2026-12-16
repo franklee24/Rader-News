@@ -36,19 +36,21 @@ Do not include markdown fences or extra prose."""
 def event_key(e):
     return str(e.get("id") or e.get("url") or e.get("source_url") or e.get("title") or "")
 
-def all_events(d):
+def all_event_objects(d):
     rows = []
     for tier in d.get("tiers", {}).values():
         for country in tier.values():
             rows.extend(country.get("events", []))
     for field in ("global_top", "supplement", "ai_news"):
         rows.extend(d.get(field, []))
+    return [e for e in rows if isinstance(e, dict)]
+
+def all_events(d):
     unique = {}
-    for e in rows:
-        if isinstance(e, dict):
-            key = event_key(e)
-            if key and key not in unique:
-                unique[key] = e
+    for e in all_event_objects(d):
+        key = event_key(e)
+        if key and key not in unique:
+            unique[key] = e
     return list(unique.values())
 
 def is_foreign_title(title):
@@ -189,6 +191,31 @@ def main():
             translated += 1
         elif not e.get("title_zh"):
             e["title_zh"] = x["translation_zh"] or e.get("title","")
+
+    # Propagate the exact decision to copied event objects used by separate UI surfaces
+    # (e.g. country section and GLOBAL TOP); otherwise a duplicate could bypass AI provenance.
+    for copy in all_event_objects(d):
+        key = event_key(copy)
+        x = decisions.get(key)
+        if not x:
+            continue
+        copy["ai_assessment"] = {"accepted":x["accepted"], "confidence":x["confidence"],
+            "reason_zh":x["reason_zh"], "screening_reason_zh":x["screening_reason_zh"],
+            "event_key":x["event_key"], "proposed_score":x["score"]}
+        copy["ai_screening"] = {"accepted":x["accepted"], "reason_zh":x["screening_reason_zh"], "rule_pool":rules.get("name")}
+        if x["accepted"]:
+            copy["rule_importance"] = int(copy.get("rule_importance", copy.get("importance") or 0))
+            copy["importance"] = x["score"]
+            copy["importance_level"] = ("全球重大" if x["score"]>=90 else "国家重大" if x["score"]>=80 else "重要事件" if x["score"]>=70 else "值得关注" if x["score"]>=60 else "一般动态")
+            copy["importance_model"] = "Rule-pool AI scoring"
+        else:
+            copy["importance_model"] = "Rule-pool AI screening: rejected"
+        if is_foreign_title(copy.get("title")):
+            copy["title_zh"] = x["translation_zh"]
+            copy["title_zh_ai"] = x["translation_zh"]
+            copy["translation_model"] = "AI rule-pool translation"
+        elif not copy.get("title_zh"):
+            copy["title_zh"] = x["translation_zh"] or copy.get("title","")
 
     removed = remove_rejected(d, decisions)
     # Rebuild final visible-event inventory and enforce that no visible event missed any task.
