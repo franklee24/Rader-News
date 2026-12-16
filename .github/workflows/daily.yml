@@ -389,6 +389,8 @@ jobs:
           else:
               print('HEADLINE TRANSLATION QUALITY GATE PASSED; visible English headlines:',sum(1 for e in events if english(e.get('title'))))
           PY3
+      - name: Enforce complete AI screening, scoring and translation before publishing
+        run: python scripts/validate_ai_pipeline.py
       - name: Validate event quality
         run: |
           python - <<'PY2'
