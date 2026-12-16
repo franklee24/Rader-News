@@ -118,14 +118,13 @@ jobs:
           print('Country events before previous-edition dedupe:',d.get('stats',{}).get('events'))
           if len(ai) < 20:
               raise SystemExit('AI/LLM candidate pool did not reach 20 stories')
-          if mix.get('arXiv',0)>4:
-              raise SystemExit('Research source dominates AI/LLM module: more than 4 arXiv items')
+          # Candidate pool is intentionally broad; source concentration is checked after AI selection.
           if len(mix)<5:
               raise SystemExit('AI/LLM news source diversity below minimum threshold')
           if not any(any(token in name for token in official_tokens) for name in all_names):
-              raise SystemExit('No Chinese or international AI company first-party source made the top 20')
+              raise SystemExit('No Chinese or international AI company first-party source in candidate pool')
           if not any(any(token in name for token in media_tokens) for name in all_names):
-              raise SystemExit('No international media source made the AI/LLM top 20')
+              raise SystemExit('No international media source in candidate pool')
           if d.get('stats',{}).get('events',0) < 40:
               raise SystemExit('Country news coverage below minimum threshold')
           PY
