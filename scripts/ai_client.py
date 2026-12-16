@@ -9,6 +9,11 @@ import json
 import os
 import urllib.request
 import urllib.error
+import time
+
+# Gemini free-tier quotas are request-rate limited. Keep calls serial and paced.
+_MIN_REQUEST_INTERVAL = max(0.0, float(os.getenv('AI_MIN_REQUEST_INTERVAL', '4.1')))
+_LAST_REQUEST_AT = 0.0
 
 def configured():
     # Supports either generic OpenAI-compatible secrets or a dedicated Gemini key.
@@ -51,12 +56,38 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
         },
         method="POST"
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as response:
-            data = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        detail = exc.read(500).decode("utf-8", "replace")
-        raise RuntimeError("AI provider HTTP %s: %s" % (exc.code, detail)) from exc
+    global _LAST_REQUEST_AT
+    data = None
+    last_error = None
+    for attempt in range(5):
+        # Respect provider request-per-minute limits; do not fan out failed requests.
+        wait_for = _MIN_REQUEST_INTERVAL - (time.monotonic() - _LAST_REQUEST_AT)
+        if wait_for > 0:
+            time.sleep(wait_for)
+        _LAST_REQUEST_AT = time.monotonic()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as exc:
+            detail = exc.read(1000).decode("utf-8", "replace")
+            last_error = RuntimeError("AI provider HTTP %s: %s" % (exc.code, detail))
+            # Authentication, invalid model, and malformed-request errors are not retryable.
+            if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 4:
+                raise last_error from exc
+            retry_after = exc.headers.get("Retry-After")
+            try:
+                delay = min(60.0, max(1.0, float(retry_after))) if retry_after else min(60.0, 2.0 ** attempt * 2)
+            except (TypeError, ValueError):
+                delay = min(60.0, 2.0 ** attempt * 2)
+            time.sleep(delay)
+        except (TimeoutError, urllib.error.URLError, OSError) as exc:
+            last_error = RuntimeError("AI provider network error: %s" % str(exc)[:300])
+            if attempt == 4:
+                raise last_error from exc
+            time.sleep(min(30.0, 2.0 ** attempt))
+    if data is None:
+        raise last_error or RuntimeError("AI provider request failed without a response")
     choices = data.get("choices") or []
     if not choices:
         raise RuntimeError("AI provider returned no choices")
