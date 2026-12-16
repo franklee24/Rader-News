@@ -9,6 +9,12 @@ build = runpy.run_path(str(ROOT / "scripts" / "build_daily.py"))
 scoring = runpy.run_path(str(ROOT / "scripts" / "score_importance.py"))
 ai_editorial = runpy.run_path(str(ROOT / "scripts" / "ai_news_enhance.py"))
 prompt = ai_editorial["BASE_SYSTEM"].lower()
+source_ai = (ROOT / "scripts" / "ai_news_enhance.py").read_text(encoding="utf-8")
+workflow = (ROOT / ".github" / "workflows" / "daily.yml").read_text(encoding="utf-8")
+assert "precomputed/deterministic score" in prompt, "AI must ignore deterministic baseline scores"
+assert '"rule_score":int(e.get("importance") or 0)' not in source_ai, "baseline score must not be passed to AI"
+assert 'run: python scripts/score_importance.py' not in workflow, "deterministic scoring must not run before AI"
+assert "report['_ai_candidates']=ai_events" in (ROOT / "scripts" / "build_daily.py").read_text(encoding="utf-8"), "AI must receive the full AI-news candidate pool"
 assert "new applications" in prompt, "AI scoring prompt must value new applications"
 assert "capability frontiers" in prompt, "AI scoring prompt must value new capability heights"
 assert "material competition" in prompt, "AI scoring prompt must value meaningful competition"
