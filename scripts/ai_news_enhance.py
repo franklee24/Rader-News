@@ -11,7 +11,7 @@ from ai_client import configured, chat_json
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
 RULE_POOL = ROOT / "config" / "rule_pool.json"
-BATCH = max(2, min(15, int(os.getenv("AI_BATCH_SIZE", "10"))))
+BATCH = max(2, min(40, int(os.getenv("AI_BATCH_SIZE", "40"))))
 MIN_CONFIDENCE = float(os.getenv("AI_MIN_CONFIDENCE", "0.55"))
 
 BASE_SYSTEM = """You are Radar-News's evidence-grounded editor. Apply the supplied rule pool explicitly.
@@ -147,7 +147,7 @@ def main():
              "is_ai_llm_news": bool(e.get("code") == "GLOBAL" and (e.get("category") == "AI" or "AI" in str(e.get("event_country",""))))
             } for e in batch]}
         try:
-            result = chat_json(system, payload, max_tokens=min(7000, 1200 + 350 * len(batch)), timeout=60)
+            result = chat_json(system, payload, max_tokens=min(14000, 1800 + 450 * len(batch)), timeout=60)
             returned = {str(x.get("id")):x for x in result.get("items",[]) if isinstance(x,dict)}
             missing = []
             for e in batch:
@@ -173,10 +173,11 @@ def main():
                 except (ValueError, TypeError) as exc:
                     missing.append((e, str(exc)))
             if missing:
-                if len(batch) > 1 and depth < 3:
-                    mid = max(1, len(batch)//2)
-                    process_batch(batch[:mid], depth+1)
-                    process_batch(batch[mid:], depth+1)
+                # Retry only items whose result was missing/invalid. Reprocessing successful
+                # items wastes scarce provider quota and can turn one malformed response into
+                # a request storm.
+                if depth < 3:
+                    process_batch([item for item, _ in missing], depth + 1)
                 else:
                     for e, why in missing:
                         errors.append(f"{event_key(e)[:60]}: {why}")
@@ -199,8 +200,29 @@ def main():
                 errors.append(f"{','.join(ids)[:80]}: {message[:180]}")
         time.sleep(0.1)
 
+    consecutive_provider_failures = 0
     for start in range(0, len(events), BATCH):
+        error_start = len(errors)
         process_batch(events[start:start+BATCH])
+        batch_errors = errors[error_start:]
+        provider_errors = [message for message in batch_errors
+                           if "AI provider HTTP " in message or "AI provider network error:" in message]
+        if provider_errors:
+            consecutive_provider_failures += 1
+        else:
+            consecutive_provider_failures = 0
+        # If the provider is consistently rejecting requests (e.g. exhausted quota or
+        # invalid credentials/model), stop early instead of spending hours retrying every
+        # remaining batch. The final gate still blocks publication.
+        if consecutive_provider_failures >= 3:
+            remaining = len(events) - min(len(events), start + BATCH)
+            detail = provider_errors[-1][:220] if provider_errors else "provider/network errors"
+            errors.append(
+                f"provider circuit breaker opened after {consecutive_provider_failures} consecutive failed batches; "
+                f"{remaining} candidate items not attempted; last error: {detail}"
+            )
+            print("AI_PIPELINE_CIRCUIT_BREAKER opened after 3 consecutive provider failures; remaining candidates:", remaining)
+            break
 
     # Never publish a partial run as successful. Keep deterministic importance untouched for failed items;
     # the validator blocks publication because the editorial status remains partial.
@@ -301,12 +323,20 @@ def main():
         "model":os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
         "rule_pool":rules.get("name"), "candidate_count":len(events), "screened_count":screened,
         "scored_count":scored, "translated_count":translated, "rejected_count":removed,
-        "failed_items":len(errors), "errors":errors[:10],
+        "failed_items":max(len(errors), sum(1 for event in events if event_key(event) not in decisions)), "unprocessed_items":sum(1 for event in events if event_key(event) not in decisions), "errors":errors[:20],
         "fallback":"Rule score is retained for failed AI results; publication gate blocks partial runs."}
     d["importance_model"] = {"version":"Rule-pool AI", "principle":"Screening, importance, and translation are separate AI outputs governed by config/rule_pool.json"}
     DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    print("AI_PIPELINE_RESULT status=%s candidates=%d screened=%d scored=%d translated=%d rejected=%d failures=%d" %
-        (status,len(events),screened,scored,translated,removed,len(errors)))
+    unprocessed_count = sum(1 for event in events if event_key(event) not in decisions)
+    failed_count = max(len(errors), unprocessed_count)
+    print("AI_PIPELINE_RESULT status=%s candidates=%d screened=%d scored=%d translated=%d rejected=%d failures=%d unprocessed=%d" %
+        (status,len(events),screened,scored,translated,removed,failed_count,unprocessed_count))
+    if errors:
+        print("AI_PIPELINE_ERROR_SUMMARY count=%d" % len(errors))
+        for message in errors[:12]:
+            print("AI_PIPELINE_ERROR", message[:320])
+        if len(errors) > 12:
+            print("AI_PIPELINE_ERROR additional_errors=%d" % (len(errors)-12))
     if status != "active":
         raise SystemExit("AI PIPELINE BLOCKED: incomplete AI results; publication must not proceed")
 
