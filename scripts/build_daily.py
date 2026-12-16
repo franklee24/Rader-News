@@ -561,9 +561,9 @@ def main():
    ev=cluster(pool)
    if c['code']=='CN':
     # Preserve major official investigations regardless of source bucket; rank by event importance first.
-    ev=rank_china_events(ev,int(c.get('max',20)))
+    ev=rank_china_events(ev,len(ev))
    else:
-    ev=ev[:c['max']*3]
+    ev=ev
    report['tiers'][tier][c['name']]={'country':c['name'],'country_en':c['en'],'code':c['code'],'target_min':c['min'],'target_max':c['max'],'count':len(ev),'events':ev}
    all_events.extend(ev)
  report['supplement']=cluster(global_rows)[:10]
@@ -597,7 +597,8 @@ def main():
    if key and key not in ai_seen:
     ai_selected.append(item); ai_seen.add(key)
     if len(ai_selected)>=20: break
- report['ai_news']=ai_selected[:20]
+ report['_ai_candidates']=ai_events
+ report['ai_news']=[]
  report['ai_news_count']=len(report['ai_news'])
  print('AI NEWS SOURCE MIX',ai_group_counts)
  report['ai_news_status']='ready' if len(report['ai_news'])==20 else 'partial'
