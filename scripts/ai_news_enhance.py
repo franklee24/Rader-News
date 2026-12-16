@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AI editorial rescoring with deterministic fallback to the existing rule score."""
+"""Rule-pool-driven AI screening, importance scoring, and title translation."""
 import json
 import os
 import time
@@ -8,169 +8,206 @@ from ai_client import configured, chat_json
 
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
-BATCH = max(5, min(25, int(os.getenv("AI_BATCH_SIZE", "20"))))
-SYSTEM = """You are an evidence-grounded, politically neutral editor for a global news briefing.
-Score each supplied news EVENT from 0 to 100 for reader information value. Judge the event and the
-information it gives readers, not sensational wording, the country, political identity, party,
-ideology, nationality, prestige of a named person, or the publisher's fame.
+RULE_POOL = ROOT / "config" / "rule_pool.json"
+BATCH = max(2, min(15, int(os.getenv("AI_BATCH_SIZE", "10"))))
+MIN_CONFIDENCE = float(os.getenv("AI_MIN_CONFIDENCE", "0.55"))
 
-Use these weighted dimensions:
-- Reader information value: 30 points. Does this materially help readers understand an event,
-  learn something important, see a meaningful change, or make a better-informed decision?
-- Actual or potential impact: 25 points. Consider scale, severity, people affected, and plausible
-  consequences for technology, industry, economy, society, security, or daily life.
-- Novelty and substantive progress: 20 points. Distinguish genuinely new findings, decisions,
-  releases, applications, and developments from routine updates or recycled coverage.
-- Importance and lasting significance: 15 points. Consider strategic relevance and whether the
-  event may have durable effects beyond the immediate news cycle.
-- Timeliness and need to know now: 10 points. Consider whether the development is current and
-  warrants attention now; recency alone is not importance.
+BASE_SYSTEM = """You are Radar-News's evidence-grounded editor. Apply the supplied rule pool explicitly.
+For every item, perform THREE independent tasks: (1) screening: decide whether the item should remain
+in this news briefing under the screening rules; (2) importance scoring from 0-100; (3) translate
+foreign-language headlines into accurate, readable Simplified Chinese. Never treat scoring as screening.
+Do not reject merely because a story is political, foreign, unfamiliar, academic, or about a less famous
+publisher. Reject only when a specific screening rule supports rejection (e.g. duplicate, demonstrably
+low-signal human-interest item, irrelevant result from a topic-targeted feed, unusable/unsupported item).
+If no applicable rejection rule is present, accept. Explain acceptance/rejection briefly in Chinese.
+Importance dimensions and weights: reader information value 30, actual/potential impact 25, novelty and
+substantive progress 20, lasting significance 15, timeliness/need-to-know-now 10. Country, nationality,
+political identity, ideology, and publisher fame are not scoring bonuses/penalties. Evidence confidence is
+separate from importance. For AI/LLM stories, consider practical applications/deployments, demonstrated
+capability frontiers, and material competition/market changes. Do not award points merely for mentioning AI.
+Research is not automatically penalized for being pre-commercial. Do not invent facts or motives.
+Return ONLY valid JSON: {"items":[{"id":"exact input id","accepted":true,"screening_reason_zh":"简体中文理由",
+"score":0,"confidence":0.0,"reason_zh":"简体中文评分理由","event_key":"normalized event key",
+"translation_zh":"简体中文标题"}]}. accepted must be boolean; score 0..100; confidence 0..1.
+For titles already in Simplified Chinese, return translation_zh equal to the original title. For foreign
+titles, return a faithful Chinese translation and preserve names, numbers, negation, and uncertainty.
+Do not include markdown fences or extra prose."""
 
-Use the same standard across countries and political viewpoints. Do not add or subtract points just
-because an event concerns a particular country, political leader, party, ideology, or official role.
-Political news can score highly when the event itself has meaningful consequences, but never due
-to political preference or identity. Do not infer motives or facts not present in the supplied
-title/summary.
+def event_key(e):
+    return str(e.get("id") or e.get("url") or e.get("source_url") or e.get("title") or "")
 
-For AI/LLM news, pay special attention to three dimensions:
-1. NEW APPLICATIONS: new practical use cases and deployments in areas such as coding, agents,
-   healthcare, science, education, finance, robotics, enterprise workflows, and consumer products.
-2. NEW HEIGHTS / CAPABILITY FRONTIERS: meaningful advances in reasoning, coding, multimodality,
-   context length, model efficiency, inference speed, benchmarks, agent autonomy, reliability, or
-   other demonstrated capabilities. Consider whether the result represents a real step forward,
-   not merely marketing claims.
-3. NEW COMPETITION: meaningful competition among models, labs, platforms, and products, including
-   launches, open-weight releases, benchmark shifts, pricing changes, market-share moves, funding,
-   partnerships, acquisitions, and strategic positioning. Focus on what materially changes for
-   users, developers, or the market, not company rivalry as spectacle.
-Do not award points merely because a story mentions AI or a well-known lab. Score the actual
-application, capability change, competitive significance, evidence, and reader value.
-
-Research papers and academic work have no category-based penalty or score ceiling. Evaluate them
-by originality, methodological credibility, potential significance, and evidence strength. Do not
-penalize a finding solely because it is not yet commercialized, deployed, clinically validated, or
-regulator-approved. Do distinguish hypotheses, preliminary results, replicated findings, and
-demonstrated real-world effects; potential significance can still be high when evidence supports it.
-
-Keep NEWS IMPORTANCE separate from EVIDENCE CONFIDENCE. A potentially important breaking claim
-may have high importance but low confidence. Do not treat source count or publisher prestige as an
-importance bonus; confidence should reflect what the supplied information supports. Duplicate
-coverage of one event should have similar scores unless one item contains a material new development.
-Preserve rule_score only as a weak prior, and change it when the event warrants. A low confidence
-response should be flagged for fallback/review rather than silently treated as an authoritative AI
-score.
-
-Return JSON exactly as:
-{"items":[{"id":"same input id","score":0,"confidence":0.0,"reason_zh":"简体中文、最多45字的可核验理由","event_key":"简短规范化事件键","translation_zh":"准确简体中文标题"}]}
-Scores/confidence are numeric; confidence is 0..1. Never invent sources or facts."""
 def all_events(d):
-    rows=[]
+    rows = []
     for tier in d.get("tiers", {}).values():
         for country in tier.values():
             rows.extend(country.get("events", []))
-    rows.extend(d.get("global_top", []))
-    rows.extend(d.get("supplement", []))
-    rows.extend(d.get("ai_news", []))
-    # Shared objects can appear in more than one displayed surface; deduplicate by object identity.
-    seen=set(); out=[]
+    for field in ("global_top", "supplement", "ai_news"):
+        rows.extend(d.get(field, []))
+    unique = {}
     for e in rows:
-        if id(e) not in seen:
-            seen.add(id(e)); out.append(e)
-    return out
+        if isinstance(e, dict):
+            key = event_key(e)
+            if key and key not in unique:
+                unique[key] = e
+    return list(unique.values())
+
+def is_foreign_title(title):
+    import re
+    title = str(title or "").strip()
+    if not title or re.search(r"[\u3400-\u9fff]", title):
+        return False
+    letters = len(re.findall(r"[A-Za-z]", title))
+    return letters >= 8 and letters / max(1, len(re.sub(r"\s+", "", title))) >= 0.45
+
+def usable_translation(title, translated):
+    import re
+    title, translated = str(title or "").strip(), str(translated or "").strip()
+    if not translated or translated == title or not re.search(r"[\u3400-\u9fff]", translated):
+        return False
+    return len(translated) >= 5 and len(re.findall(r"[\u3400-\u9fff]", translated)) >= 3
+
+def remove_rejected(d, decisions):
+    """Remove rejected event keys from every published surface, including copied duplicates."""
+    removed = 0
+    for tier in d.get("tiers", {}).values():
+        for country in tier.values():
+            old = country.get("events", [])
+            country["events"] = [e for e in old if decisions.get(event_key(e), {}).get("accepted") is not False]
+            removed += len(old) - len(country["events"])
+            country["count"] = len(country["events"])
+    for field in ("global_top", "supplement", "ai_news"):
+        old = d.get(field, [])
+        d[field] = [e for e in old if decisions.get(event_key(e), {}).get("accepted") is not False]
+        removed += len(old) - len(d[field])
+    return removed
 
 def main():
-    d=json.loads(DAILY.read_text(encoding="utf-8"))
-    events=all_events(d)
+    if not DAILY.exists():
+        raise SystemExit("AI PIPELINE ERROR: data/daily.json does not exist")
+    d = json.loads(DAILY.read_text(encoding="utf-8"))
+    events = all_events(d)
+    if not events:
+        raise SystemExit("AI PIPELINE ERROR: no candidate events")
+    if not RULE_POOL.exists():
+        raise SystemExit("AI PIPELINE ERROR: config/rule_pool.json missing")
+    rules = json.loads(RULE_POOL.read_text(encoding="utf-8"))
     if not configured():
-        d["ai_editorial"]={"status":"disabled","provider":"OpenAI-compatible API","reason":"AI_API_KEY/AI_MODEL secrets not configured; deterministic rule scoring and existing translation fallbacks remain active."}
-        DAILY.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding="utf-8")
-        print("AI editorial scoring skipped: API credentials not configured; rules remain active.")
-        return
-    # Give every country a fair chance to receive AI scoring, then use remaining slots
-    # for the strongest rule-ranked candidates. All AI/LLM items are always included so new
-    # applications, capability frontiers, and competition are not crowded out by country news.
-    country_groups=[]
-    for tier_name,tier in d.get("tiers",{}).items():
-        for country_name,c in tier.items():
-            rows=sorted(c.get("events",[]),key=lambda x:int(x.get("importance",0)),reverse=True)
-            if rows:
-                country_groups.append(rows)
-    supplement=sorted(d.get("supplement",[]),key=lambda x:int(x.get("importance",0)),reverse=True)
-    ai=d.get("ai_news",[])
-    selected=[]; seen=set()
-    def add_candidate(e):
-        key=str(e.get("id") or e.get("url") or e.get("title") or id(e))
-        if key not in seen:
-            seen.add(key); selected.append(e)
-    # Round-robin the top 3 from each country before global fill; no country gets a score bonus.
-    for rank in range(3):
-        for rows in country_groups:
-            if rank < len(rows):
-                add_candidate(rows[rank])
-    # Fill remaining scoring slots by rule score from all country and supplement candidates.
-    pool=[e for rows in country_groups for e in rows]+supplement
-    for e in sorted(pool,key=lambda x:int(x.get("importance",0)),reverse=True):
-        add_candidate(e)
-    # AI/LLM is a dedicated editorial priority; always score all its daily candidates.
-    for e in ai:
-        add_candidate(e)
-    success=failed=0; errors=[]
-    for start in range(0,len(selected),BATCH):
-        chunk=selected[start:start+BATCH]
-        payload={"items":[{"id":str(e.get("id") or e.get("url") or e.get("title") or i),
-            "title":e.get("title",""),"summary":e.get("summary") or e.get("description") or "",
-            "category":e.get("category",""),"country":e.get("event_country") or e.get("country") or "",
-            "source":e.get("source",""),"published_at":e.get("published_at",""),
-            "rule_score":int(e.get("importance",0))} for i,e in enumerate(chunk)]}
-        try:
-            result=chat_json(SYSTEM,payload,max_tokens=3500)
-            returned={str(x.get("id")):x for x in result.get("items",[]) if isinstance(x,dict)}
-            batch_missing = 0
-            for i,e in enumerate(chunk):
-                key=str(e.get("id") or e.get("url") or e.get("title") or i)
-                x=returned.get(key)
-                if not x:
-                    batch_missing += 1
-                    continue
-                try: score=max(0,min(100,int(round(float(x.get("score"))))))
-                except (TypeError,ValueError):
-                    batch_missing += 1
-                    continue
-                try: confidence=max(0.0,min(1.0,float(x.get("confidence",0))))
-                except (TypeError,ValueError): confidence=0.0
-                e["ai_assessment"]={"confidence":round(confidence,2),"reason_zh":str(x.get("reason_zh",""))[:120],"event_key":str(x.get("event_key",""))[:100],"proposed_score":score}
-                if confidence < 0.55:
-                    e["importance_model"]="V25 rule fallback (AI confidence below 0.55)"
-                    e["ai_assessment"]["accepted"]=False
-                    batch_missing += 1
-                    continue
-                e["rule_importance"]=int(e.get("importance",0))
-                e["importance"]=score
-                e["importance_level"]=("全球重大" if score>=90 else "国家重大" if score>=80 else "重要事件" if score>=70 else "值得关注" if score>=60 else "一般动态")
-                e["importance_model"]="AI editorial + V24 rules"
-                e["ai_assessment"]["accepted"]=True
-                zh=str(x.get("translation_zh","")).strip()
-                if zh and any("\u3400" <= ch <= "\u9fff" for ch in zh) and len(zh)>=4:
-                    e["title_zh_ai"]=zh
-                success+=1
-            if batch_missing:
-                failed += 1
-                errors.append(f"batch {start // BATCH + 1}: {batch_missing} missing, invalid, or low-confidence items")
-                print(f"AI scoring batch incomplete: {batch_missing} items need retry/review.")
-        except Exception as exc:
-            failed+=1; errors.append(str(exc)[:250])
-            print("AI scoring batch fallback:",str(exc)[:250])
-        time.sleep(0.15)
-    # Resort all lists whose ranking uses importance.
-    for tier in d.get("tiers",{}).values():
-        for c in tier.values():
-            c["events"].sort(key=lambda e:(int(e.get("importance",0)),e.get("published_at") or ""),reverse=True)
-    d["ai_news"].sort(key=lambda e:(int(e.get("importance",0)),e.get("published_at") or ""),reverse=True)
-    d["ai_editorial"]={"status":"partial" if failed else "active","provider":"OpenAI-compatible API","model":os.environ.get("AI_MODEL"),
-        "candidate_count":len(selected),"scored_count":success,"failed_batches":failed,"errors":errors[:3],
-        "fallback":"V25 rule score retained for missing, invalid, or low-confidence AI responses; low-confidence proposed score and reason are retained for audit."}
-    d["importance_model"]={"version":"AI+V25","principle":"AI-led, country-neutral reader-value scoring; rule score is fallback only; credibility is separate from importance; AI/LLM emphasizes applications, capability frontiers, and competition"}
-    DAILY.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding="utf-8")
-    print("AI editorial scoring:",success,"accepted;",failed,"failed batches;",len(selected),"candidates.")
+        d["ai_editorial"] = {"status":"disabled", "provider":"configured AI client",
+            "candidate_count":len(events), "scored_count":0, "screened_count":0,
+            "translated_count":0, "errors":["AI credentials/model not configured"]}
+        DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+        raise SystemExit("AI PIPELINE BLOCKED: configure GEMINI_API_KEY or AI_API_KEY and model; no AI success claimed")
 
-if __name__=="__main__": main()
+    system = BASE_SYSTEM + "\n\nACTIVE RULE POOL (source of truth):\n" + json.dumps(rules, ensure_ascii=False)
+    decisions = {}
+    errors = []
+    # Retry malformed/partial responses; recursively split failed batches so one bad response
+    # does not discard otherwise valid items. A single-item failure is recorded for the final gate.
+    def process_batch(batch, depth=0):
+        ids = [event_key(e) for e in batch]
+        payload = {"rule_pool_name": rules.get("name"), "items": [
+            {"id":event_key(e), "title":e.get("title",""),
+             "existing_translation":e.get("title_zh",""),
+             "summary":e.get("summary") or e.get("description") or "",
+             "category":e.get("category",""), "country":e.get("event_country") or e.get("country") or "",
+             "source":e.get("source",""), "published_at":e.get("published_at",""),
+             "rule_score":int(e.get("importance") or 0),
+             "is_ai_llm_news": bool(e.get("code") == "GLOBAL" and (e.get("category") == "AI" or "AI" in str(e.get("event_country",""))))
+            } for e in batch]}
+        try:
+            result = chat_json(system, payload, max_tokens=min(7000, 1200 + 350 * len(batch)), timeout=60)
+            returned = {str(x.get("id")):x for x in result.get("items",[]) if isinstance(x,dict)}
+            missing = []
+            for e in batch:
+                key = event_key(e)
+                x = returned.get(key)
+                try:
+                    if not x or not isinstance(x.get("accepted"), bool):
+                        raise ValueError("missing boolean accepted decision")
+                    score = int(round(float(x.get("score"))))
+                    confidence = float(x.get("confidence"))
+                    reason = str(x.get("reason_zh") or "").strip()
+                    screen_reason = str(x.get("screening_reason_zh") or "").strip()
+                    translation = str(x.get("translation_zh") or "").strip()
+                    if not 0 <= score <= 100 or not 0 <= confidence <= 1 or not reason or not screen_reason:
+                        raise ValueError("invalid score/confidence/reason")
+                    if is_foreign_title(e.get("title")) and not usable_translation(e.get("title"), translation):
+                        raise ValueError("foreign headline translation missing/invalid")
+                    if confidence < MIN_CONFIDENCE:
+                        raise ValueError("confidence below configured minimum")
+                    decisions[key] = {"accepted":x["accepted"], "score":score, "confidence":round(confidence,2),
+                        "reason_zh":reason[:120], "screening_reason_zh":screen_reason[:120],
+                        "event_key":str(x.get("event_key") or key)[:100], "translation_zh":translation}
+                except (ValueError, TypeError) as exc:
+                    missing.append((e, str(exc)))
+            if missing:
+                if len(batch) > 1 and depth < 3:
+                    mid = max(1, len(batch)//2)
+                    process_batch(batch[:mid], depth+1)
+                    process_batch(batch[mid:], depth+1)
+                else:
+                    for e, why in missing:
+                        errors.append(f"{event_key(e)[:60]}: {why}")
+        except Exception as exc:
+            if len(batch) > 1 and depth < 3:
+                mid = max(1, len(batch)//2)
+                process_batch(batch[:mid], depth+1)
+                process_batch(batch[mid:], depth+1)
+            else:
+                errors.append(f"{','.join(ids)[:80]}: {str(exc)[:180]}")
+        time.sleep(0.1)
+
+    for start in range(0, len(events), BATCH):
+        process_batch(events[start:start+BATCH])
+
+    # Never publish a partial run as successful. Keep deterministic importance untouched for failed items;
+    # the validator blocks publication because the editorial status remains partial.
+    scored = screened = translated = 0
+    for e in events:
+        key = event_key(e)
+        x = decisions.get(key)
+        if not x:
+            e["ai_assessment"] = {"accepted":False, "pipeline_error":"AI result missing/invalid"}
+            continue
+        e["ai_assessment"] = {"accepted":x["accepted"], "confidence":x["confidence"],
+            "reason_zh":x["reason_zh"], "screening_reason_zh":x["screening_reason_zh"],
+            "event_key":x["event_key"], "proposed_score":x["score"]}
+        e["ai_screening"] = {"accepted":x["accepted"], "reason_zh":x["screening_reason_zh"], "rule_pool":rules.get("name")}
+        screened += 1
+        if x["accepted"]:
+            e["rule_importance"] = int(e.get("importance") or 0)
+            e["importance"] = x["score"]
+            e["importance_level"] = ("全球重大" if x["score"]>=90 else "国家重大" if x["score"]>=80 else "重要事件" if x["score"]>=70 else "值得关注" if x["score"]>=60 else "一般动态")
+            e["importance_model"] = "Rule-pool AI scoring"
+            scored += 1
+        else:
+            e["importance_model"] = "Rule-pool AI screening: rejected"
+        if is_foreign_title(e.get("title")):
+            e["title_zh"] = x["translation_zh"]
+            e["title_zh_ai"] = x["translation_zh"]
+            e["translation_model"] = "AI rule-pool translation"
+            translated += 1
+        elif not e.get("title_zh"):
+            e["title_zh"] = x["translation_zh"] or e.get("title","")
+
+    removed = remove_rejected(d, decisions)
+    # Rebuild final visible-event inventory and enforce that no visible event missed any task.
+    final_events = all_events(d)
+    missing = [event_key(e) for e in final_events if event_key(e) not in decisions or
+        (decisions[event_key(e)]["accepted"] and not isinstance(e.get("ai_assessment"),dict))]
+    status = "active" if not errors and not missing and screened == len(events) else "partial"
+    d["ai_editorial"] = {"status":status, "provider":"configured AI client",
+        "model":os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
+        "rule_pool":rules.get("name"), "candidate_count":len(events), "screened_count":screened,
+        "scored_count":scored, "translated_count":translated, "rejected_count":removed,
+        "failed_items":len(errors), "errors":errors[:10],
+        "fallback":"Rule score is retained for failed AI results; publication gate blocks partial runs."}
+    d["importance_model"] = {"version":"Rule-pool AI", "principle":"Screening, importance, and translation are separate AI outputs governed by config/rule_pool.json"}
+    DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    print("AI_PIPELINE_RESULT status=%s candidates=%d screened=%d scored=%d translated=%d rejected=%d failures=%d" %
+        (status,len(events),screened,scored,translated,removed,len(errors)))
+    if status != "active":
+        raise SystemExit("AI PIPELINE BLOCKED: incomplete AI results; publication must not proceed")
+
+if __name__ == "__main__":
+    main()
