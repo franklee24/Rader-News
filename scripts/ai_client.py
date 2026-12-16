@@ -12,7 +12,7 @@ import urllib.error
 import time
 
 # Gemini free-tier quotas are request-rate limited. Keep calls serial and paced.
-_MIN_REQUEST_INTERVAL = max(0.0, float(os.getenv('AI_MIN_REQUEST_INTERVAL', '4.1')))
+_MIN_REQUEST_INTERVAL = max(0.0, float(os.getenv('AI_MIN_REQUEST_INTERVAL', '7.0')))
 _LAST_REQUEST_AT = 0.0
 
 def configured():
