@@ -108,7 +108,7 @@ def main():
             ]
         }, ensure_ascii=False), encoding="utf-8")
         cmd = [sys.executable, str(ROOT / "scripts/apply_chatgpt_review.py"),
-               "--response", str(response_file), "--output", str(output),
+               "--response", str(response_file), "--manifest", str(input_manifest), "--output", str(output),
                "--b-results", str(b_results), "--comparison", str(comparison),
                "--a-results", str(a_results), "--dry-run"]
         dry = subprocess.run(cmd, check=True, capture_output=True, text=True)
@@ -123,6 +123,16 @@ def main():
         assert br["candidate_count"] == 2 and br["accepted_count"] == 1 and br["rejected_count"] == 1
         assert comp["same_batch"] is True and comp["matched_count"] == 2
         assert comp["items"][0]["score_delta"] in (4, -7)
+        # A response that is internally self-consistent but belongs to a stale production batch must not import.
+        stale_manifest = json.loads(input_manifest.read_text(encoding="utf-8"))
+        stale_manifest["batch_id"] = "stale-batch-id"
+        input_manifest.write_text(json.dumps(stale_manifest), encoding="utf-8")
+        stale = subprocess.run(cmd[:cmd.index("--dry-run")] + ["--dry-run"], capture_output=True, text=True)
+        assert stale.returncode != 0 and "does not match the latest production candidate manifest" in stale.stderr, stale.stderr
+        input_manifest.write_text(json.dumps({
+            "schema_version": 1, "batch_id": batch_id, "candidate_count": 2,
+            "generated_beijing": "2026-11-01 06:00", "candidate_ids": ["news-1", "news-2"]
+        }), encoding="utf-8")
         # Tampering with an ID or omitting a row must fail the batch hash check.
         tampered = dict(json.loads(response_file.read_text(encoding="utf-8")))
         tampered["items"] = tampered["items"][:-1]
