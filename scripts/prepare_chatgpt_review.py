@@ -36,7 +36,7 @@ def collect(data):
             continue
         key = event_key(event)
         title = clean(event.get("title"))
-        if not key or key in seen or not title:
+        if not key or key in seen:
             continue
         seen.add(key)
         source_names = event.get("source_names") or []
@@ -107,6 +107,15 @@ def main():
   "items": [
     {{
       "id": "原样保留输入 id",
+      "title": "逐字保留输入 title",
+      "summary": "逐字保留输入 summary，可为空",
+      "source": "逐字保留输入 source，可为空",
+      "url": "逐字保留输入 url，可为空",
+      "published_at": "逐字保留输入 published_at，可为空",
+      "country": "逐字保留输入 country",
+      "tier": "逐字保留输入 tier，可为空",
+      "section": "逐字保留输入 section",
+      "category": "逐字保留输入 category，可为空",
       "decision": "keep 或 reject",
       "score": 0,
       "confidence": 0.0,
@@ -120,7 +129,7 @@ def main():
   ]
 }}
 
-必须做到：输入每一个 id 恰好对应一个输出对象；不得新增、遗漏、改写、重复任何 id。每条结果只能有 decision=keep/reject，score 为 0–100 数值，confidence 为 0–1 数值。输入标题本身已是简体中文时可保留；外文标题必须翻译。对于疑似同一事件的多条报道，event_key 应一致或高度一致。不要参考输入中的既有标题译文作为准确性依据，也不要使用任何既有规则分数来决定筛选或新分数。
+必须做到：输入每一个 id 恰好对应一个输出对象；不得新增、遗漏、改写、重复任何 id。为每个对象原样回填输入 CSV 的 title、summary、source、url、published_at、country、tier、section、category 字段（缺失值保持空，不得猜测），这样结果文件可单独导入和审计。每条结果只能有 decision=keep/reject，score 为 0–100 数值，confidence 为 0–1 数值。输入标题本身已是简体中文时可保留；外文标题必须翻译。对于疑似同一事件的多条报道，event_key 应一致或高度一致。不要参考输入中的既有标题译文作为准确性依据，也不要使用任何既有规则分数来决定筛选或新分数。
 
 这是人工交接路径：不要声称调用了 API；完成后交付 chatgpt_response.json 文件。
 """
