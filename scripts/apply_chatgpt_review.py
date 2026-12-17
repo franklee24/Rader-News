@@ -281,7 +281,7 @@ def main():
         raise SystemExit("B import blocked: response IDs/count do not exactly match its persisted candidate manifest.")
     b_result = {
         "schema_version": 1, "variant": "B", "batch_id": response["batch_id"],
-        "status": "active", "provider": "ChatGPT/Gemini conversation UI (manual file handoff)",
+        "status": "active", "provider": "Gemini web conversation UI (manual file handoff)",
         "method": "manual_cloud_chat_handoff",
         "generated_beijing": response.get("generated_beijing") or "",
         "candidate_count": len(items), "screened_count": len(items),
