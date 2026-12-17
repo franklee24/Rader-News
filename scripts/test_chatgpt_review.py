@@ -127,7 +127,7 @@ def main():
         stale_manifest = json.loads(input_manifest.read_text(encoding="utf-8"))
         stale_manifest["batch_id"] = "stale-batch-id"
         input_manifest.write_text(json.dumps(stale_manifest), encoding="utf-8")
-        stale = subprocess.run(cmd[:cmd.index("--dry-run")] + ["--dry-run"], capture_output=True, text=True)
+        stale = subprocess.run(cmd + ["--dry-run"], capture_output=True, text=True)
         assert stale.returncode != 0 and "does not match the latest production candidate manifest" in stale.stderr, stale.stderr
         input_manifest.write_text(json.dumps({
             "schema_version": 1, "batch_id": batch_id, "candidate_count": 2,
