@@ -23,7 +23,7 @@ assert "Reserve daily Gemini quota budget before any AI calls" in workflow, "per
 assert "--max-daily 120" in workflow and "--per-run 60" in workflow, "at most two 60-attempt editions may reserve quota per Pacific day"
 assert "Reserve daily Gemini quota budget before any AI calls" in workflow and "AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json" in workflow, "production must use persistent daily reservation and shared per-run request budget"
 assert "AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json" in workflow and workflow.count("AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json") >= 3, "scoring and translation must share one per-edition budget file"
-assert "Initialize one shared Gemini request budget for the entire edition" in workflow, "edition budget must be initialized before AI calls"
+assert "python scripts/reserve_gemini_daily_budget.py" in workflow and "cat /tmp/radar-ai-request-budget.json" in workflow, "edition budget must be reserved and initialized before AI calls"
 assert "timeout-minutes: 30" in workflow, "news collection must not stall production indefinitely"
 assert "precomputed/deterministic score" in prompt, "AI must ignore deterministic baseline scores"
 assert '"rule_score":int(e.get("importance") or 0)' not in source_ai, "baseline score must not be passed to AI"
