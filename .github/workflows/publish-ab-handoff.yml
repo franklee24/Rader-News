@@ -5,10 +5,6 @@ on:
     workflows: ["雷达新闻每日更新"]
     types: [completed]
     branches: [main]
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/publish-ab-handoff.yml'
 
 permissions:
   actions: read
