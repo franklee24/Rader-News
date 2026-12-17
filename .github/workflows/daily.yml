@@ -39,9 +39,26 @@ jobs:
             --max-daily 120 \
             --per-run 60 \
             --github-output "$GITHUB_OUTPUT"
-          if grep -q '^changed=true      - name: Preserve previous published edition for cross-run deduplication
-        run: |
-          if [ -s data/daily.json ]; then cp data/daily.json /tmp/previous_edition.json; else printf '{}' > /tmp/previous_edition.json; fi
+          if grep -q '^changed=true$' "$GITHUB_OUTPUT"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/ai_review/gemini_daily_budget.json
+            git commit -m "ops: reserve Gemini API request budget"
+            git fetch origin main
+            GIT_EDITOR=true git rebase -X theirs origin/main
+            git push origin HEAD:main
+            python - <<'PY'
+            import json, os
+            from pathlib import Path
+            rid = f"{os.environ['RADAR_RUN_ID']}:{os.environ['RADAR_RUN_ATTEMPT']}"
+            state = json.loads(Path("data/ai_review/gemini_daily_budget.json").read_text(encoding="utf-8"))
+            if not any(row.get("reservation_id") == rid for row in state.get("reservations", [])):
+                Path("/tmp/radar-ai-request-budget.json").write_text(json.dumps({"count": 0, "blocked": True, "reason": "Budget reservation superseded by concurrent state; fail-closed."}), encoding="utf-8")
+                raise SystemExit("GEMINI_BUDGET_BLOCKED: reservation is not present after push/rebase.")
+            print("GEMINI_BUDGET_RESERVATION_CONFIRMED", rid)
+            PY
+          fi
+          cat /tmp/radar-ai-request-budget.json
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
