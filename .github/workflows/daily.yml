@@ -1,25 +1,6 @@
 name: 雷达新闻每日更新
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/build_daily.py'
-      - 'scripts/score_importance.py'
-      - 'scripts/test_china_priority.py'
-      - 'scripts/test_ai_news_contract.py'
-      - 'scripts/ai_client.py'
-      - 'scripts/ai_news_enhance.py'
-      - 'scripts/prepare_chatgpt_review.py'
-      - 'scripts/apply_chatgpt_review.py'
-      - 'scripts/test_chatgpt_review.py'
-      - 'scripts/apply_reader_feedback.py'
-      - 'scripts/test_reader_feedback_calibration.py'
-      - 'scripts/test_ai_client.py'
-      - 'scripts/test_translation_quality.py'
-      - 'scripts/translate_titles.py'
-      - '.github/workflows/daily.yml'
-      - '.github/workflows/source-validation.yml'
   workflow_dispatch:
   schedule:
     # Beijing time 06:00 and 17:00 daily (UTC 22:00 previous day and 09:00). Trigger a fresh production run after schedule repair. Manual recovery trigger: 2026-11-27.
