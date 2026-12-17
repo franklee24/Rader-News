@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "batch_id": "c087829b06fcd2e23acf",
+  "candidate_count": 3816,
+  "generated_beijing": "2026-12-17 09:50",
+  "source_run_id": 49954043319,
+  "source_run_url": "https://github.com/franklee24/Rader-News/actions/runs/49954043319",
+  "handoff_artifact_url": "https://github.com/franklee24/Rader-News/actions/runs/49954043319/artifacts",
+  "a_status": "partial",
+  "a_note": "A JSON serialization/batch marker repaired; model results and status were not upgraded."
+}
