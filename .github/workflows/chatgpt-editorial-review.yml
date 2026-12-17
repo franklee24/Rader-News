@@ -75,6 +75,7 @@ jobs:
           name: chatgpt-editorial-review
           path: |
             data/ai_review/chatgpt_review_prompt.md
+            data/ai_review/chatgpt_review_input.csv
             data/ai_review/chatgpt_review_input.json
             data/daily.json
             data/source_health.json
