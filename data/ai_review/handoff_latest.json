@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "batch_id": "c087829b06fcd2e23acf",
-  "candidate_count": 3816,
-  "generated_beijing": "2026-12-17 09:50",
-  "source_run_id": 49954043319,
-  "source_run_url": "https://github.com/franklee24/Rader-News/actions/runs/49954043319",
-  "handoff_artifact_url": "https://github.com/franklee24/Rader-News/actions/runs/49954043319/artifacts",
+  "batch_id": "2caa3ff19a729b463455",
+  "candidate_count": 3724,
+  "generated_beijing": "2026-12-17 17:36",
+  "source_run_id": 50022077871,
+  "source_run_url": "https://github.com/franklee24/Rader-News/actions/runs/50022077871",
+  "handoff_artifact_url": "https://github.com/franklee24/Rader-News/actions/runs/50022077871/artifacts",
   "a_status": "partial",
-  "a_note": "A JSON serialization/batch marker repaired; model results and status were not upgraded."
+  "a_note": ""
 }
