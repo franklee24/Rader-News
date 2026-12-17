@@ -1,0 +1,49 @@
+name: A/B editorial pipeline contract checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/ai_client.py'
+      - 'scripts/ai_news_enhance.py'
+      - 'scripts/prepare_chatgpt_review.py'
+      - 'scripts/apply_chatgpt_review.py'
+      - 'scripts/test_ai_client.py'
+      - 'scripts/test_chatgpt_review.py'
+      - 'scripts/test_ab_ui.py'
+      - '.github/workflows/ab-contract-ci.yml'
+      - '.github/workflows/import-chatgpt-review.yml'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'scripts/ai_client.py'
+      - 'scripts/ai_news_enhance.py'
+      - 'scripts/prepare_chatgpt_review.py'
+      - 'scripts/apply_chatgpt_review.py'
+      - 'scripts/test_ai_client.py'
+      - 'scripts/test_chatgpt_review.py'
+      - 'scripts/test_ab_ui.py'
+      - '.github/workflows/ab-contract-ci.yml'
+      - '.github/workflows/import-chatgpt-review.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check Python syntax
+        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/prepare_chatgpt_review.py scripts/apply_chatgpt_review.py scripts/test_ai_client.py scripts/test_chatgpt_review.py scripts/test_ab_ui.py
+      - name: Verify Gemini quota guardrails
+        run: python scripts/test_ai_client.py
+      - name: Verify B full-batch import and comparison contract
+        run: python scripts/test_chatgpt_review.py
+      - name: Verify A/B UI and inline JavaScript syntax
+        run: python scripts/test_ab_ui.py
