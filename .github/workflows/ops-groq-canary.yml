@@ -48,3 +48,5 @@ jobs:
           assert all(item['provenance']['method'] == 'live_api_response' for item in data['items'])
           print('GROQ_CANARY_VALIDATED', data['scored_count'], data['translated_count'])
           PY
+
+# Branch-only diagnostic: no deploy, repository writes, or schedule.
