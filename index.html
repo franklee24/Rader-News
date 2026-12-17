@@ -479,7 +479,7 @@ function updateEditorialStatus(){
 function updateEditorialButtons(){
  const a=document.getElementById('variantA'),b=document.getElementById('variantB'),c=document.getElementById('variantCompare');
  if(a)a.classList.toggle('active',activeEditorialVariant==='A');
- if(b){b.disabled=!(B_DATA&&B_DATA.ai_editorial&&B_DATA.ai_editorial.status==='manual_gemini_review'&&Number(B_DATA.ai_editorial.candidate_count)>0);b.classList.toggle('active',activeEditorialVariant==='B');b.title=b.disabled?'B 方案尚无经过完整性校验的真实结果':'切换到 B：Gemini 对话审核结果'}
+ if(b){b.disabled=!(B_DATA&&B_DATA.ai_editorial&&B_DATA.ai_editorial.status==='manual_gemini_web_review'&&Number(B_DATA.ai_editorial.candidate_count)>0);b.classList.toggle('active',activeEditorialVariant==='B');b.title=b.disabled?'B 方案尚无经过完整性校验的真实结果':'切换到 B：Gemini 对话审核结果'}
  if(c){c.disabled=!(AB_COMPARISON&&Array.isArray(AB_COMPARISON.items)&&AB_COMPARISON.items.length>0);c.classList.toggle('active',!document.getElementById('abComparePanel')?.hidden)}
 }
 function setEditorialVariant(which){
