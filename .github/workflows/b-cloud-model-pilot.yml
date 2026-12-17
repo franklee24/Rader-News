@@ -44,15 +44,17 @@ jobs:
                     "batch_id":batch, "candidate_count":len(rows), "sample_count":len(sample), "items":[], "errors":[]}
           out = Path("b-cloud-pilot.json")
           started = time.monotonic()
-          system = BASE_SYSTEM + "\n\nACTIVE RULE POOL:\n" + json.dumps(rules, ensure_ascii=False)
+          system = BASE_SYSTEM + "\n\nACTIVE RULE POOL:\n" + json.dumps(rules, ensure_ascii=False, separators=(",",":")) + "\nThe user message is a compact table: columns defines the order of each row; row[0] is the exact candidate ID. Review every row independently under the unchanged rules. Compare rows for duplicate events. Use concise but specific Chinese reasons, not generic filler. Return the same required JSON object for every candidate."
           try:
-              for offset in range(0, len(sample), 4):
-                  part = sample[offset:offset+4]
-                  payload = {"items":[dict({k:r.get(k,"") for k in ("title","summary","category","country","source","published_at")}, id=str(i)) for i,r in enumerate(part)]}
+              for offset in range(0, len(sample), 12):
+                  part = sample[offset:offset+12]
+                  columns = ("id","title","summary","category","country","source","published_at")
+                  payload = {"columns":columns,"rows":[[str(i)]+[r.get(k,"") for k in columns[1:]] for i,r in enumerate(part)]}
+                  assert len(payload["rows"]) == len(part)
                   req = urllib.request.Request("http://127.0.0.1:11434/api/chat",
                       data=json.dumps({"model":"gemma3:4b","stream":False,"format":{"type":"object","required":["items"],"properties":{"items":{"type":"array","minItems":len(part),"maxItems":len(part),"items":{"type":"object","required":["id","accepted","score","confidence","screening_reason_zh","reason_zh","event_key","translation_zh"],"properties":{"id":{"type":"string","enum":[str(i) for i in range(len(part))]},"accepted":{"type":"boolean"},"score":{"type":"integer","minimum":0,"maximum":100},"confidence":{"type":"number","minimum":0,"maximum":1},"screening_reason_zh":{"type":"string"},"reason_zh":{"type":"string"},"event_key":{"type":"string"},"translation_zh":{"type":"string"}}}}}},
-                        "options":{"temperature":0,"num_ctx":8192,"num_predict":2500},
-                        "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(payload,ensure_ascii=False)}]},ensure_ascii=False).encode(),
+                        "options":{"temperature":0,"num_ctx":16384,"num_predict":6000},
+                        "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(payload,ensure_ascii=False,separators=(",",":"))}]},ensure_ascii=False).encode(),
                       headers={"Content-Type":"application/json"})
                   tick = time.monotonic()
                   with urllib.request.urlopen(req,timeout=480) as response:
@@ -72,8 +74,13 @@ jobs:
                       x["id"]=original["id"]
                       report["items"].append({"input":original,"output":x})
                   print("B_PILOT_BATCH_OK",offset,len(part),"seconds",round(time.monotonic()-tick,2),
-                        "prompt_tokens",result.get("prompt_eval_count"),"output_tokens",result.get("eval_count"),flush=True)
+                        "prompt_tokens",result.get("prompt_eval_count"),"output_tokens",result.get("eval_count"),
+                        "prompt_eval_ns",result.get("prompt_eval_duration"),"decode_ns",result.get("eval_duration"),flush=True)
+                  report["metrics"]={k:result.get(k) for k in ("prompt_eval_count","eval_count","prompt_eval_duration","eval_duration","load_duration","total_duration")}
+                  report["confidence_below_production_min"]=[x["output"]["id"] for x in report["items"] if float(x["output"]["confidence"])<0.55]
               report["status"]="pilot_passed"
+              report["comparison_baseline"]={"batch_size":4,"sample_count":12,"elapsed_seconds":367.45,"prompt_tokens":8904,"output_tokens":1485,"run_id":50027796366}
+              report["request_layout"]="single_table_12_rows"
           except Exception as exc:
               report["errors"].append(repr(exc))
               report["status"]="pilot_failed"
