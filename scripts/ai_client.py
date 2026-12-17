@@ -10,6 +10,7 @@ import os
 import urllib.request
 import urllib.error
 import time
+from pathlib import Path
 
 class AIQuotaExhausted(RuntimeError):
     """Non-retryable provider quota exhaustion (e.g. daily requests/billing limit)."""
@@ -27,6 +28,41 @@ def _request_budget():
         return max(1, int(os.getenv("AI_MAX_REQUESTS_PER_RUN", "80")))
     except (TypeError, ValueError):
         return 80
+
+def _reserve_request_slot():
+    """Reserve one HTTP attempt in either a process-local or shared workflow budget."""
+    global _REQUEST_COUNT
+    budget = _request_budget()
+    budget_file = os.getenv("AI_REQUEST_BUDGET_FILE")
+    if budget_file:
+        path = Path(budget_file)
+        if not path.exists():
+            raise AIRequestBudgetExceeded(
+                "Shared AI request budget file is missing; refusing provider calls until the workflow initializes it."
+            )
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            count = int(payload.get("count", -1))
+        except Exception as exc:
+            raise AIRequestBudgetExceeded(
+                "Shared AI request budget file is unreadable; refusing additional provider calls."
+            ) from exc
+        if count < 0 or count >= budget:
+            raise AIRequestBudgetExceeded(
+                "Shared AI request budget reached (%d/%d attempts across pipeline steps)." % (count, budget)
+            )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps({"count": count + 1}), encoding="utf-8")
+        tmp.replace(path)
+        _REQUEST_COUNT += 1
+        return count + 1
+    if _REQUEST_COUNT >= budget:
+        raise AIRequestBudgetExceeded(
+            "AI request safety budget reached (%d attempts); refusing additional provider calls" % budget
+        )
+    _REQUEST_COUNT += 1
+    return _REQUEST_COUNT
 
 def _is_hard_quota_exhaustion(code, detail):
     if code != 429:
@@ -88,17 +124,12 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
     data = None
     last_error = None
     for attempt in range(5):
-        if _REQUEST_COUNT >= _request_budget():
-            raise AIRequestBudgetExceeded(
-                "AI request safety budget reached (%d attempts); refusing additional provider calls"
-                % _request_budget()
-            )
-        # Count every HTTP attempt, including retries, against the safety budget.
+        # Reserve every HTTP attempt (including retries) from the shared edition budget.
+        _reserve_request_slot()
         wait_for = _MIN_REQUEST_INTERVAL - (time.monotonic() - _LAST_REQUEST_AT)
         if wait_for > 0:
             time.sleep(wait_for)
         _LAST_REQUEST_AT = time.monotonic()
-        _REQUEST_COUNT += 1
         try:
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 data = json.loads(response.read().decode("utf-8"))
