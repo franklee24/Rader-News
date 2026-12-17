@@ -48,9 +48,9 @@ jobs:
           try:
               for offset in range(0, len(sample), 4):
                   part = sample[offset:offset+4]
-                  payload = {"items":[{k:r.get(k,"") for k in ("id","title","summary","category","country","source","published_at")} for r in part]}
+                  payload = {"items":[dict({k:r.get(k,"") for k in ("title","summary","category","country","source","published_at")}, id=str(i)) for i,r in enumerate(part)]}
                   req = urllib.request.Request("http://127.0.0.1:11434/api/chat",
-                      data=json.dumps({"model":"gemma3:4b","stream":False,"format":"json",
+                      data=json.dumps({"model":"gemma3:4b","stream":False,"format":{"type":"object","required":["items"],"properties":{"items":{"type":"array","minItems":len(part),"maxItems":len(part),"items":{"type":"object","required":["id","accepted","score","confidence","screening_reason_zh","reason_zh","event_key","translation_zh"],"properties":{"id":{"type":"string","enum":[str(i) for i in range(len(part))]},"accepted":{"type":"boolean"},"score":{"type":"integer","minimum":0,"maximum":100},"confidence":{"type":"number","minimum":0,"maximum":1},"screening_reason_zh":{"type":"string"},"reason_zh":{"type":"string"},"event_key":{"type":"string"},"translation_zh":{"type":"string"}}}}}},
                         "options":{"temperature":0,"num_ctx":8192,"num_predict":2500},
                         "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(payload,ensure_ascii=False)}]},ensure_ascii=False).encode(),
                       headers={"Content-Type":"application/json"})
@@ -58,9 +58,9 @@ jobs:
                   with urllib.request.urlopen(req,timeout=480) as response:
                       result=json.load(response)
                   items=json.loads(result["message"]["content"])["items"]
-                  assert len(items)==len(part) and len({x["id"] for x in items})==len(part)
-                  lookup={r["id"]:r for r in part}
-                  assert set(lookup)=={x["id"] for x in items}
+                  assert len(items)==len(part) and len({x["id"] for x in items})==len(part), "model returned incomplete or duplicate IDs"
+                  lookup={str(i):r for i,r in enumerate(part)}
+                  assert set(lookup)=={x["id"] for x in items}, "model returned incorrect candidate IDs"
                   for x in items:
                       assert isinstance(x["accepted"],bool)
                       assert 0<=float(x["score"])<=100 and 0<=float(x["confidence"])<=1
@@ -68,7 +68,9 @@ jobs:
                       title=lookup[x["id"]]["title"]
                       if is_foreign_title(title):
                           assert usable_translation(title,x["translation_zh"])
-                      report["items"].append({"input":lookup[x["id"]],"output":x})
+                      original=lookup[x["id"]]
+                      x["id"]=original["id"]
+                      report["items"].append({"input":original,"output":x})
                   print("B_PILOT_BATCH_OK",offset,len(part),"seconds",round(time.monotonic()-tick,2),
                         "prompt_tokens",result.get("prompt_eval_count"),"output_tokens",result.get("eval_count"),flush=True)
               report["status"]="pilot_passed"
