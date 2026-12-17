@@ -15,6 +15,10 @@ RULE_POOL = ROOT / "config" / "rule_pool.json"
 BATCH = max(2, min(100, int(os.getenv("AI_BATCH_SIZE", "80"))))
 MIN_CONFIDENCE = float(os.getenv("AI_MIN_CONFIDENCE", "0.55"))
 
+def batch_id_from_ids(ids):
+    """Stable candidate-batch ID shared by A and B."""
+    return hashlib.sha256("\n".join(sorted(str(value) for value in ids)).encode("utf-8")).hexdigest()[:20]
+
 BASE_SYSTEM = """You are Radar-News's evidence-grounded editor. Apply the supplied rule pool explicitly.
 For every item, perform THREE independent tasks: (1) screening: decide whether the item should remain
 in this news briefing under the screening rules; (2) importance scoring from 0-100; (3) translate
@@ -373,7 +377,7 @@ def main():
             },
         }
         result_items.append(row)
-    batch_id = hashlib.sha256("\n".join(sorted(row["id"] for row in result_items)).encode("utf-8")).hexdigest()[:20]
+    batch_id = batch_id_from_ids(row["id"] for row in result_items)
     review_dir = ROOT / "data" / "ai_review"
     review_dir.mkdir(parents=True, exist_ok=True)
     a_result = {
