@@ -1,0 +1,91 @@
+name: B cloud model feasibility test (no API key)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/b-cloud-model-pilot.yml']
+permissions:
+  contents: read
+concurrency:
+  group: radar-b-cloud-pilot
+  cancel-in-progress: true
+jobs:
+  real-news-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start isolated CPU inference service
+        run: |
+          docker run -d --name radar-ollama -p 127.0.0.1:11434:11434 ollama/ollama
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi
+            sleep 2
+          done
+          docker exec radar-ollama ollama pull gemma3:4b
+          docker exec radar-ollama ollama list
+      - name: Review real candidates, measure throughput and validate evidence
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python - <<'PY'
+          import hashlib, json, time, urllib.request, re
+          from pathlib import Path
+          from ai_news_enhance import BASE_SYSTEM, is_foreign_title, usable_translation
+          source = json.loads(Path("data/ai_review/a_results.json").read_text())
+          rules = json.loads(Path("config/rule_pool.json").read_text())
+          rows = source["items"]
+          assert rows and len({r["id"] for r in rows}) == len(rows)
+          batch = hashlib.sha256("\n".join(sorted(r["id"] for r in rows)).encode()).hexdigest()[:20]
+          assert batch == source["batch_id"]
+          # Fixed, reproducible sample across the real candidate batch. Never publish a sample as a full edition.
+          sample = [rows[i * len(rows) // 12] for i in range(12)]
+          report = {"status":"pilot_only", "model":"gemma3:4b", "provider":"Ollama on GitHub-hosted CPU runner",
+                    "batch_id":batch, "candidate_count":len(rows), "sample_count":len(sample), "items":[], "errors":[]}
+          out = Path("b-cloud-pilot.json")
+          started = time.monotonic()
+          system = BASE_SYSTEM + "\n\nACTIVE RULE POOL:\n" + json.dumps(rules, ensure_ascii=False)
+          try:
+              for offset in range(0, len(sample), 4):
+                  part = sample[offset:offset+4]
+                  payload = {"items":[{k:r.get(k,"") for k in ("id","title","summary","category","country","source","published_at")} for r in part]}
+                  req = urllib.request.Request("http://127.0.0.1:11434/api/chat",
+                      data=json.dumps({"model":"gemma3:4b","stream":False,"format":"json",
+                        "options":{"temperature":0,"num_ctx":8192,"num_predict":2500},
+                        "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(payload,ensure_ascii=False)}]},ensure_ascii=False).encode(),
+                      headers={"Content-Type":"application/json"})
+                  tick = time.monotonic()
+                  with urllib.request.urlopen(req,timeout=480) as response:
+                      result=json.load(response)
+                  items=json.loads(result["message"]["content"])["items"]
+                  assert len(items)==len(part) and len({x["id"] for x in items})==len(part)
+                  lookup={r["id"]:r for r in part}
+                  assert set(lookup)=={x["id"] for x in items}
+                  for x in items:
+                      assert isinstance(x["accepted"],bool)
+                      assert 0<=float(x["score"])<=100 and 0<=float(x["confidence"])<=1
+                      assert str(x["screening_reason_zh"]).strip() and str(x["reason_zh"]).strip() and str(x["event_key"]).strip()
+                      title=lookup[x["id"]]["title"]
+                      if is_foreign_title(title):
+                          assert usable_translation(title,x["translation_zh"])
+                      report["items"].append({"input":lookup[x["id"]],"output":x})
+                  print("B_PILOT_BATCH_OK",offset,len(part),"seconds",round(time.monotonic()-tick,2),
+                        "prompt_tokens",result.get("prompt_eval_count"),"output_tokens",result.get("eval_count"),flush=True)
+              report["status"]="pilot_passed"
+          except Exception as exc:
+              report["errors"].append(repr(exc))
+              report["status"]="pilot_failed"
+              raise
+          finally:
+              report["elapsed_seconds"]=round(time.monotonic()-started,2)
+              out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+              print("B_CLOUD_PILOT_RESULT",report["status"],"validated",len(report["items"]),"of",len(sample),"seconds",report["elapsed_seconds"],flush=True)
+          PY
+      - name: Preserve pilot evidence without altering published editions
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: b-cloud-model-pilot
+          path: b-cloud-pilot.json
+          if-no-files-found: warn
+          retention-days: 7
