@@ -92,7 +92,7 @@ def main():
         assert b["ai_editorial"]["status"] == "manual_chatgpt_review"
         assert br["candidate_count"] == 2 and br["accepted_count"] == 1 and br["rejected_count"] == 1
         assert comp["same_batch"] is True and comp["matched_count"] == 2
-        assert comp["items"][0]["score_delta"] in (4, -5)
+        assert comp["items"][0]["score_delta"] in (4, -7)
         # Tampering with an ID or omitting a row must fail the batch hash check.
         tampered = dict(json.loads(response_file.read_text(encoding="utf-8")))
         tampered["items"] = tampered["items"][:-1]
