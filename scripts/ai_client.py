@@ -87,20 +87,24 @@ def _is_hard_quota_exhaustion(code, detail):
     return not rate_limited
 
 def configured():
-    # Supports either generic OpenAI-compatible secrets or a dedicated Gemini key.
-    return bool((os.getenv("AI_API_KEY") or os.getenv("GEMINI_API_KEY")) and _model())
+    # Supports generic OpenAI-compatible, Groq, or dedicated Gemini credentials.
+    return bool((os.getenv("AI_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("GEMINI_API_KEY")) and _model())
 
 def _api_key():
-    return os.getenv("AI_API_KEY") or os.getenv("GEMINI_API_KEY")
+    # Explicit generic credentials take precedence; otherwise prefer Groq, then Gemini.
+    return os.getenv("AI_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("GEMINI_API_KEY")
 
 def _model():
     return (os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or
-            ("gemini-3.5-flash-lite" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else None))
+            ("openai/gpt-oss-120b" if os.getenv("GROQ_API_KEY") and not os.getenv("AI_API_KEY") else
+             ("gemini-3.5-flash-lite" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") and not os.getenv("GROQ_API_KEY") else None)))
 
 def _base_url():
-    default = ("https://generativelanguage.googleapis.com/v1beta/openai"
-               if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY")
-               else "https://api.openai.com/v1")
+    default = ("https://api.groq.com/openai/v1"
+               if os.getenv("GROQ_API_KEY") and not os.getenv("AI_API_KEY")
+               else ("https://generativelanguage.googleapis.com/v1beta/openai"
+                     if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY")
+                     else "https://api.openai.com/v1"))
     return (os.getenv("AI_API_BASE_URL") or default).rstrip("/")
 
 def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
