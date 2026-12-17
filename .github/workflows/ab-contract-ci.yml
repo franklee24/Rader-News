@@ -17,6 +17,8 @@ on:
       - 'scripts/test_ai_news_contract.py'
       - '.github/workflows/ab-contract-ci.yml'
       - '.github/workflows/import-chatgpt-review.yml'
+      - '.github/workflows/daily.yml'
+      - '.github/workflows/publish-ab-handoff.yml'
   pull_request:
     paths:
       - 'index.html'
@@ -29,6 +31,8 @@ on:
       - 'scripts/test_ab_ui.py'
       - '.github/workflows/ab-contract-ci.yml'
       - '.github/workflows/import-chatgpt-review.yml'
+      - '.github/workflows/daily.yml'
+      - '.github/workflows/publish-ab-handoff.yml'
   workflow_dispatch:
 
 permissions:
