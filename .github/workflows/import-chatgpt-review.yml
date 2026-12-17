@@ -1,10 +1,10 @@
-name: Import B cloud-chat editorial results and build A/B comparison
+name: Import B Gemini web editorial results and build A/B comparison
 
 on:
   push:
     branches: [main]
     paths:
-      - 'data/ai_review/chatgpt_response.json'
+      - 'data/ai_review/gemini_response.json'
       - 'data/ai_review/response_parts/**'
   workflow_dispatch:
 
@@ -34,7 +34,7 @@ jobs:
           if compgen -G 'data/ai_review/response_parts/*.json' > /dev/null; then
             python scripts/merge_chatgpt_review_parts.py --dry-run
             python scripts/merge_chatgpt_review_parts.py
-          elif [ -f data/ai_review/chatgpt_response.json ]; then
+          elif [ -f data/ai_review/gemini_response.json ]; then
             echo 'Using supplied full B response JSON.'
           else
             echo 'B import blocked: upload chatgpt_response.json or all response_parts/*.json files.' >&2
@@ -48,7 +48,7 @@ jobs:
           b=json.loads(Path('data/b_daily.json').read_text(encoding='utf-8'))
           r=json.loads(Path('data/ai_review/b_results.json').read_text(encoding='utf-8'))
           c=json.loads(Path('data/ab_comparison.json').read_text(encoding='utf-8'))
-          assert b.get('ai_editorial',{}).get('status')=='manual_chatgpt_review'
+          assert b.get('ai_editorial',{}).get('status')=='manual_gemini_web_review'
           assert r.get('status')=='active' and r.get('candidate_count')==len(r.get('items',[]))
           assert c.get('b_batch_id')==r.get('batch_id')
           print('B_IMPORT_GATE passed; candidates=%d kept=%d rejected=%d comparison=%s same_batch=%s matched=%s' % (
@@ -59,7 +59,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/b_daily.json data/ai_review/b_results.json data/ab_comparison.json
-          git commit -m "data: import B cloud-chat editorial results"
+          git commit -m "data: import B Gemini web editorial results"
           git fetch origin main
           GIT_EDITOR=true git rebase -X theirs origin/main
           git push origin HEAD:main
