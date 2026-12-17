@@ -68,16 +68,19 @@ def _is_hard_quota_exhaustion(code, detail):
     if code != 429:
         return False
     text = str(detail or "").lower().replace("-", "_").replace(" ", "_")
-    rate_limited = any(marker in text for marker in (
-        "per_minute", "perminute", "requests_per_minute", "rpm", "tokens_per_minute", "tpm"
-    ))
-    if rate_limited:
-        return False
-    return any(marker in text for marker in (
+    # If the provider reports a daily/billing exhaustion alongside an RPM violation,
+    # the hard quota takes precedence: repeated retries cannot restore daily quota.
+    hard_quota = any(marker in text for marker in (
         "you_exceeded_your_current_quota", "check_your_plan_and_billing",
         "per_day", "perday", "requests_per_day", "daily_request",
         "daily_quota", "billing", "limit: 0"
     ))
+    if hard_quota:
+        return True
+    rate_limited = any(marker in text for marker in (
+        "per_minute", "perminute", "requests_per_minute", "rpm", "tokens_per_minute", "tpm"
+    ))
+    return not rate_limited
 
 def configured():
     # Supports either generic OpenAI-compatible secrets or a dedicated Gemini key.
