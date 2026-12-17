@@ -491,7 +491,7 @@ function setEditorialVariant(which){
   if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
   return;
  }
- if(which==='B'&&!(B_DATA&&B_DATA.ai_editorial&&B_DATA.ai_editorial.status==='manual_chatgpt_review'))return;
+ if(which==='B'&&!(B_DATA&&B_DATA.ai_editorial&&B_DATA.ai_editorial.status==='manual_gemini_web_review'))return;
  if(panel)panel.hidden=true;
  activeEditorialVariant=which;DATA=which==='B'?B_DATA:A_DATA;
  render();updateEditorialButtons();
@@ -511,7 +511,7 @@ function renderABComparison(){
 async function loadData(){
  try{const r=await fetch('data/daily.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);A_DATA=await r.json();DATA=A_DATA;}
  catch(e){console.error('A data load failed',e);return}
- try{const r=await fetch('data/b_daily.json?ts='+Date.now(),{cache:'no-store'});if(r.ok){const b=await r.json();if(b&&b.ai_editorial&&b.ai_editorial.status==='manual_chatgpt_review'&&Number(b.ai_editorial.candidate_count)>0)B_DATA=b;}}
+ try{const r=await fetch('data/b_daily.json?ts='+Date.now(),{cache:'no-store'});if(r.ok){const b=await r.json();if(b&&b.ai_editorial&&b.ai_editorial.status==='manual_gemini_web_review'&&Number(b.ai_editorial.candidate_count)>0)B_DATA=b;}}
  catch(e){B_DATA=null}
  try{const r=await fetch('data/ab_comparison.json?ts='+Date.now(),{cache:'no-store'});if(r.ok)AB_COMPARISON=await r.json();}
  catch(e){AB_COMPARISON=null}
