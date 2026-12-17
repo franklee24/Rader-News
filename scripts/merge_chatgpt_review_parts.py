@@ -24,8 +24,8 @@ def load_object(path):
 
 def merge(input_path, parts_dir):
     original = load_object(input_path)
-    if original.get("schema_version") != 2 or not isinstance(original.get("items"), list):
-        raise SystemExit("Original B candidate manifest must use schema_version=2.")
+    if not isinstance(original, dict) or original.get("schema_version") not in (1, 2):
+        raise SystemExit("Original B candidate manifest must use schema_version=1 compact manifest or schema_version=2 full input.")
     if isinstance(original.get("candidate_ids"), list):
         expected_ids = [str(x or "") for x in original["candidate_ids"]]
     elif isinstance(original.get("items"), list):
