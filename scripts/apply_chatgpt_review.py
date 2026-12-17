@@ -1,89 +1,273 @@
 #!/usr/bin/env python3
-"""Apply manually returned ChatGPT JSON to a daily news JSON, with strict validation."""
+"""Validate a full no-API chat review and build a separate B dataset without overwriting A."""
 import argparse
+import hashlib
 import json
 import re
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DAILY = ROOT / "data" / "daily.json"
 DEFAULT_RESPONSE = ROOT / "data" / "ai_review" / "chatgpt_response.json"
+DEFAULT_OUTPUT = ROOT / "data" / "b_daily.json"
+DEFAULT_B_RESULTS = ROOT / "data" / "ai_review" / "b_results.json"
+DEFAULT_COMPARE = ROOT / "data" / "ab_comparison.json"
+
+def clean(value, limit=1600):
+    return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
+
+def is_foreign(title):
+    title = str(title or "").strip()
+    if not title or re.search(r"[\u3400-\u9fff]", title):
+        return False
+    letters = len(re.findall(r"[A-Za-z]", title))
+    return letters >= 8 and letters / max(1, len(re.sub(r"\s+", "", title))) >= 0.45
 
 def usable_zh(value):
-    value = re.sub(r"\s+", " ", str(value or "")).strip()
+    value = clean(value)
     return len(value) >= 4 and bool(re.search(r"[\u3400-\u9fff]", value))
 
-def all_events(data):
-    rows = []
-    for tier in (data.get("tiers") or {}).values():
-        for bucket in (tier or {}).values():
-            rows.extend((bucket or {}).get("events", []))
-    for section in ("global_top", "supplement", "ai_news"):
-        rows.extend(data.get(section, []) or [])
-    return rows
+def importance_level(score):
+    return "全球重大" if score >= 90 else "国家重大" if score >= 80 else "重要事件" if score >= 70 else "值得关注" if score >= 60 else "一般动态"
+
+def batch_id_for(ids):
+    return hashlib.sha256("\n".join(sorted(str(x) for x in ids)).encode("utf-8")).hexdigest()[:20]
+
+def validate(response):
+    if not isinstance(response, dict) or response.get("schema_version") != 2:
+        raise SystemExit("B import blocked: expected schema_version=2.")
+    items = response.get("items")
+    if not isinstance(items, list) or not items:
+        raise SystemExit("B import blocked: response items missing or empty.")
+    ids = [str(row.get("id") or "") for row in items if isinstance(row, dict)]
+    if len(ids) != len(items) or any(not key for key in ids):
+        raise SystemExit("B import blocked: every result must have a stable non-empty id.")
+    if len(ids) != len(set(ids)):
+        raise SystemExit("B import blocked: duplicate IDs in response.")
+    actual_hash = batch_id_for(ids)
+    expected_hash = str(response.get("batch_id") or "")
+    if actual_hash != expected_hash:
+        raise SystemExit("B import blocked: candidate coverage hash does not match batch_id; missing/modified/invented IDs likely.")
+    if int(response.get("candidate_count", -1)) != len(items):
+        raise SystemExit("B import blocked: candidate_count does not match returned rows.")
+    clean_items = []
+    for row in items:
+        key = str(row["id"])
+        decision = row.get("decision")
+        try:
+            score = int(round(float(row.get("score"))))
+            confidence = float(row.get("confidence"))
+        except (TypeError, ValueError):
+            raise SystemExit(f"B import blocked: invalid score/confidence for {key}.")
+        if decision not in ("keep", "reject") or not 0 <= score <= 100 or not 0 <= confidence <= 1:
+            raise SystemExit(f"B import blocked: invalid decision, score, or confidence for {key}.")
+        if not clean(row.get("title")) or not clean(row.get("source")) or not clean(row.get("published_at")):
+            raise SystemExit(f"B import blocked: required original title/source/time missing for {key}.")
+        if not clean(row.get("screening_reason_zh")) or not clean(row.get("reason_zh")) or not clean(row.get("category_zh")):
+            raise SystemExit(f"B import blocked: missing screening/score rationale or category for {key}.")
+        translated = clean(row.get("title_zh"))
+        if is_foreign(row.get("title")) and not usable_zh(translated):
+            raise SystemExit(f"B import blocked: foreign-language headline lacks usable Chinese translation: {key}.")
+        row = dict(row)
+        row["score"] = score
+        row["confidence"] = confidence
+        row["title_zh"] = translated or clean(row.get("title"))
+        row["category_zh"] = clean(row.get("category_zh"))
+        row["screening_reason_zh"] = clean(row.get("screening_reason_zh"), 240)
+        row["reason_zh"] = clean(row.get("reason_zh"), 240)
+        row["event_key"] = clean(row.get("event_key") or key, 120)
+        row["facts_to_verify"] = [clean(x, 200) for x in (row.get("facts_to_verify") or [])[:2]]
+        clean_items.append(row)
+    return clean_items
+
+def make_event(item):
+    score = item["score"]
+    kept = item["decision"] == "keep"
+    event = {
+        "id": item["id"], "title": clean(item.get("title")),
+        "title_zh": item["title_zh"], "summary": clean(item.get("summary")),
+        "source": clean(item.get("source")), "url": clean(item.get("url")),
+        "source_url": clean(item.get("url")), "published_at": clean(item.get("published_at")),
+        "event_country": clean(item.get("country") or "GLOBAL"),
+        "category": item["category_zh"], "importance": score,
+        "importance_level": importance_level(score),
+        "importance_model": "ChatGPT manual editorial review",
+        "translation_model": "ChatGPT conversation manual handoff" if is_foreign(item.get("title")) else "not_required",
+        "ai_assessment": {
+            "accepted": kept, "confidence": item["confidence"],
+            "reason_zh": item["reason_zh"], "screening_reason_zh": item["screening_reason_zh"],
+            "event_key": item["event_key"], "decision": item["decision"],
+            "facts_to_verify": item["facts_to_verify"],
+        },
+        "ai_screening": {"accepted": kept, "reason_zh": item["screening_reason_zh"], "rule_pool": "ChatGPT cloud conversation review"},
+        "manual_review_provenance": {
+            "provider": "ChatGPT or Gemini conversation UI; user-mediated file handoff",
+            "method": "manual_cloud_chat_handoff",
+            "batch_id": item.get("_batch_id", ""),
+            "reviewed": True,
+        },
+    }
+    return event
+
+def make_daily(response, items):
+    meta = response.get("meta") or {}
+    source_total = int(meta.get("source_total") or 0)
+    source_ok = int(meta.get("source_ok") or 0)
+    tiers_meta = meta.get("tiers") or {}
+    tiers = {}
+    for tier_name, countries in tiers_meta.items():
+        tiers[tier_name] = {}
+        for country, details in (countries or {}).items():
+            bucket = dict(details or {})
+            bucket.update({"country": bucket.get("country") or country, "events": [], "count": 0})
+            tiers[tier_name][country] = bucket
+    accepted = []
+    ai_news = []
+    supplement = []
+    for item in items:
+        item["_batch_id"] = response["batch_id"]
+        if item["decision"] != "keep":
+            continue
+        event = make_event(item)
+        tier = clean(item.get("tier"))
+        country = clean(item.get("country") or "GLOBAL")
+        section = clean(item.get("section"))
+        is_ai = section in ("ai_news", "_ai_candidates") or "AI / LLM" in country or "人工智能" in event["category"] or event["category"].lower() in ("ai", "ai/llm")
+        if is_ai:
+            ai_news.append(event)
+        elif tier in ("tier1", "tier2", "tier3", "tier4"):
+            tiers.setdefault(tier, {})
+            if country not in tiers[tier]:
+                tiers[tier][country] = {"country": country, "events": [], "count": 0, "target_max": 30}
+            tiers[tier][country]["events"].append(event)
+        else:
+            supplement.append(event)
+        accepted.append(event)
+    for tier in tiers.values():
+        for bucket in tier.values():
+            bucket["events"].sort(key=lambda e: (e["importance"], e["published_at"]), reverse=True)
+            bucket["count"] = len(bucket["events"])
+    for name in tiers:
+        tiers[name] = {country: bucket for country, bucket in tiers[name].items() if bucket.get("events")}
+    supplement.sort(key=lambda e: (e["importance"], e["published_at"]), reverse=True)
+    ai_news.sort(key=lambda e: (e["importance"], e["published_at"]), reverse=True)
+    global_top = sorted([e for e in accepted if e not in ai_news],
+                        key=lambda e: (e["importance"], e["published_at"]), reverse=True)[:10]
+    stats = dict(meta.get("stats") or {})
+    stats["events"] = sum(bucket.get("count", 0) for tier in tiers.values() for bucket in tier.values())
+    return {
+        "generated_beijing": response.get("generated_beijing") or meta.get("generated_beijing") or "",
+        "window_hours": meta.get("window_hours", 24), "version": "B-manual-cloud-chat",
+        "source_mode": "same production candidate batch; manually reviewed in a cloud chat UI",
+        "source_total": source_total, "source_ok": source_ok, "stats": stats,
+        "tiers": tiers, "global_top": global_top, "supplement": supplement,
+        "ai_news": ai_news[:20], "ai_news_count": len(ai_news[:20]),
+        "ai_news_status": "ready" if ai_news else "empty",
+        "ai_editorial": {
+            "status": "manual_chatgpt_review", "provider": "ChatGPT/Gemini conversation UI (manual file handoff)",
+            "batch_id": response["batch_id"], "candidate_count": len(items),
+            "screened_count": len(items), "scored_count": len(items),
+            "accepted_count": sum(1 for x in items if x["decision"] == "keep"),
+            "rejected_count": sum(1 for x in items if x["decision"] == "reject"),
+            "translated_count": sum(1 for x in items if is_foreign(x.get("title")) and usable_zh(x.get("title_zh"))),
+            "provenance": "manual_cloud_chat_handoff",
+        },
+        "importance_model": {"version": "ChatGPT/Gemini manual cloud review", "batch_id": response["batch_id"]},
+    }
+
+def make_comparison(a_path, b_result):
+    if not a_path.exists():
+        return {"schema_version": 1, "status": "waiting_for_a", "same_batch": False,
+                "batch_id": b_result["batch_id"], "a_status": "unavailable",
+                "b_status": b_result.get("status"), "items": []}
+    try:
+        a = json.loads(a_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {"schema_version": 1, "status": "waiting_for_a", "same_batch": False,
+                "batch_id": b_result["batch_id"], "a_status": "unreadable",
+                "b_status": b_result.get("status"), "items": []}
+    a_map = {str(x.get("id")): x for x in a.get("items", []) if isinstance(x, dict) and x.get("id")}
+    b_map = {str(x.get("id")): x for x in b_result.get("items", []) if isinstance(x, dict) and x.get("id")}
+    matched = []
+    for key in a_map.keys() & b_map.keys():
+        aa, bb = a_map[key], b_map[key]
+        if aa.get("score") is None:
+            delta = None
+        else:
+            delta = int(bb.get("score", 0)) - int(aa.get("score", 0))
+        matched.append({
+            "id": key, "title": bb.get("title") or aa.get("title") or "",
+            "title_zh_a": aa.get("title_zh") or "", "title_zh_b": bb.get("title_zh") or "",
+            "source": bb.get("source") or aa.get("source") or "",
+            "published_at": bb.get("published_at") or aa.get("published_at") or "",
+            "url": bb.get("url") or aa.get("url") or "",
+            "a_decision": aa.get("decision", "failed"), "b_decision": bb.get("decision"),
+            "a_score": aa.get("score"), "b_score": bb.get("score"), "score_delta": delta,
+            "a_screening_reason": aa.get("screening_reason_zh", ""),
+            "b_screening_reason": bb.get("screening_reason_zh", ""),
+            "a_reason": aa.get("reason_zh", ""), "b_reason": bb.get("reason_zh", ""),
+            "a_category": aa.get("category", ""), "b_category": bb.get("category_zh", ""),
+        })
+    scored = [x for x in matched if x.get("score_delta") is not None]
+    accepted_a = sum(1 for x in a_map.values() if x.get("decision") == "keep")
+    accepted_b = sum(1 for x in b_map.values() if x.get("decision") == "keep")
+    decision_agreement = sum(1 for x in matched if x["a_decision"] in ("keep", "reject") and x["a_decision"] == x["b_decision"])
+    absolute = [abs(x["score_delta"]) for x in scored]
+    same_batch = a.get("batch_id") == b_result.get("batch_id")
+    matched.sort(key=lambda x: (abs(x.get("score_delta") or 0), x.get("published_at") or ""), reverse=True)
+    return {
+        "schema_version": 1, "status": "ready" if same_batch and a.get("status") == "active" else "batch_mismatch" if not same_batch else "a_not_active",
+        "same_batch": same_batch, "batch_id": b_result.get("batch_id"),
+        "a_batch_id": a.get("batch_id"), "b_batch_id": b_result.get("batch_id"),
+        "a_status": a.get("status"), "b_status": b_result.get("status"),
+        "a_candidate_count": a.get("candidate_count", len(a_map)),
+        "b_candidate_count": b_result.get("candidate_count", len(b_map)),
+        "matched_count": len(matched), "a_kept_count": accepted_a, "b_kept_count": accepted_b,
+        "decision_agreement_count": decision_agreement,
+        "decision_agreement_rate": round(decision_agreement / max(1, len(matched)), 4),
+        "mean_absolute_score_delta": round(sum(absolute) / max(1, len(absolute)), 2) if absolute else None,
+        "items": matched,
+    }
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--daily", type=Path, default=DEFAULT_DAILY)
     parser.add_argument("--response", type=Path, default=DEFAULT_RESPONSE)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--b-results", type=Path, default=DEFAULT_B_RESULTS)
+    parser.add_argument("--comparison", type=Path, default=DEFAULT_COMPARE)
+    parser.add_argument("--a-results", type=Path, default=ROOT / "data" / "ai_review" / "a_results.json")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if not args.daily.exists(): raise SystemExit(f"Daily data not found: {args.daily}")
-    if not args.response.exists(): raise SystemExit(f"ChatGPT response not found: {args.response}")
-    data = json.loads(args.daily.read_text(encoding="utf-8"))
+    if not args.response.exists():
+        raise SystemExit(f"B response file missing: {args.response}")
     response = json.loads(args.response.read_text(encoding="utf-8"))
-    if response.get("schema_version") != 1 or not isinstance(response.get("items"), list):
-        raise SystemExit("Invalid response: expected schema_version=1 and an items array.")
-    lookup = {}
-    for row in all_events(data):
-        key = str(row.get("id") or row.get("url") or row.get("source_url") or row.get("title") or "")
-        if key: lookup.setdefault(key, []).append(row)
-    accepted = skipped = 0
-    for item in response["items"]:
-        if not isinstance(item, dict): skipped += 1; continue
-        key = str(item.get("id") or "")
-        targets = lookup.get(key)
-        if not targets:
-            skipped += 1
-            print(f"Skipped unknown id: {key[:100]}")
-            continue
-        try:
-            score = int(round(float(item.get("score"))))
-            confidence = max(0.0, min(1.0, float(item.get("confidence", 0))))
-        except (TypeError, ValueError):
-            skipped += 1; continue
-        if not 0 <= score <= 100 or confidence < 0.55:
-            skipped += 1; continue
-        title_zh = str(item.get("title_zh") or "").strip()
-        if title_zh and not usable_zh(title_zh):
-            skipped += 1; continue
-        if not args.dry_run:
-            for target in targets:
-                target["rule_importance"] = int(target.get("importance") or 0)
-                target["importance"] = score
-                target["importance_level"] = ("全球重大" if score >= 90 else "国家重大" if score >= 80 else "重要事件" if score >= 70 else "值得关注" if score >= 60 else "一般动态")
-                target["importance_model"] = "ChatGPT manual editorial review"
-                target["ai_assessment"] = {
-                    "confidence": round(confidence, 2), "reason_zh": str(item.get("reason_zh") or "")[:120],
-                    "event_key": str(item.get("event_key") or "")[:100],
-                    "decision": item.get("decision") if item.get("decision") in ("keep", "deprioritize") else "keep",
-                    "facts_to_verify": [str(x)[:160] for x in (item.get("facts_to_verify") or [])[:2]],
-                }
-                if usable_zh(title_zh): target["title_zh"] = title_zh
-        accepted += 1
+    items = validate(response)
+    b_result = {
+        "schema_version": 1, "variant": "B", "batch_id": response["batch_id"],
+        "status": "active", "provider": "ChatGPT/Gemini conversation UI (manual file handoff)",
+        "method": "manual_cloud_chat_handoff",
+        "generated_beijing": response.get("generated_beijing") or "",
+        "candidate_count": len(items), "screened_count": len(items),
+        "accepted_count": sum(1 for x in items if x["decision"] == "keep"),
+        "rejected_count": sum(1 for x in items if x["decision"] == "reject"),
+        "items": items,
+    }
+    daily = make_daily(response, items)
+    comparison = make_comparison(args.a_results, b_result)
     if args.dry_run:
-        print(f"DRY RUN: {accepted} valid results, {skipped} skipped; no files changed.")
+        print("B_IMPORT_DRY_RUN batch_id=%s candidates=%d kept=%d rejected=%d" % (
+            response["batch_id"], len(items), b_result["accepted_count"], b_result["rejected_count"]))
+        print("AB_COMPARE status=%s same_batch=%s matched=%s" % (
+            comparison.get("status"), comparison.get("same_batch"), comparison.get("matched_count", 0)))
         return
-    for tier in (data.get("tiers") or {}).values():
-        for bucket in (tier or {}).values():
-            if isinstance(bucket, dict) and isinstance(bucket.get("events"), list):
-                bucket["events"].sort(key=lambda e: (int(e.get("importance") or 0), e.get("published_at") or ""), reverse=True)
-    for section in ("global_top", "supplement", "ai_news"):
-        if isinstance(data.get(section), list):
-            data[section].sort(key=lambda e: (int(e.get("importance") or 0), e.get("published_at") or ""), reverse=True)
-    data["ai_editorial"] = {"status": "manual_chatgpt_review", "provider": "ChatGPT conversation (manual handoff; no API)", "reviewed_count": accepted, "skipped_count": skipped, "confidence_threshold": 0.55}
-    args.daily.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Applied {accepted} review results; skipped {skipped} invalid/unknown/low-confidence results.")
+    for path, payload in ((args.output, daily), (args.b_results, b_result), (args.comparison, comparison)):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("B_IMPORT_RESULT status=active batch_id=%s candidates=%d kept=%d rejected=%d" % (
+        response["batch_id"], len(items), b_result["accepted_count"], b_result["rejected_count"]))
+    print("AB_COMPARE status=%s same_batch=%s matched=%d mean_absolute_score_delta=%s" % (
+        comparison.get("status"), comparison.get("same_batch"), comparison.get("matched_count", 0),
+        comparison.get("mean_absolute_score_delta")))
 
 if __name__ == "__main__":
     main()
