@@ -235,29 +235,37 @@ def make_comparison(a_path, b_result):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--response", type=Path, default=DEFAULT_RESPONSE)
-    parser.add_argument("--manifest", type=Path, default=ROOT / "data" / "ai_review" / "chatgpt_review_manifest.json")
+    parser.add_argument("--manifest", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--b-results", type=Path, default=DEFAULT_B_RESULTS)
     parser.add_argument("--comparison", type=Path, default=DEFAULT_COMPARE)
-    parser.add_argument("--a-results", type=Path, default=ROOT / "data" / "ai_review" / "a_results.json")
+    parser.add_argument("--a-results", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if not args.response.exists():
         raise SystemExit(f"B response file missing: {args.response}")
     response = json.loads(args.response.read_text(encoding="utf-8"))
     items = validate(response)
-    if args.manifest.exists():
-        manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-        expected_batch = str(manifest.get("batch_id") or "")
-        expected_count = int(manifest.get("candidate_count", -1))
-        expected_ids = manifest.get("candidate_ids")
-        if expected_ids is None:
-            expected_ids = [str(row.get("id") or "") for row in (manifest.get("items") or []) if isinstance(row, dict)]
-        response_ids = [str(row.get("id") or "") for row in items]
-        if response.get("batch_id") != expected_batch:
-            raise SystemExit("B import blocked: response batch_id is stale or does not match the latest production candidate manifest.")
-        if len(items) != expected_count or set(response_ids) != set(str(x) for x in expected_ids):
-            raise SystemExit("B import blocked: response IDs/count do not exactly match the latest production candidate manifest.")
+    review_root = ROOT / "data" / "ai_review"
+    if args.manifest:
+        manifest_path = args.manifest
+    else:
+        historical_manifest = review_root / "manifests" / (str(response["batch_id"]) + ".json")
+        latest_manifest = review_root / "chatgpt_review_manifest.json"
+        manifest_path = historical_manifest if historical_manifest.exists() else latest_manifest
+    if not manifest_path.exists():
+        raise SystemExit("B import blocked: no persisted candidate manifest is available for this response batch.")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    expected_batch = str(manifest.get("batch_id") or "")
+    expected_count = int(manifest.get("candidate_count", -1))
+    expected_ids = manifest.get("candidate_ids")
+    if expected_ids is None:
+        expected_ids = [str(row.get("id") or "") for row in (manifest.get("items") or []) if isinstance(row, dict)]
+    response_ids = [str(row.get("id") or "") for row in items]
+    if response.get("batch_id") != expected_batch:
+        raise SystemExit("B import blocked: response batch_id does not match its persisted candidate manifest.")
+    if len(items) != expected_count or set(response_ids) != set(str(x) for x in expected_ids):
+        raise SystemExit("B import blocked: response IDs/count do not exactly match its persisted candidate manifest.")
     b_result = {
         "schema_version": 1, "variant": "B", "batch_id": response["batch_id"],
         "status": "active", "provider": "ChatGPT/Gemini conversation UI (manual file handoff)",
@@ -269,7 +277,13 @@ def main():
         "items": items,
     }
     daily = make_daily(response, items)
-    comparison = make_comparison(args.a_results, b_result)
+    if args.a_results:
+        a_results_path = args.a_results
+    else:
+        historical_a = review_root / ("a_results_" + str(response["batch_id"]) + ".json")
+        latest_a = review_root / "a_results.json"
+        a_results_path = historical_a if historical_a.exists() else latest_a
+    comparison = make_comparison(a_results_path, b_result)
     if args.dry_run:
         print("B_IMPORT_DRY_RUN batch_id=%s candidates=%d kept=%d rejected=%d" % (
             response["batch_id"], len(items), b_result["accepted_count"], b_result["rejected_count"]))
