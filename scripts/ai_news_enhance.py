@@ -7,7 +7,7 @@ import time
 import re
 import unicodedata
 from pathlib import Path
-from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetExceeded
+from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetExceeded, last_provider_info
 
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
@@ -157,6 +157,7 @@ def main():
             } for e in batch]}
         try:
             result = chat_json(system, payload, max_tokens=min(18000, 1600 + 250 * len(batch)), timeout=60)
+            provider_info = last_provider_info()
             returned = {str(x.get("id")):x for x in result.get("items",[]) if isinstance(x,dict)}
             missing = []
             for e in batch:
@@ -178,7 +179,9 @@ def main():
                         raise ValueError("confidence below configured minimum")
                     decisions[key] = {"accepted":x["accepted"], "score":score, "confidence":round(confidence,2),
                         "reason_zh":reason[:120], "screening_reason_zh":screen_reason[:120],
-                        "event_key":str(x.get("event_key") or key)[:100], "translation_zh":translation}
+                        "event_key":str(x.get("event_key") or key)[:100], "translation_zh":translation,
+                        "provider":provider_info.get("provider", "unknown"),
+                        "model":provider_info.get("model", "unknown")}
                 except (ValueError, TypeError) as exc:
                     missing.append((e, str(exc)))
             if missing:
@@ -335,8 +338,12 @@ def main():
     missing = [event_key(e) for e in final_events if event_key(e) not in decisions or
         (decisions[event_key(e)]["accepted"] and not isinstance(e.get("ai_assessment"),dict))]
     status = "active" if not errors and not missing and screened == len(events) else "partial"
-    d["ai_editorial"] = {"status":status, "provider":"configured AI client",
-        "model":os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
+    providers_used = sorted({str(x.get("provider")) for x in decisions.values() if x.get("provider")})
+    models_used = sorted({str(x.get("model")) for x in decisions.values() if x.get("model")})
+    d["ai_editorial"] = {"status":status,
+        "provider": providers_used[0] if len(providers_used) == 1 else ("mixed" if providers_used else "none"),
+        "providers_used": providers_used, "models_used": models_used,
+        "model": models_used[0] if len(models_used) == 1 else ("mixed" if models_used else "none"),
         "rule_pool":rules.get("name"), "candidate_count":len(events), "screened_count":screened,
         "scored_count":scored, "translated_count":translated, "rejected_count":removed,
         "failed_items":max(len(errors), sum(1 for event in events if event_key(event) not in decisions)), "unprocessed_items":sum(1 for event in events if event_key(event) not in decisions), "errors":errors[:20],
@@ -367,8 +374,8 @@ def main():
             "reason_zh": decision.get("reason_zh", "") if decision else "",
             "event_key": decision.get("event_key", key) if decision else key,
             "provenance": {
-                "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
-                "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
+                "provider": decision.get("provider") if decision else None,
+                "model": decision.get("model") if decision else None,
                 "rule_pool": rules.get("name"),
                 "screening": bool(decision),
                 "scoring": bool(decision and decision.get("accepted")),
