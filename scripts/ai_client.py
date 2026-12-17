@@ -11,9 +11,37 @@ import urllib.request
 import urllib.error
 import time
 
-# Gemini free-tier quotas are request-rate limited. Keep calls serial and paced.
-_MIN_REQUEST_INTERVAL = max(0.0, float(os.getenv('AI_MIN_REQUEST_INTERVAL', '7.0')))
+class AIQuotaExhausted(RuntimeError):
+    """Non-retryable provider quota exhaustion (e.g. daily requests/billing limit)."""
+
+class AIRequestBudgetExceeded(RuntimeError):
+    """Radar-News safety budget reached; no further provider call is allowed."""
+
+# Keep a conservative margin below the Gemini free-tier RPM limit.
+_MIN_REQUEST_INTERVAL = max(0.0, float(os.getenv('AI_MIN_REQUEST_INTERVAL', '8.0')))
 _LAST_REQUEST_AT = 0.0
+_REQUEST_COUNT = 0
+
+def _request_budget():
+    try:
+        return max(1, int(os.getenv("AI_MAX_REQUESTS_PER_RUN", "80")))
+    except (TypeError, ValueError):
+        return 80
+
+def _is_hard_quota_exhaustion(code, detail):
+    if code != 429:
+        return False
+    text = str(detail or "").lower().replace("-", "_").replace(" ", "_")
+    rate_limited = any(marker in text for marker in (
+        "per_minute", "perminute", "requests_per_minute", "rpm", "tokens_per_minute", "tpm"
+    ))
+    if rate_limited:
+        return False
+    return any(marker in text for marker in (
+        "you_exceeded_your_current_quota", "check_your_plan_and_billing",
+        "per_day", "perday", "requests_per_day", "daily_request",
+        "daily_quota", "billing", "limit: 0"
+    ))
 
 def configured():
     # Supports either generic OpenAI-compatible secrets or a dedicated Gemini key.
@@ -56,15 +84,21 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
         },
         method="POST"
     )
-    global _LAST_REQUEST_AT
+    global _LAST_REQUEST_AT, _REQUEST_COUNT
     data = None
     last_error = None
     for attempt in range(5):
-        # Respect provider request-per-minute limits; do not fan out failed requests.
+        if _REQUEST_COUNT >= _request_budget():
+            raise AIRequestBudgetExceeded(
+                "AI request safety budget reached (%d attempts); refusing additional provider calls"
+                % _request_budget()
+            )
+        # Count every HTTP attempt, including retries, against the safety budget.
         wait_for = _MIN_REQUEST_INTERVAL - (time.monotonic() - _LAST_REQUEST_AT)
         if wait_for > 0:
             time.sleep(wait_for)
         _LAST_REQUEST_AT = time.monotonic()
+        _REQUEST_COUNT += 1
         try:
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 data = json.loads(response.read().decode("utf-8"))
@@ -72,6 +106,11 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
         except urllib.error.HTTPError as exc:
             detail = exc.read(1000).decode("utf-8", "replace")
             last_error = RuntimeError("AI provider HTTP %s: %s" % (exc.code, detail))
+            if _is_hard_quota_exhaustion(exc.code, detail):
+                raise AIQuotaExhausted(
+                    "AI provider reports exhausted daily/project quota or billing limit; "
+                    "stopping immediately without retries. Details: %s" % detail[:500]
+                ) from exc
             # Authentication, invalid model, and malformed-request errors are not retryable.
             if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 4:
                 raise last_error from exc
