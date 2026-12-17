@@ -189,6 +189,19 @@ def make_comparison(a_path, b_result):
         return {"schema_version": 1, "status": "waiting_for_a", "same_batch": False,
                 "batch_id": b_result["batch_id"], "a_status": "unreadable",
                 "b_status": b_result.get("status"), "items": []}
+    if a.get("batch_id") != b_result.get("batch_id"):
+        return {
+            "schema_version": 1, "status": "batch_mismatch", "same_batch": False,
+            "batch_id": b_result.get("batch_id"), "a_batch_id": a.get("batch_id"),
+            "b_batch_id": b_result.get("batch_id"), "a_status": a.get("status"),
+            "b_status": b_result.get("status"),
+            "a_candidate_count": a.get("candidate_count", 0),
+            "b_candidate_count": b_result.get("candidate_count", 0),
+            "matched_count": 0, "a_kept_count": None, "b_kept_count": b_result.get("accepted_count"),
+            "decision_agreement_count": None, "decision_agreement_rate": None,
+            "mean_absolute_score_delta": None, "items": [],
+            "note": "A and B results are from different candidate batches; score deltas were intentionally suppressed.",
+        }
     a_map = {str(x.get("id")): x for x in a.get("items", []) if isinstance(x, dict) and x.get("id")}
     b_map = {str(x.get("id")): x for x in b_result.get("items", []) if isinstance(x, dict) and x.get("id")}
     matched = []
