@@ -3,6 +3,9 @@
 import os
 import sys
 import unittest
+import urllib.error
+from io import BytesIO
+from email.message import Message
 from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -30,6 +33,39 @@ class AIClientContractTests(unittest.TestCase):
     def test_explicit_generic_key_does_not_get_misrouted_to_gemini(self):
         with patch.dict(os.environ, {"AI_API_KEY":"test-key","GEMINI_API_KEY":"test-gemini-key","AI_MODEL":"test-model"}, clear=True):
             self.assertEqual(ai_client._base_url(), "https://api.openai.com/v1")
+
+
+    def test_hard_daily_quota_stops_without_retry(self):
+        with patch.dict(os.environ, {
+            "GEMINI_API_KEY": "test-key",
+            "AI_MIN_REQUEST_INTERVAL": "0",
+            "AI_MAX_REQUESTS_PER_RUN": "80"
+        }, clear=True):
+            ai_client._REQUEST_COUNT = 0
+            ai_client._LAST_REQUEST_AT = 0.0
+            body = b'{"error":{"message":"You exceeded your current quota, please check your plan and billing details"}}'
+            headers = Message()
+            error = urllib.error.HTTPError(
+                "https://example.invalid/chat/completions", 429,
+                "Too Many Requests", headers, BytesIO(body)
+            )
+            with patch("urllib.request.urlopen", side_effect=error) as request, patch("time.sleep"):
+                with self.assertRaises(ai_client.AIQuotaExhausted):
+                    ai_client.chat_json("system", {"items": []})
+                self.assertEqual(request.call_count, 1, "hard quota exhaustion must not retry")
+                self.assertEqual(ai_client._REQUEST_COUNT, 1)
+
+    def test_request_budget_prevents_extra_provider_calls(self):
+        with patch.dict(os.environ, {
+            "AI_API_KEY": "test-key", "AI_MODEL": "test-model",
+            "AI_MIN_REQUEST_INTERVAL": "0", "AI_MAX_REQUESTS_PER_RUN": "1"
+        }, clear=True):
+            ai_client._REQUEST_COUNT = 1
+            with patch("urllib.request.urlopen") as request:
+                with self.assertRaises(ai_client.AIRequestBudgetExceeded):
+                    ai_client.chat_json("system", {"items": []})
+                request.assert_not_called()
+        ai_client._REQUEST_COUNT = 0
 
 if __name__=="__main__":
     unittest.main()
