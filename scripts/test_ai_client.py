@@ -8,7 +8,7 @@ import tempfile
 import urllib.error
 from io import BytesIO
 from email.message import Message
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import ai_client
@@ -81,7 +81,7 @@ class AIClientContractTests(unittest.TestCase):
                 "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
                 429, "Too Many Requests", headers, BytesIO(body)
             )
-            response = unittest.mock.Mock()
+            response = Mock()
             response.__enter__.return_value.read.return_value = json.dumps({
                 "model": "openai/gpt-oss-120b",
                 "choices": [{"message": {"content": '{"ok": true}'}}],
