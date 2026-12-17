@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_INPUT = ROOT / "data" / "ai_review" / "chatgpt_review_input.json"
+DEFAULT_INPUT = ROOT / "data" / "ai_review" / "chatgpt_review_manifest.json"
 DEFAULT_PARTS = ROOT / "data" / "ai_review" / "response_parts"
 DEFAULT_OUTPUT = ROOT / "data" / "ai_review" / "chatgpt_response.json"
 
