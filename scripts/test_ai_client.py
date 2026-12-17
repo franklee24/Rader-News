@@ -37,6 +37,12 @@ class AIClientContractTests(unittest.TestCase):
             self.assertEqual(ai_client._base_url(), "https://api.openai.com/v1")
 
 
+    def test_daily_quota_wins_over_mixed_rpm_error_details(self):
+        detail = "You exceeded your current quota. Requests per minute and requests per day limits were exceeded; check your plan and billing details."
+        self.assertTrue(ai_client._is_hard_quota_exhaustion(429, detail))
+        self.assertFalse(ai_client._is_hard_quota_exhaustion(429, "Generate requests per minute exceeded"))
+
+
     def test_hard_daily_quota_stops_without_retry(self):
         with patch.dict(os.environ, {
             "GEMINI_API_KEY": "test-key",
