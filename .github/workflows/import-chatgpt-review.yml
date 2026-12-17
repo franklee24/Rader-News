@@ -37,7 +37,7 @@ jobs:
           elif [ -f data/ai_review/gemini_response.json ]; then
             echo 'Using supplied full B response JSON.'
           else
-            echo 'B import blocked: upload chatgpt_response.json or all response_parts/*.json files.' >&2
+            echo 'B import blocked: upload gemini_response.json or all response_parts/*.json files.' >&2
             exit 1
           fi
           python scripts/apply_chatgpt_review.py --dry-run
