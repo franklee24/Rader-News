@@ -119,9 +119,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
           AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
-          AI_BATCH_SIZE: '60'
+          AI_BATCH_SIZE: '80'
           AI_MIN_REQUEST_INTERVAL: '8.0'
-          AI_MAX_REQUESTS_PER_RUN: '80'
+          AI_MAX_REQUESTS_PER_RUN: '60'
         run: python scripts/ai_news_enhance.py
       - name: Remove repeats and undated events
         run: |
