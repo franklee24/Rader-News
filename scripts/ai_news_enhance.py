@@ -12,7 +12,7 @@ from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetEx
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
 RULE_POOL = ROOT / "config" / "rule_pool.json"
-BATCH = max(2, min(80, int(os.getenv("AI_BATCH_SIZE", "60"))))
+BATCH = max(2, min(100, int(os.getenv("AI_BATCH_SIZE", "80")))))
 MIN_CONFIDENCE = float(os.getenv("AI_MIN_CONFIDENCE", "0.55"))
 
 BASE_SYSTEM = """You are Radar-News's evidence-grounded editor. Apply the supplied rule pool explicitly.
