@@ -151,10 +151,15 @@ jobs:
         timeout-minutes: 60
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ }}
+          AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL || (secrets.GROQ && 'https://api.groq.com/openai/v1') }}
-          AI_MODEL: ${{ secrets.AI_MODEL || (secrets.GROQ && 'openai/gpt-oss-120b') || secrets.GEMINI_MODEL }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          GROQ_API_KEY: ${{ secrets.GROQ }}
+          GROQ_MODEL: ${{ secrets.GROQ_MODEL }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ secrets.OPENROUTER_MODEL }}
+          OPENROUTER_API_BASE_URL: ${{ secrets.OPENROUTER_API_BASE_URL }}
           AI_BATCH_SIZE: '80'
           AI_MIN_REQUEST_INTERVAL: '10.0'
           AI_MAX_REQUESTS_PER_RUN: '60'
