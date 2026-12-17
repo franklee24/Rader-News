@@ -3,6 +3,8 @@
 import os
 import sys
 import unittest
+import json
+import tempfile
 import urllib.error
 from io import BytesIO
 from email.message import Message
@@ -54,6 +56,53 @@ class AIClientContractTests(unittest.TestCase):
                     ai_client.chat_json("system", {"items": []})
                 self.assertEqual(request.call_count, 1, "hard quota exhaustion must not retry")
                 self.assertEqual(ai_client._REQUEST_COUNT, 1)
+
+    def test_shared_budget_survives_process_counter_reset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            budget_file = Path(tmp) / "shared-budget.json"
+            budget_file.write_text(json.dumps({"count": 1}), encoding="utf-8")
+            with patch.dict(os.environ, {
+                "AI_API_KEY": "test-key",
+                "AI_MODEL": "test-model",
+                "AI_MIN_REQUEST_INTERVAL": "0",
+                "AI_MAX_REQUESTS_PER_RUN": "1",
+                "AI_REQUEST_BUDGET_FILE": str(budget_file),
+            }, clear=True):
+                # Simulate a new translation Python process with a fresh local counter.
+                ai_client._REQUEST_COUNT = 0
+                with patch("urllib.request.urlopen") as request:
+                    with self.assertRaises(ai_client.AIRequestBudgetExceeded):
+                        ai_client.chat_json("system", {"items": []})
+                    request.assert_not_called()
+                persisted = json.loads(budget_file.read_text(encoding="utf-8"))
+                self.assertEqual(persisted["count"], 1)
+        ai_client._REQUEST_COUNT = 0
+
+    def test_shared_budget_missing_or_corrupt_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "missing-budget.json"
+            with patch.dict(os.environ, {
+                "AI_API_KEY": "test-key",
+                "AI_MODEL": "test-model",
+                "AI_MAX_REQUESTS_PER_RUN": "3",
+                "AI_REQUEST_BUDGET_FILE": str(missing),
+            }, clear=True), patch("urllib.request.urlopen") as request:
+                ai_client._REQUEST_COUNT = 0
+                with self.assertRaises(ai_client.AIRequestBudgetExceeded):
+                    ai_client.chat_json("system", {"items": []})
+                request.assert_not_called()
+            corrupt = Path(tmp) / "corrupt-budget.json"
+            corrupt.write_text("not-json", encoding="utf-8")
+            with patch.dict(os.environ, {
+                "AI_API_KEY": "test-key",
+                "AI_MODEL": "test-model",
+                "AI_MAX_REQUESTS_PER_RUN": "3",
+                "AI_REQUEST_BUDGET_FILE": str(corrupt),
+            }, clear=True), patch("urllib.request.urlopen") as request:
+                with self.assertRaises(ai_client.AIRequestBudgetExceeded):
+                    ai_client.chat_json("system", {"items": []})
+                request.assert_not_called()
+        ai_client._REQUEST_COUNT = 0
 
     def test_request_budget_prevents_extra_provider_calls(self):
         with patch.dict(os.environ, {
