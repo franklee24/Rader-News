@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline contract tests for no-API ChatGPT review scripts."""
+"""Offline contract tests for full-batch cloud-chat handoff, import, and A/B comparison."""
 import importlib.util
 import json
 import subprocess
@@ -17,65 +17,93 @@ def load_module(path, name):
 
 def main():
     prep = load_module("scripts/prepare_chatgpt_review.py", "prepare_review")
+    apply = load_module("scripts/apply_chatgpt_review.py", "apply_review")
     sample = {
-        "generated_beijing": "2026-11-01T06:00:00+08:00",
-        "global_top": [{
-            "id": "news-1", "title": "Important policy announcement",
-            "url": "https://example.com/news-1", "source": "Example",
-            "importance": 72, "summary": "A test summary."
-        }],
-        "ai_news": [{
-            "id": "news-2", "title": "AI research update",
-            "url": "https://example.com/news-2", "importance": 50
-        }]
+        "generated_beijing": "2026-11-01 06:00",
+        "tiers": {"tier1": {"中国": {"events": [
+            {"id": "news-1", "title": "Important policy announcement",
+             "url": "https://example.com/news-1", "source": "Example",
+             "published_at": "2026-11-01T05:00:00Z", "summary": "A test summary."}
+        ]}}},
+        "ai_news": [{"id": "news-2", "title": "AI research update",
+                     "url": "https://example.com/news-2", "source": "Research Desk",
+                     "published_at": "2026-11-01T04:00:00Z"}],
+        "_ai_candidates": [{"id": "news-3", "title": "A candidate outside current top lists",
+                           "url": "https://example.com/news-3", "source": "Example",
+                           "published_at": "2026-11-01T03:00:00Z"}],
     }
     rows = prep.collect(sample)
-    assert len(rows) == 2, rows
-    assert {x["id"] for x in rows} == {"news-1", "news-2"}
+    assert len(rows) == 3, rows
+    assert {x["id"] for x in rows} == {"news-1", "news-2", "news-3"}
+    assert any(x["section"] == "_ai_candidates" for x in rows), "full candidate pool must be exported"
+
     with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
-        daily = tmp / "daily.json"
-        response = tmp / "response.json"
-        daily.write_text(json.dumps({
-            "global_top": [{
-                "id": "news-1", "title": "Important policy announcement",
-                "url": "https://example.com/news-1", "importance": 72
-            }],
-            "supplement": [{
-                "id": "news-1", "title": "Duplicate copy of same story",
-                "url": "https://example.com/news-1", "importance": 72
-            }],
-            "ai_news": []
-        }), encoding="utf-8")
-        response.write_text(json.dumps({
-            "schema_version": 1,
-            "items": [
-                {"id": "news-1", "title_zh": "重要政策公告", "score": 84,
-                 "confidence": 0.9, "reason_zh": "影响范围较大",
-                 "event_key": "policy-test", "decision": "deprioritize",
-                 "facts_to_verify": []},
-                {"id": "unknown", "title_zh": "未知新闻", "score": 99, "confidence": 0.99},
-                {"id": "news-1", "title_zh": "低置信度新闻", "score": 90, "confidence": 0.2}
+        root = Path(tmp)
+        response_file = root / "response.json"
+        output = root / "b_daily.json"
+        b_results = root / "b_results.json"
+        comparison = root / "ab_comparison.json"
+        a_results = root / "a_results.json"
+        rows_out = [
+            {"id": "news-1", "title": "Important policy announcement", "summary": "A test summary.",
+             "source": "Example", "url": "https://example.com/news-1",
+             "published_at": "2026-11-01T05:00:00Z", "country": "中国", "tier": "tier1",
+             "section": "tier1", "category": "policy", "decision": "keep", "score": 84,
+             "confidence": 0.9, "category_zh": "国际政治", "title_zh": "重要政策公告",
+             "screening_reason_zh": "与重大政策相关", "reason_zh": "影响范围较大",
+             "event_key": "policy-test", "facts_to_verify": []},
+            {"id": "news-2", "title": "A minor sports update", "summary": "A second test.",
+             "source": "Example Sports", "url": "https://example.com/news-2",
+             "published_at": "2026-11-01T04:00:00Z", "country": "英国", "tier": "tier2",
+             "section": "tier2", "category": "sports", "decision": "reject", "score": 18,
+             "confidence": 0.88, "category_zh": "社会民生", "title_zh": "一则体育动态",
+             "screening_reason_zh": "当前简报价值较低", "reason_zh": "影响范围有限",
+             "event_key": "sports-test", "facts_to_verify": []}
+        ]
+        batch_id = apply.batch_id_for([x["id"] for x in rows_out])
+        response_file.write_text(json.dumps({
+            "schema_version": 2, "batch_id": batch_id, "candidate_count": 2,
+            "generated_beijing": "2026-11-01 06:00", "items": rows_out
+        }, ensure_ascii=False), encoding="utf-8")
+        a_results.write_text(json.dumps({
+            "schema_version": 1, "variant": "A", "batch_id": batch_id, "status": "active",
+            "candidate_count": 2, "items": [
+                {"id": "news-1", "title": "Important policy announcement", "title_zh": "重要政策公告",
+                 "source": "Example", "published_at": "2026-11-01T05:00:00Z",
+                 "decision": "keep", "score": 80, "category": "policy",
+                 "screening_reason_zh": "保留", "reason_zh": "影响大"},
+                {"id": "news-2", "title": "A minor sports update", "title_zh": "一则体育动态",
+                 "source": "Example Sports", "published_at": "2026-11-01T04:00:00Z",
+                 "decision": "keep", "score": 25, "category": "sports"}
             ]
-        }), encoding="utf-8")
+        }, ensure_ascii=False), encoding="utf-8")
         cmd = [sys.executable, str(ROOT / "scripts/apply_chatgpt_review.py"),
-               "--daily", str(daily), "--response", str(response), "--dry-run"]
+               "--response", str(response_file), "--output", str(output),
+               "--b-results", str(b_results), "--comparison", str(comparison),
+               "--a-results", str(a_results), "--dry-run"]
         dry = subprocess.run(cmd, check=True, capture_output=True, text=True)
-        assert "1 valid results, 2 skipped" in dry.stdout, dry.stdout
-        original = json.loads(daily.read_text(encoding="utf-8"))
-        assert original["global_top"][0]["importance"] == 72
+        assert "B_IMPORT_DRY_RUN" in dry.stdout, dry.stdout
+        assert not output.exists(), "dry run must not write output"
         cmd.remove("--dry-run")
         subprocess.run(cmd, check=True, capture_output=True, text=True)
-        updated = json.loads(daily.read_text(encoding="utf-8"))
-        assert updated["global_top"][0]["importance"] == 84
-        assert updated["supplement"][0]["importance"] == 84
-        assert updated["global_top"][0]["title_zh"] == "重要政策公告"
-        assert updated["global_top"][0]["rule_importance"] == 72
-        assert updated["global_top"][0]["ai_assessment"]["decision"] == "deprioritize"
-        # Current contract is annotation-only: decision does not remove the story.
-        assert len(updated["global_top"]) == 1
-        assert updated["ai_editorial"]["reviewed_count"] == 1
-    print("PASS: candidate export, ID validation, confidence gate, dry-run, duplicate surfaces, write-back and deprioritize annotation")
+        b = json.loads(output.read_text(encoding="utf-8"))
+        br = json.loads(b_results.read_text(encoding="utf-8"))
+        comp = json.loads(comparison.read_text(encoding="utf-8"))
+        assert b["ai_editorial"]["status"] == "manual_chatgpt_review"
+        assert br["candidate_count"] == 2 and br["accepted_count"] == 1 and br["rejected_count"] == 1
+        assert comp["same_batch"] is True and comp["matched_count"] == 2
+        assert comp["items"][0]["score_delta"] in (4, -5)
+        # Tampering with an ID or omitting a row must fail the batch hash check.
+        tampered = dict(json.loads(response_file.read_text(encoding="utf-8")))
+        tampered["items"] = tampered["items"][:-1]
+        with open(response_file, "w", encoding="utf-8") as handle:
+            json.dump(tampered, handle, ensure_ascii=False)
+        try:
+            apply.validate(json.loads(response_file.read_text(encoding="utf-8")))
+            raise AssertionError("incomplete candidate output should fail")
+        except SystemExit as exc:
+            assert "batch_id" in str(exc) or "candidate_count" in str(exc)
+    print("PASS: full candidate export, stable batch hash, strict B import, isolated B dataset, and same-batch A/B deltas")
 
 if __name__ == "__main__":
     main()
