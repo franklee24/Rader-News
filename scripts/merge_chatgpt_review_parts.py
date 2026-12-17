@@ -26,10 +26,19 @@ def merge(input_path, parts_dir):
     original = load_object(input_path)
     if original.get("schema_version") != 2 or not isinstance(original.get("items"), list):
         raise SystemExit("Original B candidate manifest must use schema_version=2.")
-    expected_items = original["items"]
-    expected_ids = [str(x.get("id") or "") for x in expected_items if isinstance(x, dict)]
-    if not expected_ids or len(expected_ids) != len(expected_items) or len(expected_ids) != len(set(expected_ids)):
+    if isinstance(original.get("candidate_ids"), list):
+        expected_ids = [str(x or "") for x in original["candidate_ids"]]
+    elif isinstance(original.get("items"), list):
+        expected_items = original["items"]
+        expected_ids = [str(x.get("id") or "") for x in expected_items if isinstance(x, dict)]
+        if len(expected_ids) != len(expected_items):
+            raise SystemExit("Original B candidate manifest contains non-object items.")
+    else:
+        raise SystemExit("Original B manifest must contain candidate_ids or items.")
+    if not expected_ids or any(not key for key in expected_ids) or len(expected_ids) != len(set(expected_ids)):
         raise SystemExit("Original B candidate manifest contains missing or duplicate IDs.")
+    if int(original.get("candidate_count", -1)) != len(expected_ids):
+        raise SystemExit("Original B manifest candidate_count does not match its ID list.")
     expected_hash = batch_id_for(expected_ids)
     if original.get("batch_id") != expected_hash:
         raise SystemExit("Original B manifest batch_id does not match its stable candidate IDs.")
