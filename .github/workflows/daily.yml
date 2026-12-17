@@ -10,6 +10,9 @@ on:
       - 'scripts/test_ai_news_contract.py'
       - 'scripts/ai_client.py'
       - 'scripts/ai_news_enhance.py'
+      - 'scripts/prepare_chatgpt_review.py'
+      - 'scripts/apply_chatgpt_review.py'
+      - 'scripts/test_chatgpt_review.py'
       - 'scripts/apply_reader_feedback.py'
       - 'scripts/test_reader_feedback_calibration.py'
       - 'scripts/test_ai_client.py'
@@ -73,7 +76,7 @@ jobs:
       - name: Test AI/LLM daily coverage and importance parity
         run: python scripts/test_ai_news_contract.py
       - name: Syntax-check AI modules
-        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/validate_ai_pipeline.py scripts/apply_reader_feedback.py scripts/translate_titles.py scripts/test_ai_client.py scripts/test_translation_quality.py scripts/test_importance_feedback.py scripts/test_reader_feedback_calibration.py
+        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/validate_ai_pipeline.py scripts/apply_reader_feedback.py scripts/translate_titles.py scripts/test_ai_client.py scripts/test_translation_quality.py scripts/test_importance_feedback.py scripts/test_reader_feedback_calibration.py scripts/prepare_chatgpt_review.py scripts/apply_chatgpt_review.py scripts/test_chatgpt_review.py
       - name: Test reader feedback calibration
         run: python scripts/test_reader_feedback_calibration.py
       - name: Test optional AI provider contract
@@ -83,6 +86,21 @@ jobs:
       - name: Build daily news
         timeout-minutes: 30
         run: python scripts/build_daily.py
+      - name: Prepare B cloud-chat review package from the exact same candidate batch
+        run: |
+          python scripts/prepare_chatgpt_review.py
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          p=Path('data/ai_review/chatgpt_review_input.json')
+          d=json.loads(p.read_text(encoding='utf-8'))
+          rows=list(csv.DictReader(Path('data/ai_review/chatgpt_review_input.csv').open(encoding='utf-utf-sig')))
+          assert d.get('schema_version') == 2
+          assert d.get('candidate_count') == len(d.get('items', [])) == len(rows) > 0
+          ids=[str(x.get('id') or '') for x in d['items']]
+          assert len(ids)==len(set(ids)), 'duplicate candidate IDs in B handoff'
+          print('B_HANDOFF_READY batch_id=%s candidates=%d' % (d['batch_id'],len(ids)))
+          PY
       - name: Verify source reliability report
         run: |
           python - <<'PY'
@@ -120,7 +138,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
           AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
-          AI_BATCH_SIZE: '40'
+          AI_BATCH_SIZE: '60'
+          AI_MIN_REQUEST_INTERVAL: '8.0'
+          AI_MAX_REQUESTS_PER_RUN: '80'
         run: python scripts/ai_news_enhance.py
       - name: Remove repeats and undated events
         run: |
@@ -408,7 +428,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/daily.json data/history/ data/source_health.json
+          git add data/daily.json data/history/ data/source_health.json data/ai_review/a_results.json
           if git diff --cached --quiet; then
             echo "No snapshot changes to commit"
           else
@@ -427,3 +447,17 @@ jobs:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Upload A results and B cloud-chat package for audit/handoff
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: radar-ab-review-${{ github.run_id }}
+          path: |
+            data/ai_review/a_results.json
+            data/ai_review/chatgpt_review_input.csv
+            data/ai_review/chatgpt_review_input.json
+            data/ai_review/chatgpt_review_prompt.md
+            data/daily.json
+            data/source_health.json
+          if-no-files-found: warn
+          retention-days: 7
