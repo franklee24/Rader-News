@@ -52,7 +52,7 @@ jobs:
           import hashlib, json, datetime
           from pathlib import Path
           root=Path("handoff/ai_review")
-          source=root/"chatgpt_review_input.json"
+          source=root/"gemini_review_input.json"
           if not source.exists():
               raise SystemExit("HANDOFF_BLOCKED: production artifact contains no B candidate input; refusing to publish a stale manifest.")
           batch=json.loads(source.read_text(encoding="utf-8"))

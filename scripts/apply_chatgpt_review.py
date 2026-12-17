@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a full no-API chat review and build a separate B dataset without overwriting A."""
+"""Validate a full user-operated Gemini web review and build a separate B dataset without overwriting A."""
 import argparse
 import hashlib
 import json
@@ -8,7 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RESPONSE = ROOT / "data" / "ai_review" / "chatgpt_response.json"
+DEFAULT_RESPONSE = ROOT / "data" / "ai_review" / "gemini_response.json"
 DEFAULT_OUTPUT = ROOT / "data" / "b_daily.json"
 DEFAULT_B_RESULTS = ROOT / "data" / "ai_review" / "b_results.json"
 DEFAULT_COMPARE = ROOT / "data" / "ab_comparison.json"
@@ -94,17 +94,17 @@ def make_event(item):
         "event_country": clean(item.get("country") or "GLOBAL"),
         "category": item["category_zh"], "importance": score,
         "importance_level": importance_level(score),
-        "importance_model": "ChatGPT manual editorial review",
-        "translation_model": "ChatGPT conversation manual handoff" if is_foreign(item.get("title")) else "not_required",
+        "importance_model": "Gemini web conversation manual editorial review",
+        "translation_model": "Gemini web conversation manual handoff" if is_foreign(item.get("title")) else "not_required",
         "ai_assessment": {
             "accepted": kept, "confidence": item["confidence"],
             "reason_zh": item["reason_zh"], "screening_reason_zh": item["screening_reason_zh"],
             "event_key": item["event_key"], "decision": item["decision"],
             "facts_to_verify": item["facts_to_verify"],
         },
-        "ai_screening": {"accepted": kept, "reason_zh": item["screening_reason_zh"], "rule_pool": "ChatGPT cloud conversation review"},
+        "ai_screening": {"accepted": kept, "reason_zh": item["screening_reason_zh"], "rule_pool": "Gemini web conversation review"},
         "manual_review_provenance": {
-            "provider": "ChatGPT or Gemini conversation UI; user-mediated file handoff",
+            "provider": "Gemini web UI; user-mediated file handoff",
             "method": "manual_cloud_chat_handoff",
             "batch_id": item.get("_batch_id", ""),
             "reviewed": True,
@@ -167,7 +167,7 @@ def make_daily(response, items):
         "ai_news": ai_news[:20], "ai_news_count": len(ai_news[:20]),
         "ai_news_status": "ready" if ai_news else "empty",
         "ai_editorial": {
-            "status": "manual_chatgpt_review", "provider": "ChatGPT/Gemini conversation UI (manual file handoff)",
+            "status": "manual_gemini_web_review", "provider": "Gemini web conversation UI (manual file handoff)",
             "batch_id": response["batch_id"], "candidate_count": len(items),
             "screened_count": len(items), "scored_count": len(items),
             "accepted_count": sum(1 for x in items if x["decision"] == "keep"),
@@ -175,7 +175,7 @@ def make_daily(response, items):
             "translated_count": sum(1 for x in items if is_foreign(x.get("title")) and usable_zh(x.get("title_zh"))),
             "provenance": "manual_cloud_chat_handoff",
         },
-        "importance_model": {"version": "ChatGPT/Gemini manual cloud review", "batch_id": response["batch_id"]},
+        "importance_model": {"version": "Gemini web manual review", "batch_id": response["batch_id"]},
     }
 
 def make_comparison(a_path, b_result):
@@ -281,7 +281,7 @@ def main():
         raise SystemExit("B import blocked: response IDs/count do not exactly match its persisted candidate manifest.")
     b_result = {
         "schema_version": 1, "variant": "B", "batch_id": response["batch_id"],
-        "status": "active", "provider": "ChatGPT/Gemini conversation UI (manual file handoff)",
+        "status": "active", "provider": "Gemini web conversation UI (manual file handoff)",
         "method": "manual_cloud_chat_handoff",
         "generated_beijing": response.get("generated_beijing") or "",
         "candidate_count": len(items), "screened_count": len(items),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge manual cloud-chat result parts only when they exactly cover the original candidate batch."""
+"""Merge manual Gemini web-review result parts only when they exactly cover the original candidate batch."""
 import argparse
 import hashlib
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "data" / "ai_review" / "chatgpt_review_manifest.json"
 DEFAULT_PARTS = ROOT / "data" / "ai_review" / "response_parts"
-DEFAULT_OUTPUT = ROOT / "data" / "ai_review" / "chatgpt_response.json"
+DEFAULT_OUTPUT = ROOT / "data" / "ai_review" / "gemini_response.json"
 
 def batch_id_for(ids):
     return hashlib.sha256("\n".join(sorted(str(x) for x in ids)).encode("utf-8")).hexdigest()[:20]

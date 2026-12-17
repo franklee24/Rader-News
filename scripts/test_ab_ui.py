@@ -10,7 +10,7 @@ html = (ROOT / "index.html").read_text(encoding="utf-8")
 required = (
     'id="variantA"', 'id="variantB"', 'id="variantCompare"',
     'id="abComparePanel"', "data/b_daily.json", "data/ab_comparison.json",
-    "manual_chatgpt_review", "same_batch", "score_delta",
+    "manual_gemini_web_review", "same_batch", "score_delta",
 )
 missing = [token for token in required if token not in html]
 if missing:

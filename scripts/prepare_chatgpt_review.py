@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the exact production candidate batch for a no-API ChatGPT/Gemini conversation review."""
+"""Export the exact production candidate batch for a user-operated Gemini web conversation review."""
 import csv
 import hashlib
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
 OUT = ROOT / "data" / "ai_review"
-MAX_ITEMS = max(1, int(os.getenv("CHATGPT_REVIEW_MAX_ITEMS", "20000")))
+MAX_ITEMS = max(1, int(os.getenv("GEMINI_WEB_REVIEW_MAX_ITEMS", "20000")))
 FIELDS = ["id", "title", "title_zh_existing", "summary", "source", "url",
           "published_at", "country", "tier", "section", "category", "review_part"]
 
@@ -63,7 +63,7 @@ def main():
     if not items:
         raise SystemExit("No candidate news items found; refusing to generate an empty review batch.")
     if len(items) >= MAX_ITEMS:
-        raise SystemExit(f"Candidate batch hit CHATGPT_REVIEW_MAX_ITEMS={MAX_ITEMS}; refusing silent truncation.")
+        raise SystemExit(f"Candidate batch hit GEMINI_WEB_REVIEW_MAX_ITEMS={MAX_ITEMS}; refusing silent truncation.")
     OUT.mkdir(parents=True, exist_ok=True)
     batch_id = hashlib.sha256("\n".join(sorted(row["id"] for row in items)).encode("utf-8")).hexdigest()[:20]
     meta = {
@@ -78,18 +78,18 @@ def main():
     }
     pack = {"schema_version": 2, "batch_id": batch_id, "candidate_count": len(items),
             "generated_beijing": meta["generated_beijing"], "meta": meta, "items": items}
-    (OUT / "chatgpt_review_input.json").write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with (OUT / "chatgpt_review_input.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+    (OUT / "gemini_review_input.json").write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with (OUT / "gemini_review_input.csv").open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=FIELDS, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(items)
-    prompt = f"""# Radar-News 双方案 B：云端对话式新闻编辑
+    prompt = f"""# Radar-News 双方案 B：Gemini 网页对话式新闻编辑
 
 本批次 ID：{batch_id}
 候选新闻总数：{len(items)}
 采集时间（北京时间）：{meta["generated_beijing"]}
 
-请使用附件 chatgpt_review_input.csv 对**全部候选行**逐条执行新闻编辑，不要仅处理前几条，不要为了凑够数量而保留低价值新闻。若可用，请使用数据分析/代码工具分批处理文件，并将最终完整 JSON 保存为可下载的 chatgpt_response.json，不要在聊天正文中粘贴数千条结果。
+请在 Gemini 网页中使用附件 gemini_review_input.csv 对**全部候选行**逐条执行新闻编辑，不要仅处理前几条，不要为了凑够数量而保留低价值新闻。若可用，请使用数据分析/代码工具分批处理文件，并将最终完整 JSON 保存为可下载的 gemini_response.json，不要在聊天正文中粘贴数千条结果。
 
 ## 任务
 1. 根据输入证据和新闻编辑规则池进行筛选。只有存在明确理由（重复、明显无关、低信号、无法核实且不可用等）才拒绝；不因国家、政治立场、媒体名气或非主流来源而自动拒绝。结果必须是 keep 或 reject，不要按数量配额凑数。
@@ -132,15 +132,15 @@ def main():
 
 必须做到：输入每一个 id 恰好对应一个输出对象；不得新增、遗漏、改写、重复任何 id。为每个对象原样回填输入 CSV 的 title、summary、source、url、published_at、country、tier、section、category 字段（缺失值保持空，不得猜测），这样结果文件可单独导入和审计。
 
-如果单次输出无法承载全部结果，不要截断或谎称已完成。按 CSV 的 review_part 列分批，分别创建 JSON 文件 `chatgpt_response_part_001.json`、`chatgpt_response_part_002.json` 等。每个分片仍需输出完整的每条字段，并将顶层设为：schema_version=2、batch_id=本批完整原始 batch_id、candidate_count=完整候选总数、generated_beijing=原采集时间、part_index=从 1 开始、parts_total=分片总数、part_candidate_count=本分片 items 数、part_ids_hash=SHA-256(本分片所有 id 排序后用真实换行符连接的 UTF-8 字节，再取前 20 位十六进制)、items=本分片结果。每个分片必须非空、ID 不重复，且所有分片合并后必须覆盖原始 CSV 每一个 ID 恰好一次。每条结果只能有 decision=keep/reject，score 为 0–100 数值，confidence 为 0–1 数值。输入标题本身已是简体中文时可保留；外文标题必须翻译。对于疑似同一事件的多条报道，event_key 应一致或高度一致。不要参考输入中的既有标题译文作为准确性依据，也不要使用任何既有规则分数来决定筛选或新分数。
+如果单次输出无法承载全部结果，不要截断或谎称已完成。按 CSV 的 review_part 列分批，分别创建 JSON 文件 `gemini_response_part_001.json`、`gemini_response_part_002.json` 等。每个分片仍需输出完整的每条字段，并将顶层设为：schema_version=2、batch_id=本批完整原始 batch_id、candidate_count=完整候选总数、generated_beijing=原采集时间、part_index=从 1 开始、parts_total=分片总数、part_candidate_count=本分片 items 数、part_ids_hash=SHA-256(本分片所有 id 排序后用真实换行符连接的 UTF-8 字节，再取前 20 位十六进制)、items=本分片结果。每个分片必须非空、ID 不重复，且所有分片合并后必须覆盖原始 CSV 每一个 ID 恰好一次。每条结果只能有 decision=keep/reject，score 为 0–100 数值，confidence 为 0–1 数值。输入标题本身已是简体中文时可保留；外文标题必须翻译。对于疑似同一事件的多条报道，event_key 应一致或高度一致。不要参考输入中的既有标题译文作为准确性依据，也不要使用任何既有规则分数来决定筛选或新分数。
 
-这是人工交接路径：不要声称调用了 API；完成后交付 chatgpt_response.json 文件。
+这是人工交接路径：不要声称调用了 API；完成后交付 gemini_response.json 文件。
 """
-    (OUT / "chatgpt_review_prompt.md").write_text(prompt, encoding="utf-8")
-    print(f"CHATGPT_REVIEW_BATCH batch_id={batch_id} candidates={len(items)}")
-    print(f"CSV: {OUT / 'chatgpt_review_input.csv'}")
-    print(f"JSON: {OUT / 'chatgpt_review_input.json'}")
-    print(f"Prompt: {OUT / 'chatgpt_review_prompt.md'}")
+    (OUT / "gemini_review_prompt.md").write_text(prompt, encoding="utf-8")
+    print(f"GEMINI_WEB_REVIEW_BATCH batch_id={batch_id} candidates={len(items)}")
+    print(f"CSV: {OUT / 'gemini_review_input.csv'}")
+    print(f"JSON: {OUT / 'gemini_review_input.json'}")
+    print(f"Prompt: {OUT / 'gemini_review_prompt.md'}")
 
 if __name__ == "__main__":
     main()
