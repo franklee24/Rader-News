@@ -19,6 +19,8 @@ assert "'10.0'" in source_client, "Gemini requests must be paced below free-tier
 assert "AI_MAX_REQUESTS_PER_RUN" in source_client and "AIQuotaExhausted" in source_client, "client must cap requests and stop immediately when daily quota is exhausted"
 assert "AI_BATCH_SIZE: '80'" in workflow, "production workflow must use quota-efficient AI batch size"
 assert "AI_MAX_REQUESTS_PER_RUN: '60'" in workflow, "production workflow must cap each run's Gemini requests"
+assert "AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json" in workflow and workflow.count("AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json") >= 3, "scoring and translation must share one per-edition budget file"
+assert "Initialize one shared Gemini request budget for the entire edition" in workflow, "edition budget must be initialized before AI calls"
 assert "timeout-minutes: 30" in workflow, "news collection must not stall production indefinitely"
 assert "precomputed/deterministic score" in prompt, "AI must ignore deterministic baseline scores"
 assert '"rule_score":int(e.get("importance") or 0)' not in source_ai, "baseline score must not be passed to AI"
