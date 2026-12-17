@@ -13,6 +13,8 @@ required = (
     "manual_gemini_web_review", "same_batch", "score_delta",
 )
 missing = [token for token in required if token not in html]
+if "manual_chatgpt_review" in html:
+    missing.append("stale manual_chatgpt_review UI gate")
 if missing:
     raise SystemExit("AB UI contract failed; missing: " + ", ".join(missing))
 scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
