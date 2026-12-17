@@ -18,7 +18,7 @@ class AIRequestBudgetExceeded(RuntimeError):
     """Radar-News safety budget reached; no further provider call is allowed."""
 
 # Keep a conservative margin below the Gemini free-tier RPM limit.
-_MIN_REQUEST_INTERVAL = max(0.0, float(os.getenv('AI_MIN_REQUEST_INTERVAL', '8.0')))
+_MIN_REQUEST_INTERVAL = max(0.0, float(os.getenv('AI_MIN_REQUEST_INTERVAL', '10.0')))
 _LAST_REQUEST_AT = 0.0
 _REQUEST_COUNT = 0
 
