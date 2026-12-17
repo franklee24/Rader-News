@@ -119,7 +119,7 @@ def main():
         b = json.loads(output.read_text(encoding="utf-8"))
         br = json.loads(b_results.read_text(encoding="utf-8"))
         comp = json.loads(comparison.read_text(encoding="utf-8"))
-        assert b["ai_editorial"]["status"] == "manual_chatgpt_review"
+        assert b["ai_editorial"]["status"] == "manual_gemini_web_review"
         assert br["candidate_count"] == 2 and br["accepted_count"] == 1 and br["rejected_count"] == 1
         assert comp["same_batch"] is True and comp["matched_count"] == 2
         assert comp["items"][0]["score_delta"] in (4, -7)
