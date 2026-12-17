@@ -373,7 +373,7 @@ def main():
             },
         }
         result_items.append(row)
-    batch_id = hashlib.sha256("\\n".join(sorted(row["id"] for row in result_items)).encode("utf-8")).hexdigest()[:20]
+    batch_id = hashlib.sha256("\n".join(sorted(row["id"] for row in result_items)).encode("utf-8")).hexdigest()[:20]
     review_dir = ROOT / "data" / "ai_review"
     review_dir.mkdir(parents=True, exist_ok=True)
     a_result = {
@@ -384,8 +384,10 @@ def main():
         "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
         "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
         "items": result_items,
+        "errors": errors[:20],
+        "unprocessed_items": sum(1 for row in result_items if row["decision"] == "failed"),
     }
-    (review_dir / "a_results.json").write_text(json.dumps(a_result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (review_dir / "a_results.json").write_text(json.dumps(a_result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("AI_AB_A_RESULT batch_id=%s status=%s candidates=%d" % (batch_id, status, len(result_items)))
     d["importance_model"] = {"version":"Rule-pool AI", "principle":"Screening, importance, and translation are separate AI outputs governed by config/rule_pool.json"}
     DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
