@@ -42,6 +42,10 @@ def _reserve_request_slot():
             )
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
+            if payload.get("blocked"):
+                raise AIRequestBudgetExceeded(
+                    str(payload.get("reason") or "Daily Gemini quota-day budget already reserved; no API calls allowed.")
+                )
             count = int(payload.get("count", -1))
         except Exception as exc:
             raise AIRequestBudgetExceeded(
