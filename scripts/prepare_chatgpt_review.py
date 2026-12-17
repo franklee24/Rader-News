@@ -1,82 +1,134 @@
 #!/usr/bin/env python3
-"""Export a compact, auditable news batch for manual ChatGPT review (no API)."""
+"""Export the exact production candidate batch for a no-API ChatGPT/Gemini conversation review."""
+import csv
+import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
 OUT = ROOT / "data" / "ai_review"
-MAX_ITEMS = 120
+MAX_ITEMS = max(1, int(os.getenv("CHATGPT_REVIEW_MAX_ITEMS", "20000")))
+FIELDS = ["id", "title", "title_zh_existing", "summary", "source", "url",
+          "published_at", "country", "tier", "section", "category"]
 
-def clean(value, limit=700):
+def clean(value, limit=1200):
     return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
+
+def event_key(event):
+    return clean(event.get("id") or event.get("url") or event.get("source_url") or event.get("title"))
 
 def collect(data):
     rows = []
     for tier_name, tier in (data.get("tiers") or {}).items():
         for country, bucket in (tier or {}).items():
-            for e in (bucket or {}).get("events", []):
-                rows.append((e, clean(country), clean(tier_name)))
-    for section in ("global_top", "supplement", "ai_news"):
-        for e in data.get(section, []) or []:
-            rows.append((e, clean(e.get("event_country") or e.get("country") or "GLOBAL"), section))
-    seen, result = set(), []
-    for e, country, section in rows:
-        url = clean(e.get("url") or e.get("source_url"))
-        title = clean(e.get("title"))
-        key = clean(e.get("id") or url or title)
-        if not key or key in seen:
+            for event in (bucket or {}).get("events", []):
+                rows.append((event, clean(country), clean(tier_name), tier_name))
+    for section in ("global_top", "supplement", "ai_news", "_ai_candidates"):
+        for event in data.get(section, []) or []:
+            country = clean(event.get("event_country") or event.get("country") or "GLOBAL")
+            rows.append((event, country, clean(event.get("tier") or ""), section))
+    result, seen = [], set()
+    for event, country, tier, section in rows:
+        if not isinstance(event, dict):
+            continue
+        key = event_key(event)
+        title = clean(event.get("title"))
+        if not key or key in seen or not title:
             continue
         seen.add(key)
+        source_names = event.get("source_names") or []
         result.append({
-            "id": key, "title": title, "title_zh_existing": clean(e.get("title_zh")),
-            "summary": clean(e.get("summary") or e.get("description")),
-            "source": clean(e.get("source")), "url": url,
-            "published_at": clean(e.get("published_at")), "country": country,
-            "section": section, "rule_score": int(e.get("importance") or 0),
+            "id": key, "title": title,
+            "title_zh_existing": clean(event.get("title_zh")),
+            "summary": clean(event.get("summary") or event.get("description")),
+            "source": clean(event.get("source") or (source_names[0] if source_names else "")),
+            "url": clean(event.get("url") or event.get("source_url")),
+            "published_at": clean(event.get("published_at")),
+            "country": country, "tier": tier, "section": section,
+            "category": clean(event.get("category")),
         })
-    result.sort(key=lambda x: (x["section"] == "ai_news", x["rule_score"]), reverse=True)
-    return result[:MAX_ITEMS]
+        if len(result) >= MAX_ITEMS:
+            break
+    return result
 
 def main():
     if not DAILY.exists():
-        raise SystemExit("data/daily.json missing; run the news collection step first.")
+        raise SystemExit("data/daily.json missing; run the production news collection step first.")
     data = json.loads(DAILY.read_text(encoding="utf-8"))
     items = collect(data)
     if not items:
-        raise SystemExit("No candidate news items found; refusing to produce an empty review pack.")
+        raise SystemExit("No candidate news items found; refusing to generate an empty review batch.")
+    if len(items) >= MAX_ITEMS:
+        raise SystemExit(f"Candidate batch hit CHATGPT_REVIEW_MAX_ITEMS={MAX_ITEMS}; refusing silent truncation.")
     OUT.mkdir(parents=True, exist_ok=True)
-    pack = {"schema_version": 1, "instructions": "ChatGPT editorial review; preserve ids exactly; do not invent facts; return JSON only.", "generated_beijing": data.get("generated_beijing") or data.get("generated_at") or "", "items": items}
+    batch_id = hashlib.sha256("\n".join(sorted(row["id"] for row in items)).encode("utf-8")).hexdigest()[:20]
+    meta = {
+        "generated_beijing": data.get("generated_beijing") or data.get("generated_at") or "",
+        "window_hours": data.get("window_hours", 24),
+        "source_total": data.get("source_total", 0),
+        "source_ok": data.get("source_ok", 0),
+        "stats": data.get("stats") or {},
+        "tiers": {tier: {country: {k: bucket.get(k) for k in ("country", "country_en", "code", "target_min", "target_max")}
+                         for country, bucket in (countries or {}).items()}
+                  for tier, countries in (data.get("tiers") or {}).items()},
+    }
+    pack = {"schema_version": 2, "batch_id": batch_id, "candidate_count": len(items),
+            "generated_beijing": meta["generated_beijing"], "meta": meta, "items": items}
     (OUT / "chatgpt_review_input.json").write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    prompt = """# Radar-News：ChatGPT 新闻编辑审核
+    with (OUT / "chatgpt_review_input.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(items)
+    prompt = f"""# Radar-News 双方案 B：云端对话式新闻编辑
 
-请模拟专业新闻编辑逐条审核。只依据输入标题、摘要、来源、时间和链接；信息不足时降低 confidence，不要编造背景。重要性不是标题党程度，也不是媒体热度。
+本批次 ID：{batch_id}
+候选新闻总数：{len(items)}
+采集时间（北京时间）：{meta["generated_beijing"]}
 
-## 评分标准（0–100）
-- 90–100：全球系统性影响、战争重大升级、全球宏观/金融冲击、重大政策转折或已证实的突破。
-- 80–89：对一个大国、关键产业或大量人口有重大影响。
-- 70–79：明确的重要政策、市场、科技或安全事件。
-- 60–69：有一定影响，值得持续关注。
-- 25–59：一般动态、局部事件或普通研究论文。
-- 普通学术论文如无临床/监管验证、规模化部署或强证据突破，通常不应超过55。
-- 不要把“涉及/面临审查/可能暴露的资产规模”误写成“已缴税金额/实际损失”。
-- 同一事件的多条报道应有相近评分，并赋予相同或高度一致的 event_key。
-- 结合影响、证据强度、时效性和独特性评分；避免把国家重要性直接等同于单条新闻的重要性。
+请使用附件 chatgpt_review_input.csv 对**全部候选行**逐条执行新闻编辑，不要仅处理前几条，不要为了凑够数量而保留低价值新闻。若可用，请使用数据分析/代码工具分批处理文件，并将最终完整 JSON 保存为可下载的 chatgpt_response.json，不要在聊天正文中粘贴数千条结果。
 
-## 输出要求
-只返回可解析 JSON，不要 Markdown 代码围栏或额外说明：
-{"schema_version":1,"items":[{"id":"必须原样保留输入id","title_zh":"准确简体中文标题","score":0,"confidence":0.0,"reason_zh":"不超过45字，解释影响及证据边界","event_key":"简短稳定的事件归类键","decision":"keep|deprioritize","facts_to_verify":["最多2条待核实信息"]}]}
+## 任务
+1. 根据输入证据和新闻编辑规则池进行筛选。只有存在明确理由（重复、明显无关、低信号、无法核实且不可用等）才拒绝；不因国家、政治立场、媒体名气或非主流来源而自动拒绝。结果必须是 keep 或 reject，不要按数量配额凑数。
+2. 对每条新闻独立给出 0–100 重要性分数；分数不是是否入选的替代品。
+3. 给出简体中文分类（如国际政治、宏观经济、科技与 AI、安全与国防、医疗健康、社会民生、商业、科学研究或其他；按内容判断，不必强行套类）。
+4. 对外文标题忠实翻译为简体中文，保留人物、机构、数字、归因和不确定性；不要把资产规模写成已发生损失或缴纳税额。
+5. 给出中文筛选理由、评分理由；证据不充分时降低 confidence，并在 facts_to_verify 中列明最多 2 项待核实事实。不可编造事实。
 
-必须为输入中的每个 id 输出一条结果。不要删除或改写 id。标题应忠实保留人物、数字、归因和不确定性。不要将资产规模翻译成税额。证据不足时降低 confidence 并指出待核实事实。
+## 输出格式（严格）
+只创建有效 UTF-8 JSON 文件，顶层必须为：
+{{
+  "schema_version": 2,
+  "batch_id": "{batch_id}",
+  "candidate_count": {len(items)},
+  "generated_beijing": "{meta["generated_beijing"]}",
+  "items": [
+    {{
+      "id": "原样保留输入 id",
+      "decision": "keep 或 reject",
+      "score": 0,
+      "confidence": 0.0,
+      "category_zh": "简体中文分类",
+      "title_zh": "简体中文标题",
+      "screening_reason_zh": "简体中文筛选理由，不超过 60 字",
+      "reason_zh": "简体中文评分理由，不超过 60 字",
+      "event_key": "简短且稳定的事件归类键",
+      "facts_to_verify": []
+    }}
+  ]
+}}
 
-## 待审核新闻 JSON
+必须做到：输入每一个 id 恰好对应一个输出对象；不得新增、遗漏、改写、重复任何 id。每条结果只能有 decision=keep/reject，score 为 0–100 数值，confidence 为 0–1 数值。输入标题本身已是简体中文时可保留；外文标题必须翻译。对于疑似同一事件的多条报道，event_key 应一致或高度一致。不要参考输入中的既有标题译文作为准确性依据，也不要使用任何既有规则分数来决定筛选或新分数。
+
+这是人工交接路径：不要声称调用了 API；完成后交付 chatgpt_response.json 文件。
 """
-    prompt += json.dumps(pack, ensure_ascii=False, indent=2)
-    (OUT / "chatgpt_review_prompt.md").write_text(prompt + "\n", encoding="utf-8")
-    print(f"Prepared {len(items)} review candidates.")
+    (OUT / "chatgpt_review_prompt.md").write_text(prompt, encoding="utf-8")
+    print(f"CHATGPT_REVIEW_BATCH batch_id={batch_id} candidates={len(items)}")
+    print(f"CSV: {OUT / 'chatgpt_review_input.csv'}")
+    print(f"JSON: {OUT / 'chatgpt_review_input.json'}")
     print(f"Prompt: {OUT / 'chatgpt_review_prompt.md'}")
-    print(f"Input JSON: {OUT / 'chatgpt_review_input.json'}")
 
 if __name__ == "__main__":
     main()
