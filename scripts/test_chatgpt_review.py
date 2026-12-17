@@ -19,6 +19,7 @@ def main():
     prep = load_module("scripts/prepare_chatgpt_review.py", "prepare_review")
     apply = load_module("scripts/apply_chatgpt_review.py", "apply_review")
     editor = load_module("scripts/ai_news_enhance.py", "ai_news_enhance")
+    merge_parts = load_module("scripts/merge_chatgpt_review_parts.py", "merge_review_parts")
     sample = {
         "generated_beijing": "2026-11-01 06:00",
         "tiers": {"tier1": {"中国": {"events": [
@@ -63,6 +64,33 @@ def main():
              "event_key": "sports-test", "facts_to_verify": []}
         ]
         batch_id = apply.batch_id_for([x["id"] for x in rows_out])
+        input_manifest = root / "manifest.json"
+        input_manifest.write_text(json.dumps({
+            "schema_version": 2, "batch_id": batch_id, "candidate_count": 2,
+            "generated_beijing": "2026-11-01 06:00",
+            "items": [{"id": x["id"]} for x in rows_out]
+        }), encoding="utf-8")
+        parts_dir = root / "parts"
+        parts_dir.mkdir()
+        for index, row in enumerate(rows_out, 1):
+            part = {
+                "schema_version": 2, "batch_id": batch_id, "candidate_count": 2,
+                "generated_beijing": "2026-11-01 06:00", "part_index": index,
+                "parts_total": 2, "part_candidate_count": 1,
+                "part_ids_hash": merge_parts.batch_id_for([row["id"]]), "items": [row]
+            }
+            (parts_dir / f"part_{index:03}.json").write_text(json.dumps(part, ensure_ascii=False), encoding="utf-8")
+        merged = merge_parts.merge(input_manifest, parts_dir)
+        assert merged["batch_id"] == batch_id and merged["candidate_count"] == 2
+        assert {x["id"] for x in merged["items"]} == {"news-1", "news-2"}
+        incomplete_parts = root / "incomplete_parts"
+        incomplete_parts.mkdir()
+        (incomplete_parts / "part_001.json").write_text((parts_dir / "part_001.json").read_text(encoding="utf-8"), encoding="utf-8")
+        try:
+            merge_parts.merge(input_manifest, incomplete_parts)
+            raise AssertionError("missing response part must fail closed")
+        except SystemExit as exc:
+            assert "Missing part indexes" in str(exc)
         response_file.write_text(json.dumps({
             "schema_version": 2, "batch_id": batch_id, "candidate_count": 2,
             "generated_beijing": "2026-11-01 06:00", "items": rows_out
@@ -105,7 +133,7 @@ def main():
             raise AssertionError("incomplete candidate output should fail")
         except SystemExit as exc:
             assert "batch_id" in str(exc) or "candidate_count" in str(exc)
-    print("PASS: full candidate export, stable batch hash, strict B import, isolated B dataset, and same-batch A/B deltas")
+    print("PASS: full candidate export, matching A/B batch IDs, safe multipart merge, strict B import, isolated B dataset, and same-batch A/B deltas")
 
 if __name__ == "__main__":
     main()
