@@ -465,7 +465,7 @@ function updateEditorialStatus(){
  const a=A_RESULT||{},b=B_DATA||{};
  if(stamp)stamp.textContent=pointer.generated_beijing?'本轮候选采集：'+pointer.generated_beijing:'未找到本轮候选清单';
  let aText='A 方案：尚无可读取的逐条 AI 运行记录。';
- if(a.status==='active'&&Number(a.scored_count)===Number(a.candidate_count)&&Number(a.translated_count)===Number(a.candidate_count)){
+ if(a.status==='active'&&Number(a.failed_count||0)===0){
   aText='A 方案：本轮 AI 筛选、评分与翻译已完成（'+a.scored_count+'/'+a.candidate_count+' 条），结果状态 active。';
  }else if(a.status){
   aText='A 方案：本轮未通过生产门禁（'+a.status+'），候选 '+(a.candidate_count??'—')+' 条，已筛选 '+(a.screened_count??0)+'、评分 '+(a.scored_count??0)+'、翻译 '+(a.translated_count??0)+'。正式新闻页保留上一版成功数据，未把失败批次当作新结果发布。';
