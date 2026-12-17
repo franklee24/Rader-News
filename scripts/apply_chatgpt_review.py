@@ -61,8 +61,11 @@ def validate(response):
             raise SystemExit(f"B import blocked: invalid score/confidence for {key}.")
         if decision not in ("keep", "reject") or not 0 <= score <= 100 or not 0 <= confidence <= 1:
             raise SystemExit(f"B import blocked: invalid decision, score, or confidence for {key}.")
-        if not clean(row.get("title")) or not clean(row.get("source")) or not clean(row.get("published_at")):
-            raise SystemExit(f"B import blocked: required original title/source/time missing for {key}.")
+        if not clean(row.get("title")):
+            raise SystemExit(f"B import blocked: original title missing for {key}.")
+        for field in ("summary", "source", "url", "published_at", "country", "tier", "section", "category"):
+            if field not in row:
+                raise SystemExit(f"B import blocked: original metadata field {field} missing for {key}; preserve blank values instead of guessing.")
         if not clean(row.get("screening_reason_zh")) or not clean(row.get("reason_zh")) or not clean(row.get("category_zh")):
             raise SystemExit(f"B import blocked: missing screening/score rationale or category for {key}.")
         translated = clean(row.get("title_zh"))
