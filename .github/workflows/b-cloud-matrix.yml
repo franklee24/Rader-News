@@ -1,0 +1,144 @@
+name: B Gemma cloud capacity benchmark (no publish)
+on:
+  push:
+    branches: [ops/b-cloud-matrix-dec17]
+    paths: ['.github/workflows/b-cloud-matrix.yml']
+permissions:
+  contents: read
+concurrency:
+  group: radar-b-cloud-matrix-dec17
+  cancel-in-progress: true
+jobs:
+  real-news-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start isolated CPU inference service
+        run: |
+          docker run -d --name radar-ollama -p 127.0.0.1:11434:11434 ollama/ollama
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/tags; then break; fi
+            sleep 2
+          done
+          docker exec radar-ollama ollama pull gemma3:4b
+          docker exec radar-ollama ollama list
+      - name: Review real candidates, measure throughput and validate evidence
+        env:
+          PYTHONPATH: scripts
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, time, urllib.request
+          from pathlib import Path
+          from ai_news_enhance import BASE_SYSTEM, is_foreign_title, usable_translation
+          source = json.loads(Path("data/ai_review/a_results.json").read_text())
+          rules = json.loads(Path("config/rule_pool.json").read_text())
+          rows = source["items"]
+          assert rows and len({r["id"] for r in rows}) == len(rows)
+          batch = hashlib.sha256("\n".join(sorted(r["id"] for r in rows)).encode()).hexdigest()[:20]
+          assert batch == source["batch_id"] == "2caa3ff19a729b463455"
+          # Fixed, reproducible sample across the real candidate batch. Never publish a sample as a full edition.
+          assert len(rows) >= 96
+          shard = int(os.environ["SHARD"])
+          sample = [rows[i * len(rows) // 96] for i in range(shard, 96, 8)]
+          report = {"status":"pilot_only", "model":"gemma3:4b", "provider":"Ollama on GitHub-hosted CPU runner",
+                    "batch_id":batch, "candidate_count":len(rows), "sample_count":len(sample), "shard":shard, "batch_seconds":[], "items":[], "errors":[]}
+          out = Path("b-cloud-pilot.json")
+          started = time.monotonic()
+          system = BASE_SYSTEM + "\n\nACTIVE RULE POOL:\n" + json.dumps(rules, ensure_ascii=False)
+          try:
+              for offset in range(0, len(sample), 4):
+                  part = sample[offset:offset+4]
+                  payload = {"items":[dict({k:r.get(k,"") for k in ("title","summary","category","country","source","published_at")}, id=str(i)) for i,r in enumerate(part)]}
+                  req = urllib.request.Request("http://127.0.0.1:11434/api/chat",
+                      data=json.dumps({"model":"gemma3:4b","stream":False,"format":{"type":"object","required":["items"],"properties":{"items":{"type":"array","minItems":len(part),"maxItems":len(part),"items":{"type":"object","required":["id","accepted","score","confidence","screening_reason_zh","reason_zh","event_key","translation_zh"],"properties":{"id":{"type":"string","enum":[str(i) for i in range(len(part))]},"accepted":{"type":"boolean"},"score":{"type":"integer","minimum":0,"maximum":100},"confidence":{"type":"number","minimum":0,"maximum":1},"screening_reason_zh":{"type":"string"},"reason_zh":{"type":"string"},"event_key":{"type":"string"},"translation_zh":{"type":"string"}}}}}},
+                        "options":{"temperature":0,"num_ctx":8192,"num_predict":2500},
+                        "messages":[{"role":"system","content":system},{"role":"user","content":json.dumps(payload,ensure_ascii=False)}]},ensure_ascii=False).encode(),
+                      headers={"Content-Type":"application/json"})
+                  tick = time.monotonic()
+                  with urllib.request.urlopen(req,timeout=480) as response:
+                      result=json.load(response)
+                  items=json.loads(result["message"]["content"])["items"]
+                  assert len(items)==len(part) and len({x["id"] for x in items})==len(part), "model returned incomplete or duplicate IDs"
+                  lookup={str(i):r for i,r in enumerate(part)}
+                  assert set(lookup)=={x["id"] for x in items}, "model returned incorrect candidate IDs"
+                  for x in items:
+                      assert isinstance(x["accepted"],bool)
+                      assert 0<=float(x["score"])<=100 and 0<=float(x["confidence"])<=1
+                      assert str(x["screening_reason_zh"]).strip() and str(x["reason_zh"]).strip() and str(x["event_key"]).strip()
+                      title=lookup[x["id"]]["title"]
+                      if is_foreign_title(title):
+                          assert usable_translation(title,x["translation_zh"])
+                      original=lookup[x["id"]]
+                      x["id"]=original["id"]
+                      report["items"].append({"input":original,"output":x})
+                  report["batch_seconds"].append(round(time.monotonic()-tick,2))
+                  print("B_PILOT_BATCH_OK",offset,len(part),"seconds",round(time.monotonic()-tick,2),
+                        "prompt_tokens",result.get("prompt_eval_count"),"output_tokens",result.get("eval_count"),flush=True)
+              report["status"]="pilot_passed"
+          except Exception as exc:
+              report["errors"].append(repr(exc))
+              report["status"]="pilot_failed"
+              raise
+          finally:
+              report["elapsed_seconds"]=round(time.monotonic()-started,2)
+              out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+              print("B_CLOUD_PILOT_RESULT",report["status"],"validated",len(report["items"]),"of",len(sample),"seconds",report["elapsed_seconds"],flush=True)
+          PY
+      - name: Preserve pilot evidence without altering published editions
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: b-matrix-${{ matrix.shard }}
+          path: b-cloud-pilot.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  verify-sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    needs: real-news-pilot
+    if: always()
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: b-matrix-*
+          path: b-matrix-evidence
+      - name: Verify all 96 distinct candidates and summarize cold and warm runtime
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from statistics import median
+          import hashlib, json
+          source = json.loads(Path("data/ai_review/a_results.json").read_text())
+          rows = source["items"]
+          batch = hashlib.sha256("\n".join(sorted(r["id"] for r in rows)).encode()).hexdigest()[:20]
+          assert batch == source["batch_id"] == "2caa3ff19a729b463455"
+          seen = set()
+          warm, elapsed, errors = [], [], []
+          for p in sorted(Path("b-matrix-evidence").glob("b-matrix-*/b-cloud-pilot.json")):
+              r = json.loads(p.read_text())
+              n = int(p.parent.name.rsplit("-",1)[1])
+              assert n in range(8) and n not in seen
+              seen.add(n)
+              assert r["batch_id"] == batch and r["shard"] == n and r["sample_count"] == 12
+              expected = {rows[i * len(rows) // 96]["id"] for i in range(n,96,8)}
+              actual = [v["output"]["id"] for v in r["items"]]
+              assert len(actual) == len(set(actual)) and set(actual) <= expected
+              assert all(v["input"]["id"] == v["output"]["id"] for v in r["items"])
+              if r["status"] != "pilot_passed" or set(actual) != expected or len(r["batch_seconds"]) != 3:
+                  errors.append(f"shard {n}: {len(actual)}/12 valid")
+              warm.extend(r["batch_seconds"][1:])
+              elapsed.append(r["elapsed_seconds"])
+              print("B_MATRIX_SHARD",n,"valid",len(actual),"inference_s",r["elapsed_seconds"],flush=True)
+          print("B_MATRIX_SUMMARY",json.dumps({"shards":len(seen),"warm_batch_median_s":median(warm) if warm else None,
+             "max_worker_inference_s":max(elapsed) if elapsed else None,"incomplete":errors},sort_keys=True))
+          assert seen == set(range(8)) and not errors, errors
+          PY
