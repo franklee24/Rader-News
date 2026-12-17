@@ -1,0 +1,73 @@
+name: B Gemini full-table handoff verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/b-gemini-full-table.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read exact candidate manifest
+        id: batch
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          m=json.loads(Path("data/ai_review/handoff_latest.json").read_text())
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print("run_id="+str(int(m["source_run_id"])), file=f)
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: radar-ab-review-${{ steps.batch.outputs.run_id }}
+          run-id: ${{ steps.batch.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: handoff
+      - name: Export and round-trip verify every candidate
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python - <<'PY'
+          import csv, hashlib, json, shutil
+          from pathlib import Path
+          from ai_news_enhance import BASE_SYSTEM
+          batch=json.loads(Path("handoff/ai_review/gemini_review_input.json").read_text())
+          manifest=json.loads(Path("data/ai_review/chatgpt_review_manifest.json").read_text())
+          rows=batch["items"]
+          ids=[str(row["id"]) for row in rows]
+          assert ids and len(ids)==len(set(ids))==int(batch["candidate_count"])
+          assert hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()[:20]==batch["batch_id"]==manifest["batch_id"]
+          assert set(ids)==set(manifest["candidate_ids"])
+          cols=["id","title","summary","source","published_at","country","category","url"]
+          def cell(row,k):
+              v=row.get(k,"")
+              if k=="url": v=v or row.get("link","")
+              if k=="published_at": v=v or row.get("published","")
+              return "" if v is None else (json.dumps(v,ensure_ascii=False) if isinstance(v,(dict,list)) else str(v))
+          out=Path("gemini-full-table"); out.mkdir()
+          target=out/"news.csv"
+          with target.open("w",encoding="utf-8-sig",newline="") as f:
+              w=csv.writer(f)
+              w.writerow(cols)
+              w.writerows([[cell(row,k) for k in cols] for row in rows])
+          with target.open(encoding="utf-8-sig",newline="") as f:
+              back=list(csv.DictReader(f))
+          assert len(back)==len(rows) and [r["id"] for r in back]==ids
+          assert all([r[k] for k in cols]==[cell(orig,k) for k in cols] for r,orig in zip(back,rows))
+          assert target.stat().st_size<100_000_000
+          shutil.copyfile("config/rule_pool.json",out/"rule_pool.json")
+          (out/"prompt.txt").write_text(BASE_SYSTEM+"\n\n请将附带的完整 news.csv 作为同一批新闻，结合附带的 rule_pool.json 全部规则一次性审核。不抽样、不按程序预筛、不凑数。审核每一个ID，跨全表识别重复事件，筛选、分类、评分和翻译。输出可下载JSON，逐ID标明采纳或拒绝及理由，采纳条目提供评分、中文标题及分类，保留原始ID。不要凭空编造，若无法完整处理则明确说明，不得声称全部完成。批次："+batch["batch_id"]+"，候选总数："+str(len(rows))+"。",encoding="utf-8")
+          (out/"manifest.json").write_text(json.dumps({"batch_id":batch["batch_id"],"candidate_count":len(rows),"candidate_ids":ids,"csv_bytes":target.stat().st_size,"status":"export_verified_only_not_model_reviewed"},ensure_ascii=False,indent=2),encoding="utf-8")
+          print("FULL_TABLE_EXPORT_VERIFIED",len(rows),"rows",target.stat().st_size,"bytes","batch",batch["batch_id"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gemini-full-table
+          path: gemini-full-table/
+          retention-days: 7
