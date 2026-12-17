@@ -62,6 +62,12 @@ class AIClientContractTests(unittest.TestCase):
         self.assertFalse(ai_client._is_hard_quota_exhaustion(429, "Generate requests per minute exceeded"))
 
 
+    def test_groq_tpm_error_with_billing_link_is_transient(self):
+        detail = "Rate limit reached on tokens per minute (TPM): Limit 8000. Try again later. Upgrade at https://console.groq.com/settings/billing."
+        self.assertFalse(ai_client._is_hard_quota_exhaustion(429, detail))
+        self.assertTrue(ai_client._is_hard_quota_exhaustion(429, "tokens per day (TPD): Limit 200000"))
+        self.assertTrue(ai_client._is_hard_quota_exhaustion(429, "requests per minute, limit: 0"))
+
     def test_hard_daily_quota_stops_without_retry(self):
         with patch.dict(os.environ, {
             "GEMINI_API_KEY": "test-key",

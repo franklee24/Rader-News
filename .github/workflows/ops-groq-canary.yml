@@ -5,6 +5,7 @@ on:
       - ops/groq-canary-dec17
     paths:
       - '.github/workflows/ops-groq-canary.yml'
+concurrency: radar-groq-canary-dec17
 permissions:
   contents: read
 jobs:
@@ -35,7 +36,10 @@ jobs:
           AI_MIN_REQUEST_INTERVAL: '65'
           AI_MAX_REQUESTS_PER_RUN: '3'
           AI_LOG_USAGE: '1'
-        run: python3 scripts/ai_news_enhance.py
+        run: |
+          # Allow the prior diagnostic requests to drain before this run.
+          sleep 65
+          python3 scripts/ai_news_enhance.py
       - name: Check all eight items have real Groq results
         run: |
           python3 - <<'PY'
@@ -48,5 +52,3 @@ jobs:
           assert all(item['provenance']['method'] == 'live_api_response' for item in data['items'])
           print('GROQ_CANARY_VALIDATED', data['scored_count'], data['translated_count'])
           PY
-
-# Branch-only diagnostic: no deploy, repository writes, or schedule.

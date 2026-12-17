@@ -73,19 +73,20 @@ def _is_hard_quota_exhaustion(code, detail):
     if code != 429:
         return False
     text = str(detail or "").lower().replace("-", "_").replace(" ", "_")
-    # If the provider reports a daily/billing exhaustion alongside an RPM violation,
-    # the hard quota takes precedence: repeated retries cannot restore daily quota.
-    hard_quota = any(marker in text for marker in (
-        "you_exceeded_your_current_quota", "check_your_plan_and_billing",
-        "per_day", "perday", "requests_per_day", "daily_request",
-        "daily_quota", "billing", "limit: 0"
-    ))
-    if hard_quota:
+    # Explicit daily limits or a disabled model take precedence over minute rate hints.
+    if any(marker in text for marker in (
+        "per_day", "perday", "requests_per_day", "tokens_per_day", "daily_request",
+        "daily_quota", "(rpd)", "(tpd)", "limit:_0"
+    )):
         return True
-    rate_limited = any(marker in text for marker in (
-        "per_minute", "perminute", "requests_per_minute", "rpm", "tokens_per_minute", "tpm"
-    ))
-    return not rate_limited
+    # Groq includes an upgrade/billing link in transient TPM errors. A billing URL alone
+    # does not turn a known minute-rate limit into daily/project exhaustion.
+    if any(marker in text for marker in (
+        "per_minute", "perminute", "(rpm)", "(tpm)", "(itpm)", "(otpm)"
+    )):
+        return False
+    return True
+
 
 def configured():
     # Supports generic OpenAI-compatible, Groq, or dedicated Gemini credentials.
