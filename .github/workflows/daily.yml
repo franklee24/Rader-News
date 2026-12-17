@@ -111,6 +111,10 @@ jobs:
             echo 'WARNING: reader feedback endpoint unavailable; continuing with AI/rule scoring only.'
             printf '{"items":[]}' > /tmp/rader_feedback_summary.json
           fi
+      - name: Initialize one shared Gemini request budget for the entire edition
+        run: |
+          printf '{"count":0}\n' > /tmp/radar-ai-request-budget.json
+          cat /tmp/radar-ai-request-budget.json
       - name: Apply AI editorial scoring when credentials are configured
         timeout-minutes: 60
         env:
@@ -121,6 +125,7 @@ jobs:
           AI_BATCH_SIZE: '80'
           AI_MIN_REQUEST_INTERVAL: '10.0'
           AI_MAX_REQUESTS_PER_RUN: '60'
+          AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json
         run: python scripts/ai_news_enhance.py
       - name: Remove repeats and undated events
         run: |
@@ -305,6 +310,9 @@ jobs:
           AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
           AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
           AI_TRANSLATION_BATCH_SIZE: '25'
+          AI_MIN_REQUEST_INTERVAL: '10.0'
+          AI_MAX_REQUESTS_PER_RUN: '60'
+          AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json
         run: python scripts/translate_titles.py
       - name: Persist translated titles to the published history snapshot
         env:
@@ -312,6 +320,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
           AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
+          AI_MIN_REQUEST_INTERVAL: '10.0'
+          AI_MAX_REQUESTS_PER_RUN: '60'
+          AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json
         run: |
           python - <<'PY'
           import json
