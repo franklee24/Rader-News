@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check Python syntax
-        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/prepare_chatgpt_review.py scripts/apply_chatgpt_review.py scripts/test_ai_client.py scripts/test_chatgpt_review.py scripts/test_ab_ui.py
+        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/prepare_chatgpt_review.py scripts/apply_chatgpt_review.py scripts/merge_chatgpt_review_parts.py scripts/test_ai_client.py scripts/test_chatgpt_review.py scripts/test_ab_ui.py
       - name: Verify shared AI candidate and daily quota contract
         run: python scripts/test_ai_news_contract.py
       - name: Verify Gemini quota guardrails
