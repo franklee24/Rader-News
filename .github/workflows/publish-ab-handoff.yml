@@ -1,0 +1,140 @@
+name: Publish auditable A/B handoff after each production attempt
+
+on:
+  workflow_run:
+    workflows: ["雷达新闻每日更新"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-ab-handoff.yml'
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: radar-ab-handoff-publish
+  cancel-in-progress: false
+
+jobs:
+  publish-handoff:
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@v4
+      - name: Select source production run
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_run" ] && [ -n "$EVENT_RUN_ID" ]; then
+            run_id="$EVENT_RUN_ID"
+          else
+            run_id=$(gh run list --repo franklee24/Rader-News --workflow daily.yml --status completed --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          test -n "$run_id" && test "$run_id" != "null"
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "Publishing handoff for production run $run_id"
+      - name: Download exact production-run artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: radar-ab-review-${{ steps.source.outputs.run_id }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: handoff
+      - name: Validate and persist compact manifest plus A results
+        env:
+          SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root=Path("handoff/ai_review")
+          source=root/"chatgpt_review_input.json"
+          if not source.exists():
+              raise SystemExit("HANDOFF_BLOCKED: production artifact contains no B candidate input; refusing to publish a stale manifest.")
+          batch=json.loads(source.read_text(encoding="utf-8"))
+          items=batch.get("items")
+          if batch.get("schema_version") != 2 or not isinstance(items,list) or not items:
+              raise SystemExit("HANDOFF_BLOCKED: invalid B candidate input.")
+          ids=[str(x.get("id") or "") for x in items if isinstance(x,dict)]
+          if len(ids)!=len(items) or any(not x for x in ids) or len(ids)!=len(set(ids)):
+              raise SystemExit("HANDOFF_BLOCKED: candidate IDs are missing or duplicated.")
+          batch_id=hashlib.sha256("\n".join(sorted(ids)).encode("utf-8")).hexdigest()[:20]
+          if batch.get("batch_id") != batch_id or int(batch.get("candidate_count",-1)) != len(ids):
+              raise SystemExit("HANDOFF_BLOCKED: B batch hash/count integrity check failed.")
+          out=Path("data/ai_review")
+          out.mkdir(parents=True,exist_ok=True)
+          manifest={
+            "schema_version":1,"batch_id":batch_id,"candidate_count":len(ids),
+            "generated_beijing":batch.get("generated_beijing") or "",
+            "candidate_ids":ids,"source_run_id":int(__import__("os").environ["SOURCE_RUN_ID"]),
+            "source_run_url":"https://github.com/franklee24/Rader-News/actions/runs/"+__import__("os").environ["SOURCE_RUN_ID"],
+            "handoff_artifact_url":"https://github.com/franklee24/Rader-News/actions/runs/"+__import__("os").environ["SOURCE_RUN_ID"]+"/artifacts",
+          }
+          a_path=root/"a_results.json"
+          a_status="unavailable"
+          a_note=""
+          if a_path.exists():
+            raw=a_path.read_text(encoding="utf-8")
+            repaired=False
+            if raw.endswith("\\n"):
+              raw=raw[:-2]
+              repaired=True
+            try:
+              a=json.loads(raw)
+              a_items=a.get("items") or []
+              a_ids=[str(x.get("id") or "") for x in a_items if isinstance(x,dict)]
+              a_hash=hashlib.sha256("\n".join(sorted(a_ids)).encode("utf-8")).hexdigest()[:20]
+              if len(a_ids)!=len(ids) or len(a_ids)!=len(set(a_ids)) or set(a_ids)!=set(ids):
+                raise ValueError("A candidate IDs differ from B batch")
+              if a.get("candidate_count")!=len(ids):
+                raise ValueError("A candidate count differs from B batch")
+              if a.get("batch_id")!=batch_id:
+                # Repair only a known serialization/hash defect when every candidate ID is proven identical.
+                a["batch_id"]=batch_id
+                repaired=True
+              if repaired:
+                a["serialization_repaired"]=True
+                a["provenance_note"]="Batch identity/JSON newline repaired after validating the exact candidate ID set; this does not change A decisions, scores, translations, or status."
+              a["batch_id"]=batch_id
+              (out/"a_results.json").write_text(json.dumps(a,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+              a_status=a.get("status","unknown")
+              if repaired: a_note="A JSON serialization/batch marker repaired; model results and status were not upgraded."
+            except Exception as exc:
+              a_status="unavailable"
+              a_note="A result rejected by integrity validator: "+str(exc)[:300]
+          manifest["a_status"]=a_status
+          manifest["a_note"]=a_note
+          (out/"chatgpt_review_manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          pointer={
+            "schema_version":1,"batch_id":batch_id,"candidate_count":len(ids),
+            "generated_beijing":manifest["generated_beijing"],
+            "source_run_id":manifest["source_run_id"],"source_run_url":manifest["source_run_url"],
+            "handoff_artifact_url":manifest["handoff_artifact_url"],
+            "a_status":a_status,"a_note":a_note,
+          }
+          (out/"handoff_latest.json").write_text(json.dumps(pointer,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print("AB_HANDOFF_PUBLISHED batch_id=%s candidates=%d A_status=%s run=%s" % (
+            batch_id,len(ids),a_status,manifest["source_run_id"]))
+          PY
+      - name: Commit current batch manifest and auditable A output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ai_review/chatgpt_review_manifest.json data/ai_review/handoff_latest.json
+          if [ -f data/ai_review/a_results.json ]; then git add data/ai_review/a_results.json; fi
+          if git diff --cached --quiet; then
+            echo "No handoff metadata changes."
+          else
+            git commit -m "data: publish current A/B candidate manifest and A provenance"
+            git fetch origin main
+            GIT_EDITOR=true git rebase -X theirs origin/main
+            git push origin HEAD:main
+          fi
