@@ -132,7 +132,10 @@ def main():
         DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
         raise SystemExit("AI PIPELINE BLOCKED: configure GEMINI_API_KEY or AI_API_KEY and model; no AI success claimed")
 
-    system = BASE_SYSTEM + "\n\nACTIVE RULE POOL (source of truth):\n" + json.dumps(rules, ensure_ascii=False)
+    # Editorial instructions remain intact; omit administrative history and rule origin metadata only.
+    runtime_rules = {**rules, "rules": [{k: v for k, v in rule.items() if k not in ("history", "source")} for rule in rules.get("rules", [])]}
+    runtime_rules.pop("pending_design_notes", None)
+    system = BASE_SYSTEM + "\n\nACTIVE RULE POOL (source of truth):\n" + json.dumps(runtime_rules, ensure_ascii=False, separators=(",", ":"))
     decisions = {}
     errors = []
     fatal_provider_error = None
@@ -144,9 +147,10 @@ def main():
         if fatal_provider_error:
             return
         ids = [event_key(e) for e in batch]
+        # Use batch-local IDs; the original immutable candidate ID is restored before validation/audit.
+        short_ids = {str(i): event_key(e) for i, e in enumerate(batch)}
         payload = {"rule_pool_name": rules.get("name"), "items": [
-            {"id":event_key(e), "title":e.get("title",""),
-             "existing_translation":e.get("title_zh",""),
+            {"id":str(i), "title":e.get("title",""),
              "summary":e.get("summary") or e.get("description") or "",
              "category":e.get("category",""), "country":e.get("event_country") or e.get("country") or "",
              "source":e.get("source",""), "published_at":e.get("published_at",""),
@@ -154,10 +158,14 @@ def main():
                  normalize_feedback_key(event_key(e)), normalize_feedback_key(e.get("title_zh")), normalize_feedback_key(e.get("title"))
              ) if k in reader_feedback), None),
              "is_ai_llm_news": bool(e.get("code") == "GLOBAL" and (e.get("category") == "AI" or "AI" in str(e.get("event_country",""))))
-            } for e in batch]}
+            } for i, e in enumerate(batch)]}
         try:
             result = chat_json(system, payload, max_tokens=min(18000, 1600 + 250 * len(batch)), timeout=60)
-            returned = {str(x.get("id")):x for x in result.get("items",[]) if isinstance(x,dict)}
+            raw_items = result.get("items", [])
+            valid_ids = [str(x.get("id")) for x in raw_items if isinstance(x, dict)]
+            if len(valid_ids) != len(set(valid_ids)) or any(k not in short_ids for k in valid_ids):
+                raise ValueError("duplicate or unexpected batch-local IDs")
+            returned = {short_ids[str(x["id"])]: x for x in raw_items if isinstance(x,dict) and str(x.get("id")) in short_ids}
             missing = []
             for e in batch:
                 key = event_key(e)
