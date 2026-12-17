@@ -37,6 +37,25 @@ class AIClientContractTests(unittest.TestCase):
             self.assertEqual(ai_client._base_url(), "https://api.openai.com/v1")
 
 
+    def test_groq_precedes_gemini_when_both_dedicated_keys_are_present(self):
+        with patch.dict(os.environ, {
+            "GROQ_API_KEY":"test-groq-key", "GEMINI_API_KEY":"test-gemini-key",
+            "GEMINI_MODEL":"test-gemini-model",
+        }, clear=True):
+            self.assertEqual(ai_client._api_key(), "test-groq-key")
+            self.assertEqual(ai_client.provider_metadata(), {
+                "provider":"Groq API", "model":"openai/gpt-oss-120b",
+            })
+
+    def test_explicit_endpoint_drives_provenance(self):
+        with patch.dict(os.environ, {
+            "AI_API_KEY":"test-key", "AI_MODEL":"test-model",
+            "AI_API_BASE_URL":"https://api.groq.com/openai/v1",
+        }, clear=True):
+            self.assertEqual(ai_client.provider_metadata(), {
+                "provider":"Groq API", "model":"test-model",
+            })
+
     def test_daily_quota_wins_over_mixed_rpm_error_details(self):
         detail = "You exceeded your current quota. Requests per minute and requests per day limits were exceeded; check your plan and billing details."
         self.assertTrue(ai_client._is_hard_quota_exhaustion(429, detail))

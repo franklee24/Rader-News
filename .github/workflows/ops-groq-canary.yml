@@ -1,0 +1,50 @@
+name: Radar-News Groq canary (no publish)
+on:
+  push:
+    branches:
+      - ops/groq-canary-dec17
+    paths:
+      - '.github/workflows/ops-groq-canary.yml'
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare eight real items from the failed edition, without reusing any AI results
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path('data/ai_review/a_results.json').read_text())
+          assert result['batch_id'] == '2caa3ff19a729b463455'
+          items = [r for r in result['items'] if r.get('id') and r.get('title')]
+          keys = ('id', 'title', 'summary', 'source', 'url', 'published_at', 'country', 'category')
+          sample = [{k: items[(len(items)-1)*i//7].get(k, '') for k in keys} for i in range(8)]
+          assert len({r['id'] for r in sample}) == 8
+          Path('data/daily.json').write_text(json.dumps({'global_top': sample}, ensure_ascii=False))
+          PY
+      - name: Use the production editor on the sample with a strict three-attempt ceiling
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ }}
+          AI_API_BASE_URL: https://api.groq.com/openai/v1
+          AI_MODEL: openai/gpt-oss-120b
+          AI_BATCH_SIZE: '8'
+          AI_MIN_REQUEST_INTERVAL: '65'
+          AI_MAX_REQUESTS_PER_RUN: '3'
+          AI_LOG_USAGE: '1'
+        run: python3 scripts/ai_news_enhance.py
+      - name: Check all eight items have real Groq results
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path('data/ai_review/a_results.json').read_text())
+          assert data['provider'] == 'Groq API' and data['model'] == 'openai/gpt-oss-120b'
+          assert data['status'] == 'active' and data['candidate_count'] == data['screened_count'] == 8
+          assert data['scored_count'] > 0 and data['translated_count'] > 0
+          assert all(item['provenance']['method'] == 'live_api_response' for item in data['items'])
+          print('GROQ_CANARY_VALIDATED', data['scored_count'], data['translated_count'])
+          PY

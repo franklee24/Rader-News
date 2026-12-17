@@ -9,6 +9,7 @@ import json
 import os
 import urllib.request
 import urllib.error
+from urllib.parse import urlsplit
 import time
 from pathlib import Path
 
@@ -95,9 +96,15 @@ def _api_key():
     return os.getenv("AI_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("GEMINI_API_KEY")
 
 def _model():
-    return (os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or
-            ("openai/gpt-oss-120b" if os.getenv("GROQ_API_KEY") and not os.getenv("AI_API_KEY") else
-             ("gemini-3.5-flash-lite" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") and not os.getenv("GROQ_API_KEY") else None)))
+    explicit = os.getenv("AI_MODEL")
+    if explicit:
+        return explicit
+    if provider_name() == "Groq API":
+        return "openai/gpt-oss-120b"
+    if provider_name() == "Gemini API":
+        return os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite"
+    return None
+
 
 def _base_url():
     default = ("https://api.groq.com/openai/v1"
@@ -106,6 +113,18 @@ def _base_url():
                      if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY")
                      else "https://api.openai.com/v1"))
     return (os.getenv("AI_API_BASE_URL") or default).rstrip("/")
+
+def provider_name():
+    """Identify the provider by the same endpoint that will receive the request."""
+    host = (urlsplit(_base_url()).hostname or "").lower()
+    return {
+        "api.groq.com": "Groq API",
+        "generativelanguage.googleapis.com": "Gemini API",
+        "api.openai.com": "OpenAI API",
+    }.get(host, "OpenAI-compatible API")
+
+def provider_metadata():
+    return {"provider": provider_name(), "model": _model() or "provider-default"}
 
 def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
     """Call an OpenAI-compatible chat-completions endpoint and return parsed JSON."""
@@ -144,6 +163,15 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 data = json.loads(response.read().decode("utf-8"))
+                if os.getenv("AI_LOG_USAGE") == "1":
+                    usage = data.get("usage") or {}
+                    metric = {k: usage[k] for k in ("prompt_tokens", "completion_tokens", "total_tokens")
+                              if type(usage.get(k)) is int}
+                    for key in ("limit-requests", "remaining-requests", "limit-tokens", "remaining-tokens"):
+                        raw = response.headers.get("x-ratelimit-" + key, "")
+                        if raw.isdigit():
+                            metric[key] = int(raw)
+                    print("AI_PROVIDER_USAGE", json.dumps(metric, sort_keys=True))
             break
         except urllib.error.HTTPError as exc:
             detail = exc.read(1000).decode("utf-8", "replace")
