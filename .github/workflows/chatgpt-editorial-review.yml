@@ -1,10 +1,10 @@
-name: ChatGPT 新闻编辑审核包（无 API）
+name: Gemini 网页对话新闻审核包（手动交接，无 API）
 
 on:
   # PR checks are isolated from the production deployment workflow.
   pull_request:
     paths:
-      - '.github/workflows/chatgpt-editorial-review.yml'
+      - '.github/workflows/gemini-web-editorial-review.yml'
       - 'scripts/prepare_chatgpt_review.py'
       - 'scripts/apply_chatgpt_review.py'
       - 'scripts/test_chatgpt_review.py'
@@ -56,7 +56,7 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          p = Path("data/ai_review/chatgpt_review_input.json")
+          p = Path("data/ai_review/gemini_review_input.json")
           data = json.loads(p.read_text(encoding="utf-8"))
           assert isinstance(data, dict), "review input must be a JSON object"
           items = data.get("items")
@@ -65,7 +65,7 @@ jobs:
           ids = [x.get("id") for x in items]
           assert all(isinstance(x, str) and x for x in ids), "candidate missing stable id"
           assert len(ids) == len(set(ids)), "candidate ids are not unique"
-          prompt = Path("data/ai_review/chatgpt_review_prompt.md")
+          prompt = Path("data/ai_review/gemini_review_prompt.md")
           assert prompt.is_file() and prompt.stat().st_size > 100, "review prompt missing/empty"
           print(f"review-pack smoke test passed: {len(items)} unique candidates")
           PY
@@ -75,7 +75,7 @@ jobs:
           name: chatgpt-editorial-review
           path: |
             data/ai_review/chatgpt_review_prompt.md
-            data/ai_review/chatgpt_review_input.csv
+            data/ai_review/gemini_review_input.csv
             data/ai_review/chatgpt_review_input.json
             data/daily.json
             data/source_health.json
