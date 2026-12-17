@@ -63,7 +63,7 @@ def main():
     if not items:
         raise SystemExit("No candidate news items found; refusing to generate an empty review batch.")
     if len(items) >= MAX_ITEMS:
-        raise SystemExit(f"Candidate batch hit CHATGPT_REVIEW_MAX_ITEMS={MAX_ITEMS}; refusing silent truncation.")
+        raise SystemExit(f"Candidate batch hit GEMINI_WEB_REVIEW_MAX_ITEMS={MAX_ITEMS}; refusing silent truncation.")
     OUT.mkdir(parents=True, exist_ok=True)
     batch_id = hashlib.sha256("\n".join(sorted(row["id"] for row in items)).encode("utf-8")).hexdigest()[:20]
     meta = {
@@ -138,9 +138,9 @@ def main():
 """
     (OUT / "gemini_review_prompt.md").write_text(prompt, encoding="utf-8")
     print(f"GEMINI_WEB_REVIEW_BATCH batch_id={batch_id} candidates={len(items)}")
-    print(f"CSV: {OUT / 'chatgpt_review_input.csv'}")
-    print(f"JSON: {OUT / 'chatgpt_review_input.json'}")
-    print(f"Prompt: {OUT / 'chatgpt_review_prompt.md'}")
+    print(f"CSV: {OUT / 'gemini_review_input.csv'}")
+    print(f"JSON: {OUT / 'gemini_review_input.json'}")
+    print(f"Prompt: {OUT / 'gemini_review_prompt.md'}")
 
 if __name__ == "__main__":
     main()
