@@ -61,7 +61,7 @@ jobs:
           assert isinstance(data, dict), "review input must be a JSON object"
           items = data.get("items")
           assert isinstance(items, list) and items, "review input has no candidates"
-          assert len(items) <= 120, "review input exceeds configured cap"
+          assert len(items) <= 20000, "review input exceeds configured cap"
           ids = [x.get("id") for x in items]
           assert all(isinstance(x, str) and x for x in ids), "candidate missing stable id"
           assert len(ids) == len(set(ids)), "candidate ids are not unique"
@@ -72,11 +72,11 @@ jobs:
       - name: Upload prompt, source batch, matching daily snapshot and source health
         uses: actions/upload-artifact@v5
         with:
-          name: chatgpt-editorial-review
+          name: gemini-web-editorial-review
           path: |
-            data/ai_review/chatgpt_review_prompt.md
+            data/ai_review/gemini_review_prompt.md
             data/ai_review/gemini_review_input.csv
-            data/ai_review/chatgpt_review_input.json
+            data/ai_review/gemini_review_input.json
             data/daily.json
             data/source_health.json
           if-no-files-found: error
