@@ -75,8 +75,13 @@ jobs:
           # Primary production schedule is daily.yml's native GitHub cron (Beijing 06:00 and 17:00).
           # Keep only an 08:00 recovery dispatch if the scheduled morning edition did not update today's snapshot.
           if [ "$beijing_hour" = "08" ] && [ "$beijing_minute" -lt 10 ] && [ "$generated_date" != "$today" ]; then
-            gh workflow run daily.yml --repo franklee24/Rader-News --ref main
-            echo "Daily radar update dispatched."
+            recent_failed_run=$(gh run list --repo franklee24/Rader-News --workflow daily.yml --status completed --limit 20 --json databaseId,createdAt,conclusion | python -c 'import datetime,json,sys; from zoneinfo import ZoneInfo; now=datetime.datetime.now(ZoneInfo("Asia/Shanghai")); rows=json.load(sys.stdin); failed=[r for r in rows if r.get("conclusion")=="failure" and datetime.datetime.fromisoformat(r["createdAt"].replace("Z","+00:00")).astimezone(ZoneInfo("Asia/Shanghai")).date()==now.date()]; print(max(failed,key=lambda r:r["createdAt"])["databaseId"] if failed else "")')
+            if [ -n "$recent_failed_run" ] && gh run view "$recent_failed_run" --repo franklee24/Rader-News --log-failed 2>/dev/null | grep -Eqi 'AIQuotaExhausted|You exceeded your current quota|check your plan and billing details'; then
+              echo "Skipping 08:00 recovery dispatch because today's production run already exhausted the Gemini project quota. The next scheduled edition or a manual run can retry after quota recovery."
+            else
+              gh workflow run daily.yml --repo franklee24/Rader-News --ref main
+              echo "Daily radar update recovery dispatched."
+            fi
           else
             echo "Today's radar snapshot already exists; no update needed at this checkpoint."
           fi
