@@ -123,6 +123,12 @@ jobs:
           manifest["a_status"]=a_status
           manifest["a_note"]=a_note
           (out/"chatgpt_review_manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          # Keep batch-keyed audit records so a cloud-chat review may finish after the next edition runs.
+          manifest_history=out/"manifests"
+          manifest_history.mkdir(parents=True,exist_ok=True)
+          (manifest_history/(batch_id+".json")).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if a_status != "unavailable" and (out/"a_results.json").exists():
+            (out/("a_results_"+batch_id+".json")).write_text((out/"a_results.json").read_text(encoding="utf-8"),encoding="utf-8")
           pointer={
             "schema_version":1,"batch_id":batch_id,"candidate_count":len(ids),
             "generated_beijing":manifest["generated_beijing"],
@@ -140,6 +146,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/ai_review/chatgpt_review_manifest.json data/ai_review/handoff_latest.json
           if [ -f data/ai_review/a_results.json ]; then git add data/ai_review/a_results.json; fi
+          if [ -d data/ai_review/manifests ]; then git add data/ai_review/manifests/; fi
+          if ls data/ai_review/a_results_*.json >/dev/null 2>&1; then git add data/ai_review/a_results_*.json; fi
           if [ -f data/ai_review/gemini_daily_budget.json ]; then git add data/ai_review/gemini_daily_budget.json; fi
           if git diff --cached --quiet; then
             echo "No handoff metadata changes."
