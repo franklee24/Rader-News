@@ -235,6 +235,7 @@ def make_comparison(a_path, b_result):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--response", type=Path, default=DEFAULT_RESPONSE)
+    parser.add_argument("--manifest", type=Path, default=ROOT / "data" / "ai_review" / "chatgpt_review_manifest.json")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--b-results", type=Path, default=DEFAULT_B_RESULTS)
     parser.add_argument("--comparison", type=Path, default=DEFAULT_COMPARE)
@@ -245,6 +246,18 @@ def main():
         raise SystemExit(f"B response file missing: {args.response}")
     response = json.loads(args.response.read_text(encoding="utf-8"))
     items = validate(response)
+    if args.manifest.exists():
+        manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+        expected_batch = str(manifest.get("batch_id") or "")
+        expected_count = int(manifest.get("candidate_count", -1))
+        expected_ids = manifest.get("candidate_ids")
+        if expected_ids is None:
+            expected_ids = [str(row.get("id") or "") for row in (manifest.get("items") or []) if isinstance(row, dict)]
+        response_ids = [str(row.get("id") or "") for row in items]
+        if response.get("batch_id") != expected_batch:
+            raise SystemExit("B import blocked: response batch_id is stale or does not match the latest production candidate manifest.")
+        if len(items) != expected_count or set(response_ids) != set(str(x) for x in expected_ids):
+            raise SystemExit("B import blocked: response IDs/count do not exactly match the latest production candidate manifest.")
     b_result = {
         "schema_version": 1, "variant": "B", "batch_id": response["batch_id"],
         "status": "active", "provider": "ChatGPT/Gemini conversation UI (manual file handoff)",
