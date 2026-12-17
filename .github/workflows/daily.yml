@@ -94,7 +94,7 @@ jobs:
           from pathlib import Path
           p=Path('data/ai_review/chatgpt_review_input.json')
           d=json.loads(p.read_text(encoding='utf-8'))
-          rows=list(csv.DictReader(Path('data/ai_review/chatgpt_review_input.csv').open(encoding='utf-utf-sig')))
+          rows=list(csv.DictReader(Path('data/ai_review/chatgpt_review_input.csv').open(encoding='utf-8-sig')))
           assert d.get('schema_version') == 2
           assert d.get('candidate_count') == len(d.get('items', [])) == len(rows) > 0
           ids=[str(x.get('id') or '') for x in d['items']]
