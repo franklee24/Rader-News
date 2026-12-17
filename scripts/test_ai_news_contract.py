@@ -15,7 +15,7 @@ workflow = (ROOT / ".github" / "workflows" / "daily.yml").read_text(encoding="ut
 assert ai_editorial["BATCH"] >= 30, "AI batch cap must avoid hundreds of tiny requests for the full candidate pool"
 assert "process_batch([item for item, _ in missing], depth + 1)" in source_ai, "retry only missing/invalid items, not successful items"
 assert "AI_PIPELINE_CIRCUIT_BREAKER" in source_ai, "persistent provider failures must stop early with diagnostics"
-assert "'8.0'" in source_client, "Gemini requests must be paced conservatively for free-tier quotas"
+assert "'10.0'" in source_client, "Gemini requests must be paced below free-tier RPM and with TPM margin"
 assert "AI_MAX_REQUESTS_PER_RUN" in source_client and "AIQuotaExhausted" in source_client, "client must cap requests and stop immediately when daily quota is exhausted"
 assert "AI_BATCH_SIZE: '80'" in workflow, "production workflow must use quota-efficient AI batch size"
 assert "AI_MAX_REQUESTS_PER_RUN: '60'" in workflow, "production workflow must cap each run's Gemini requests"
