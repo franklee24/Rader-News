@@ -14,6 +14,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import ai_client
 
 class AIClientContractTests(unittest.TestCase):
+    def setUp(self):
+        ai_client.reset_provider_state_for_tests()
+
     def test_disabled_without_credentials(self):
         with patch.dict(os.environ, {}, clear=True):
             self.assertFalse(ai_client.configured())
@@ -62,6 +65,35 @@ class AIClientContractTests(unittest.TestCase):
                     ai_client.chat_json("system", {"items": []})
                 self.assertEqual(request.call_count, 1, "hard quota exhaustion must not retry")
                 self.assertEqual(ai_client._REQUEST_COUNT, 1)
+
+    def test_gemini_hard_quota_falls_back_to_groq_once(self):
+        with patch.dict(os.environ, {
+            "GEMINI_API_KEY": "test-gemini-key",
+            "GROQ_API_KEY": "test-groq-key",
+            "GEMINI_MODEL": "gemini-3.5-flash-lite",
+            "GROQ_MODEL": "openai/gpt-oss-120b",
+            "AI_MIN_REQUEST_INTERVAL": "0",
+            "AI_MAX_REQUESTS_PER_RUN": "10",
+        }, clear=True):
+            body = b'{"error":{"message":"You exceeded your current quota, please check your plan and billing details"}}'
+            headers = Message()
+            quota_error = urllib.error.HTTPError(
+                "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                429, "Too Many Requests", headers, BytesIO(body)
+            )
+            response = unittest.mock.Mock()
+            response.__enter__.return_value.read.return_value = json.dumps({
+                "model": "openai/gpt-oss-120b",
+                "choices": [{"message": {"content": '{"ok": true}'}}],
+            }).encode("utf-8")
+            with patch("urllib.request.urlopen", side_effect=[quota_error, response]) as request:
+                result = ai_client.chat_json("system", {"items": []})
+            self.assertEqual(result, {"ok": True})
+            self.assertEqual(request.call_count, 2)
+            self.assertIn("generativelanguage.googleapis.com", request.call_args_list[0].args[0].full_url)
+            self.assertIn("api.groq.com", request.call_args_list[1].args[0].full_url)
+            self.assertEqual(ai_client.last_provider_info()["provider"], "Groq")
+            self.assertEqual(ai_client._REQUEST_COUNT, 2)
 
     def test_shared_budget_survives_process_counter_reset(self):
         with tempfile.TemporaryDirectory() as tmp:
