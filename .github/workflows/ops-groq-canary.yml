@@ -1,4 +1,4 @@
-name: Radar-News Groq canary (no publish)
+name: Radar-News Groq compact-prompt canary (no publish)
 on:
   push:
     branches:
@@ -27,7 +27,9 @@ jobs:
           assert len({r['id'] for r in sample}) == 8
           Path('data/daily.json').write_text(json.dumps({'global_top': sample}, ensure_ascii=False))
           PY
-      - name: Use the production editor on the sample with a strict three-attempt ceiling
+      - name: Compile optimized editor
+        run: python3 -m py_compile scripts/ai_news_enhance.py
+      - name: Measure compact prompt on the same sample with a strict three-attempt ceiling
         env:
           GROQ_API_KEY: ${{ secrets.GROQ }}
           AI_API_BASE_URL: https://api.groq.com/openai/v1
