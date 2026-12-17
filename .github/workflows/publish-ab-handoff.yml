@@ -53,7 +53,7 @@ jobs:
           SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
         run: |
           python - <<'PY'
-          import hashlib, json
+          import hashlib, json, datetime
           from pathlib import Path
           root=Path("handoff/ai_review")
           source=root/"chatgpt_review_input.json"
@@ -107,6 +107,20 @@ jobs:
               (out/"a_results.json").write_text(json.dumps(a,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
               a_status=a.get("status","unknown")
               if repaired: a_note="A JSON serialization/batch marker repaired; model results and status were not upgraded."
+              # A confirmed hard Gemini daily/project quota error suppresses the rest of this Pacific quota day.
+              error_text=json.dumps(a.get("errors") or [],ensure_ascii=False).lower()
+              hard_markers=("aiquotaexhausted","you exceeded your current quota","check your plan and billing details","reports exhausted daily/project quota or billing limit")
+              budget_path=out/"gemini_daily_budget.json"
+              if any(marker in error_text for marker in hard_markers) and budget_path.exists():
+                budget=json.loads(budget_path.read_text(encoding="utf-8"))
+                matching=[row for row in budget.get("reservations",[]) if str(row.get("run_id"))==str(__import__("os").environ["SOURCE_RUN_ID"])]
+                if matching and budget.get("quota_date"):
+                  budget["hard_quota_exhausted"]=True
+                  budget["blocked_reason"]="A production run received a hard Google Gemini daily/project quota or billing 429. Radar-News API calls are blocked until the next America/Los_Angeles quota date."
+                  budget["quota_exhausted_source_run_id"]=int(__import__("os").environ["SOURCE_RUN_ID"])
+                  budget["quota_exhausted_at_utc"]=datetime.datetime.now(datetime.timezone.utc).isoformat()
+                  budget_path.write_text(json.dumps(budget,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+                  print("GEMINI_QUOTA_DAY_POISONED source_run=%s quota_date=%s" % (__import__("os").environ["SOURCE_RUN_ID"],budget["quota_date"]))
             except Exception as exc:
               a_status="unavailable"
               a_note="A result rejected by integrity validator: "+str(exc)[:300]
@@ -130,6 +144,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/ai_review/chatgpt_review_manifest.json data/ai_review/handoff_latest.json
           if [ -f data/ai_review/a_results.json ]; then git add data/ai_review/a_results.json; fi
+          if [ -f data/ai_review/gemini_daily_budget.json ]; then git add data/ai_review/gemini_daily_budget.json; fi
           if git diff --cached --quiet; then
             echo "No handoff metadata changes."
           else
