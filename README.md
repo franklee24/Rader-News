@@ -614,3 +614,19 @@ scripts/build_daily.py
 
 规则池当前记录了从既有评分提示词整理的通用评分维度、AI/LLM专项关注维度、外文标题翻译要求，以及用户提出的冲突治理原则。后续新增规则应先检查兼容性，再进入规则池；涉及冲突时不得擅自取舍。
 
+---
+
+## 十五、B 方案：Gemini 网页对话审核（不使用 API）
+
+B 方案使用用户自己的 **Google AI Pro / Gemini 网页账号**，不在 GitHub Actions 中模拟登录，也不读取、保存 Google 密码、验证码或浏览器会话。
+
+### 审核闭环
+
+1. 在 GitHub Actions 中运行 **“Gemini 网页对话新闻审核包（手动交接，无 API）”**，下载其 artifact。
+2. 在 artifact 中打开 `gemini_review_prompt.md`，并将 `gemini_review_input.csv` 上传到用户自己登录的 [Gemini 网页](https://gemini.google.com/)；按提示完成全量筛选、评分、标题翻译和理由生成。
+3. 从 Gemini 下载生成的完整 `gemini_response.json`。如果模型分批输出，则将所有 `gemini_response_part_*.json` 放入 `data/ai_review/response_parts/`。
+4. 将结果文件提交到仓库 `data/ai_review/gemini_response.json`（或 multipart 目录）。GitHub Actions 会验证批次 ID、候选数量、每条候选覆盖、必需字段、评分范围和外文标题翻译。
+5. 只有导入校验通过后，才生成独立的 `data/b_daily.json`、`data/ai_review/b_results.json` 和 `data/ab_comparison.json`；A 数据不会被 B 覆盖。候选批次不一致时不计算 A/B 分差。
+
+**真实性边界：**导出审核包不代表 Gemini 已执行审核。未提交真实 Gemini 回复、回复不完整或验证失败时，B 仍显示等待/未运行，不会生成虚构的模型结果。该方案是人工操作网页、机器校验导入的闭环，不是自动化网页调用，也不使用 Gemini API 配额。
+
