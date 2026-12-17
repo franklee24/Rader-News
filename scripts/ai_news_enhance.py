@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rule-pool-driven AI screening, importance scoring, and title translation."""
 import json
+import hashlib
 import os
 import time
 import re
@@ -336,6 +337,56 @@ def main():
         "scored_count":scored, "translated_count":translated, "rejected_count":removed,
         "failed_items":max(len(errors), sum(1 for event in events if event_key(event) not in decisions)), "unprocessed_items":sum(1 for event in events if event_key(event) not in decisions), "errors":errors[:20],
         "fallback":"Rule score is retained for failed AI results; publication gate blocks partial runs."}
+    # Save a fully auditable A-variant result for later same-batch comparison with B.
+    # This includes rejected and failed candidates, not only stories visible on the website.
+    result_items = []
+    for event in events:
+        key = event_key(event)
+        decision = decisions.get(key)
+        row = {
+            "id": key, "title": event.get("title", ""),
+            "title_zh": (decision or {}).get("translation_zh") or event.get("title_zh") or "",
+            "summary": event.get("summary") or event.get("description") or "",
+            "source": event.get("source") or "",
+            "url": event.get("url") or event.get("source_url") or "",
+            "published_at": event.get("published_at") or "",
+            "country": event.get("event_country") or event.get("country") or "",
+            "tier": next((tier_name for tier_name, tier in d.get("tiers", {}).items()
+                          if any((bucket.get("events") or []) and any(event_key(x) == key for x in bucket.get("events", []))
+                                 for bucket in tier.values())), ""),
+            "section": event.get("section") or "",
+            "category": event.get("category") or "",
+            "decision": ("keep" if decision and decision.get("accepted") else "reject" if decision else "failed"),
+            "score": decision.get("score") if decision else None,
+            "confidence": decision.get("confidence") if decision else None,
+            "screening_reason_zh": decision.get("screening_reason_zh", "") if decision else "",
+            "reason_zh": decision.get("reason_zh", "") if decision else "",
+            "event_key": decision.get("event_key", key) if decision else key,
+            "provenance": {
+                "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
+                "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
+                "rule_pool": rules.get("name"),
+                "screening": bool(decision),
+                "scoring": bool(decision and decision.get("accepted")),
+                "translation": bool(decision and (not is_foreign_title(event.get("title")) or usable_translation(event.get("title"), decision.get("translation_zh")))),
+                "method": "live_api_response" if decision else "not_completed",
+            },
+        }
+        result_items.append(row)
+    batch_id = hashlib.sha256("\\n".join(sorted(row["id"] for row in result_items)).encode("utf-8")).hexdigest()[:20]
+    review_dir = ROOT / "data" / "ai_review"
+    review_dir.mkdir(parents=True, exist_ok=True)
+    a_result = {
+        "schema_version": 1, "variant": "A", "batch_id": batch_id,
+        "status": status, "generated_beijing": d.get("generated_beijing") or d.get("generated_at") or "",
+        "candidate_count": len(events), "screened_count": screened, "scored_count": scored,
+        "translated_count": translated, "failed_count": failed_count if "failed_count" in locals() else sum(1 for x in result_items if x["decision"] == "failed"),
+        "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
+        "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
+        "items": result_items,
+    }
+    (review_dir / "a_results.json").write_text(json.dumps(a_result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print("AI_AB_A_RESULT batch_id=%s status=%s candidates=%d" % (batch_id, status, len(result_items)))
     d["importance_model"] = {"version":"Rule-pool AI", "principle":"Screening, importance, and translation are separate AI outputs governed by config/rule_pool.json"}
     DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     unprocessed_count = sum(1 for event in events if event_key(event) not in decisions)
