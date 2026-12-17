@@ -52,21 +52,17 @@ jobs:
             GIT_EDITOR=true git rebase -X theirs origin/main
             git push origin HEAD:main
             python - <<'PY'
-            import json, os
-            from pathlib import Path
-            rid = f"{os.environ['RADAR_RUN_ID']}:{os.environ['RADAR_RUN_ATTEMPT']}"
-            state = json.loads(Path("data/ai_review/gemini_daily_budget.json").read_text(encoding="utf-8"))
-            if not any(row.get("reservation_id") == rid for row in state.get("reservations", [])):
-                Path("/tmp/radar-ai-request-budget.json").write_text(json.dumps({"count": 0, "blocked": True, "reason": "Budget reservation superseded by concurrent state; fail-closed."}), encoding="utf-8")
-                raise SystemExit("GEMINI_BUDGET_BLOCKED: reservation is not present after push/rebase.")
-            print("GEMINI_BUDGET_RESERVATION_CONFIRMED", rid)
-            PY
+          import json, os
+          from pathlib import Path
+          rid = f"{os.environ['RADAR_RUN_ID']}:{os.environ['RADAR_RUN_ATTEMPT']}"
+          state = json.loads(Path("data/ai_review/gemini_daily_budget.json").read_text(encoding="utf-8"))
+          if not any(row.get("reservation_id") == rid for row in state.get("reservations", [])):
+              Path("/tmp/radar-ai-request-budget.json").write_text(json.dumps({"count": 0, "blocked": True, "reason": "Budget reservation superseded by concurrent state; fail-closed."}), encoding="utf-8")
+              raise SystemExit("GEMINI_BUDGET_BLOCKED: reservation is not present after push/rebase.")
+          print("GEMINI_BUDGET_RESERVATION_CONFIRMED", rid)
+          PY
           fi
           cat /tmp/radar-ai-request-budget.json
-      - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
       - name: Use checked-in news-source configuration
         run: |
           python - <<'PY'
