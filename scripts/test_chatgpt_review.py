@@ -36,7 +36,8 @@ def main():
     rows = prep.collect(sample)
     assert len(rows) == 3, rows
     assert {x["id"] for x in rows} == {"news-1", "news-2", "news-3"}
-    assert editor["batch_id_from_ids"](x["id"] for x in rows) == apply.batch_id_for(x["id"] for x in rows), "A and B must hash the exact same stable candidate IDs"\n    assert any(x["section"] == "_ai_candidates" for x in rows), "full candidate pool must be exported"
+    assert editor["batch_id_from_ids"](x["id"] for x in rows) == apply.batch_id_for(x["id"] for x in rows), "A and B must hash the exact same stable candidate IDs"
+    assert any(x["section"] == "_ai_candidates" for x in rows), "full candidate pool must be exported"
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
