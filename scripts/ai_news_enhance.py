@@ -130,7 +130,7 @@ def main():
             "candidate_count":len(events), "scored_count":0, "screened_count":0,
             "translated_count":0, "errors":["AI credentials/model not configured"]}
         DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-        raise SystemExit("AI PIPELINE BLOCKED: configure GEMINI_API_KEY or AI_API_KEY and model; no AI success claimed")
+        raise SystemExit("AI PIPELINE BLOCKED: configure Gemini, Groq, OpenRouter, or AI_API_KEY plus AI_MODEL; no AI success claimed")
 
     system = BASE_SYSTEM + "\n\nACTIVE RULE POOL (source of truth):\n" + json.dumps(rules, ensure_ascii=False)
     decisions = {}
@@ -392,20 +392,24 @@ def main():
         "status": status, "generated_beijing": d.get("generated_beijing") or d.get("generated_at") or "",
         "candidate_count": len(events), "screened_count": screened, "scored_count": scored,
         "translated_count": translated, "failed_count": failed_count if "failed_count" in locals() else sum(1 for x in result_items if x["decision"] == "failed"),
-        "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
-        "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
+        "provider": providers_used[0] if len(providers_used) == 1 else ("mixed" if providers_used else "none"),
+        "providers_used": providers_used,
+        "model": models_used[0] if len(models_used) == 1 else ("mixed" if models_used else "none"),
+        "models_used": models_used,
         "items": result_items,
         "errors": errors[:20],
         "unprocessed_items": sum(1 for row in result_items if row["decision"] == "failed"),
     }
     (review_dir / "a_results.json").write_text(json.dumps(a_result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("AI_AB_A_RESULT batch_id=%s status=%s candidates=%d" % (batch_id, status, len(result_items)))
+    print("AI_AB_A_RESULT batch_id=%s status=%s candidates=%d screened=%d providers=%s models=%s" %
+          (batch_id, status, len(result_items), screened, ",".join(providers_used), ",".join(models_used)))
     d["importance_model"] = {"version":"Rule-pool AI", "principle":"Screening, importance, and translation are separate AI outputs governed by config/rule_pool.json"}
     DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     unprocessed_count = sum(1 for event in events if event_key(event) not in decisions)
     failed_count = max(len(errors), unprocessed_count)
-    print("AI_PIPELINE_RESULT status=%s candidates=%d screened=%d scored=%d translated=%d rejected=%d failures=%d unprocessed=%d" %
-        (status,len(events),screened,scored,translated,removed,failed_count,unprocessed_count))
+    print("AI_PIPELINE_RESULT status=%s candidates=%d screened=%d scored=%d translated=%d rejected=%d failures=%d unprocessed=%d providers=%s models=%s" %
+        (status,len(events),screened,scored,translated,removed,failed_count,unprocessed_count,
+         ",".join(providers_used),",".join(models_used)))
     if errors:
         print("AI_PIPELINE_ERROR_SUMMARY count=%d" % len(errors))
         for message in errors[:12]:
