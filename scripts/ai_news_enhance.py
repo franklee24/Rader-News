@@ -6,12 +6,12 @@ import time
 import re
 import unicodedata
 from pathlib import Path
-from ai_client import configured, chat_json
+from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetExceeded
 
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
 RULE_POOL = ROOT / "config" / "rule_pool.json"
-BATCH = max(2, min(40, int(os.getenv("AI_BATCH_SIZE", "40"))))
+BATCH = max(2, min(80, int(os.getenv("AI_BATCH_SIZE", "60"))))
 MIN_CONFIDENCE = float(os.getenv("AI_MIN_CONFIDENCE", "0.55"))
 
 BASE_SYSTEM = """You are Radar-News's evidence-grounded editor. Apply the supplied rule pool explicitly.
@@ -130,10 +130,14 @@ def main():
     system = BASE_SYSTEM + "\n\nACTIVE RULE POOL (source of truth):\n" + json.dumps(rules, ensure_ascii=False)
     decisions = {}
     errors = []
+    fatal_provider_error = None
     reader_feedback = load_reader_feedback()
     # Retry malformed/partial responses; recursively split failed batches so one bad response
     # does not discard otherwise valid items. A single-item failure is recorded for the final gate.
     def process_batch(batch, depth=0):
+        nonlocal fatal_provider_error
+        if fatal_provider_error:
+            return
         ids = [event_key(e) for e in batch]
         payload = {"rule_pool_name": rules.get("name"), "items": [
             {"id":event_key(e), "title":e.get("title",""),
@@ -147,7 +151,7 @@ def main():
              "is_ai_llm_news": bool(e.get("code") == "GLOBAL" and (e.get("category") == "AI" or "AI" in str(e.get("event_country",""))))
             } for e in batch]}
         try:
-            result = chat_json(system, payload, max_tokens=min(14000, 1800 + 450 * len(batch)), timeout=60)
+            result = chat_json(system, payload, max_tokens=min(18000, 1600 + 250 * len(batch)), timeout=60)
             returned = {str(x.get("id")):x for x in result.get("items",[]) if isinstance(x,dict)}
             missing = []
             for e in batch:
@@ -186,7 +190,11 @@ def main():
             # Provider/network failures are batch-level outages (quota, auth, model, timeout).
             # Splitting those batches into individual calls multiplies requests and can exhaust
             # the provider quota; ai_client already retries transient errors with backoff.
-            if isinstance(exc, RuntimeError) and (
+            if isinstance(exc, (AIQuotaExhausted, AIRequestBudgetExceeded)):
+                fatal_provider_error = message[:500]
+                errors.append(f"{','.join(ids)[:80]}: {message[:240]}")
+                print("AI_PIPELINE_STOP", type(exc).__name__, message[:300])
+            elif isinstance(exc, RuntimeError) and (
                 message.startswith("AI provider HTTP ")
                 or message.startswith("AI provider network error:")
             ):
@@ -205,6 +213,9 @@ def main():
         error_start = len(errors)
         process_batch(events[start:start+BATCH])
         batch_errors = errors[error_start:]
+        if fatal_provider_error:
+            print("AI_PIPELINE_ABORTED_EARLY:", fatal_provider_error[:300])
+            break
         provider_errors = [message for message in batch_errors
                            if "AI provider HTTP " in message or "AI provider network error:" in message]
         if provider_errors:
