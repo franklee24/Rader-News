@@ -18,6 +18,7 @@ def load_module(path, name):
 def main():
     prep = load_module("scripts/prepare_chatgpt_review.py", "prepare_review")
     apply = load_module("scripts/apply_chatgpt_review.py", "apply_review")
+    editor = load_module("scripts/ai_news_enhance.py", "ai_news_enhance")
     sample = {
         "generated_beijing": "2026-11-01 06:00",
         "tiers": {"tier1": {"中国": {"events": [
@@ -35,7 +36,7 @@ def main():
     rows = prep.collect(sample)
     assert len(rows) == 3, rows
     assert {x["id"] for x in rows} == {"news-1", "news-2", "news-3"}
-    assert any(x["section"] == "_ai_candidates" for x in rows), "full candidate pool must be exported"
+    assert editor["batch_id_from_ids"](x["id"] for x in rows) == apply.batch_id_for(x["id"] for x in rows), "A and B must hash the exact same stable candidate IDs"\n    assert any(x["section"] == "_ai_candidates" for x in rows), "full candidate pool must be exported"
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
