@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
   "quota_timezone": "America/Los_Angeles",
-  "quota_date": "2026-12-16",
+  "quota_date": "2026-12-17",
   "max_attempts_per_quota_day": 120,
   "reserved_attempts": 60,
   "hard_quota_exhausted": false,
   "blocked_reason": "",
   "reservations": [
     {
-      "reservation_id": "49964127889:1",
-      "run_id": "49964127889",
+      "reservation_id": "50022077871:1",
+      "run_id": "50022077871",
       "run_attempt": 1,
-      "event": "workflow_dispatch",
+      "event": "push",
       "reserved_attempts": 60,
-      "reserved_at_utc": "2026-12-17T03:02:02.856550+00:00"
+      "reserved_at_utc": "2026-12-17T09:35:50.920822+00:00"
     }
   ]
 }
