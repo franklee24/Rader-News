@@ -1,0 +1,57 @@
+name: Import B cloud-chat editorial results and build A/B comparison
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/ai_review/chatgpt_response.json'
+      - 'scripts/apply_chatgpt_review.py'
+      - '.github/workflows/import-chatgpt-review.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: radar-b-import
+  cancel-in-progress: false
+
+jobs:
+  import-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate B results, candidate integrity, and generate B edition + comparison
+        run: |
+          python -m py_compile scripts/apply_chatgpt_review.py
+          python scripts/apply_chatgpt_review.py --dry-run
+          python scripts/apply_chatgpt_review.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          b=json.loads(Path('data/b_daily.json').read_text(encoding='utf-8'))
+          r=json.loads(Path('data/ai_review/b_results.json').read_text(encoding='utf-8'))
+          c=json.loads(Path('data/ab_comparison.json').read_text(encoding='utf-8'))
+          assert b.get('ai_editorial',{}).get('status')=='manual_chatgpt_review'
+          assert r.get('status')=='active' and r.get('candidate_count')==len(r.get('items',[]))
+          assert c.get('b_batch_id')==r.get('batch_id')
+          print('B_IMPORT_GATE passed; candidates=%d kept=%d rejected=%d comparison=%s same_batch=%s matched=%s' % (
+            r['candidate_count'], r['accepted_count'], r['rejected_count'], c.get('status'), c.get('same_batch'), c.get('matched_count',0)))
+          PY
+      - name: Commit B result and A/B comparison
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/b_daily.json data/ai_review/b_results.json data/ab_comparison.json
+          git commit -m "data: import B cloud-chat editorial results"
+          git fetch origin main
+          GIT_EDITOR=true git rebase -X theirs origin/main
+          git push origin HEAD:main
