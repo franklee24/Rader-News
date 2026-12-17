@@ -49,6 +49,7 @@ def collect(data):
             "published_at": clean(event.get("published_at")),
             "country": country, "tier": tier, "section": section,
             "category": clean(event.get("category")),
+            "review_part": len(result) // 100 + 1,
         })
         if len(result) >= MAX_ITEMS:
             break
@@ -129,7 +130,9 @@ def main():
   ]
 }}
 
-必须做到：输入每一个 id 恰好对应一个输出对象；不得新增、遗漏、改写、重复任何 id。为每个对象原样回填输入 CSV 的 title、summary、source、url、published_at、country、tier、section、category 字段（缺失值保持空，不得猜测），这样结果文件可单独导入和审计。\n\n如果单次输出无法承载全部结果，不要截断或谎称已完成。按 CSV 的 review_part 列分批，分别创建 JSON 文件 `chatgpt_response_part_001.json`、`chatgpt_response_part_002.json` 等。每个分片仍需输出完整的每条字段，并将顶层设为：schema_version=2、batch_id=本批完整原始 batch_id、candidate_count=完整候选总数、generated_beijing=原采集时间、part_index=从 1 开始、parts_total=分片总数、part_candidate_count=本分片 items 数、part_ids_hash=SHA-256(本分片所有 id 排序后用真实换行符连接的 UTF-8 字节，再取前 20 位十六进制)、items=本分片结果。每个分片必须非空、ID 不重复，且所有分片合并后必须覆盖原始 CSV 每一个 ID 恰好一次。每条结果只能有 decision=keep/reject，score 为 0–100 数值，confidence 为 0–1 数值。输入标题本身已是简体中文时可保留；外文标题必须翻译。对于疑似同一事件的多条报道，event_key 应一致或高度一致。不要参考输入中的既有标题译文作为准确性依据，也不要使用任何既有规则分数来决定筛选或新分数。
+必须做到：输入每一个 id 恰好对应一个输出对象；不得新增、遗漏、改写、重复任何 id。为每个对象原样回填输入 CSV 的 title、summary、source、url、published_at、country、tier、section、category 字段（缺失值保持空，不得猜测），这样结果文件可单独导入和审计。
+
+如果单次输出无法承载全部结果，不要截断或谎称已完成。按 CSV 的 review_part 列分批，分别创建 JSON 文件 `chatgpt_response_part_001.json`、`chatgpt_response_part_002.json` 等。每个分片仍需输出完整的每条字段，并将顶层设为：schema_version=2、batch_id=本批完整原始 batch_id、candidate_count=完整候选总数、generated_beijing=原采集时间、part_index=从 1 开始、parts_total=分片总数、part_candidate_count=本分片 items 数、part_ids_hash=SHA-256(本分片所有 id 排序后用真实换行符连接的 UTF-8 字节，再取前 20 位十六进制)、items=本分片结果。每个分片必须非空、ID 不重复，且所有分片合并后必须覆盖原始 CSV 每一个 ID 恰好一次。每条结果只能有 decision=keep/reject，score 为 0–100 数值，confidence 为 0–1 数值。输入标题本身已是简体中文时可保留；外文标题必须翻译。对于疑似同一事件的多条报道，event_key 应一致或高度一致。不要参考输入中的既有标题译文作为准确性依据，也不要使用任何既有规则分数来决定筛选或新分数。
 
 这是人工交接路径：不要声称调用了 API；完成后交付 chatgpt_response.json 文件。
 """
