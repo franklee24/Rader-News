@@ -106,12 +106,21 @@ def merge(input_path, parts_dir):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
+    parser.add_argument("--input", type=Path, default=None)
     parser.add_argument("--parts-dir", type=Path, default=DEFAULT_PARTS)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    result = merge(args.input, args.parts_dir)
+    input_path = args.input
+    if input_path is None:
+        part_files = sorted(args.parts_dir.glob("*.json"))
+        if not part_files:
+            raise SystemExit(f"No response part JSON files found in {args.parts_dir}.")
+        first = load_object(part_files[0])
+        batch_id = str(first.get("batch_id") or "")
+        historical = ROOT / "data" / "ai_review" / "manifests" / (batch_id + ".json")
+        input_path = historical if historical.exists() else DEFAULT_INPUT
+    result = merge(input_path, args.parts_dir)
     print("B_PARTS_MERGE_GATE_PASSED batch_id=%s candidates=%d parts=%d" % (
         result["batch_id"], result["candidate_count"], len(list(args.parts_dir.glob("*.json")))))
     if not args.dry_run:
