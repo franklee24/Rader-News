@@ -66,9 +66,9 @@ def main():
         batch_id = apply.batch_id_for([x["id"] for x in rows_out])
         input_manifest = root / "manifest.json"
         input_manifest.write_text(json.dumps({
-            "schema_version": 2, "batch_id": batch_id, "candidate_count": 2,
+            "schema_version": 1, "batch_id": batch_id, "candidate_count": 2,
             "generated_beijing": "2026-11-01 06:00",
-            "items": [{"id": x["id"]} for x in rows_out]
+            "candidate_ids": [x["id"] for x in rows_out]
         }), encoding="utf-8")
         parts_dir = root / "parts"
         parts_dir.mkdir()
