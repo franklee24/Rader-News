@@ -92,7 +92,7 @@ jobs:
       - name: Build daily news
         timeout-minutes: 30
         run: python scripts/build_daily.py
-      - name: Prepare B cloud-chat review package from the exact same candidate batch
+      - name: Prepare B Gemini web-review package from the exact same candidate batch
         run: |
           python scripts/prepare_chatgpt_review.py
           python - <<'PY'
@@ -461,15 +461,15 @@ jobs:
       - name: Deploy Pages
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Upload A results and B cloud-chat package for audit/handoff
+      - name: Upload A results and B Gemini web-review package for audit/handoff
         if: always()
         uses: actions/upload-artifact@v5
         with:
           name: radar-ab-review-${{ github.run_id }}
           path: |
             data/ai_review/a_results.json
-            data/ai_review/chatgpt_review_input.csv
-            data/ai_review/chatgpt_review_input.json
+            data/ai_review/gemini_review_input.csv
+            data/ai_review/gemini_review_input.json
             data/ai_review/gemini_review_prompt.md
             data/daily.json
             data/source_health.json
