@@ -7,7 +7,7 @@ import time
 import re
 import unicodedata
 from pathlib import Path
-from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetExceeded
+from ai_client import configured, chat_json, provider_name, AIQuotaExhausted, AIRequestBudgetExceeded
 
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
@@ -157,7 +157,10 @@ def main():
             } for e in batch]}
         try:
             result = chat_json(system, payload, max_tokens=min(18000, 1600 + 250 * len(batch)), timeout=60)
-            returned = {str(x.get("id")):x for x in result.get("items",[]) if isinstance(x,dict)}
+            results = result.get("items",[])
+            returned = {str(x.get("id")):x for x in results if isinstance(x,dict)}
+            if len(returned) != len(results) or set(returned).difference(ids):
+                raise ValueError("duplicate, invalid, or unknown model output IDs")
             missing = []
             for e in batch:
                 key = event_key(e)
@@ -335,7 +338,7 @@ def main():
     missing = [event_key(e) for e in final_events if event_key(e) not in decisions or
         (decisions[event_key(e)]["accepted"] and not isinstance(e.get("ai_assessment"),dict))]
     status = "active" if not errors and not missing and screened == len(events) else "partial"
-    d["ai_editorial"] = {"status":status, "provider":"configured AI client",
+    d["ai_editorial"] = {"status":status, "provider":provider_name(),
         "model":os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
         "rule_pool":rules.get("name"), "candidate_count":len(events), "screened_count":screened,
         "scored_count":scored, "translated_count":translated, "rejected_count":removed,
@@ -367,7 +370,7 @@ def main():
             "reason_zh": decision.get("reason_zh", "") if decision else "",
             "event_key": decision.get("event_key", key) if decision else key,
             "provenance": {
-                "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
+                "provider": provider_name(),
                 "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
                 "rule_pool": rules.get("name"),
                 "screening": bool(decision),
@@ -385,7 +388,7 @@ def main():
         "status": status, "generated_beijing": d.get("generated_beijing") or d.get("generated_at") or "",
         "candidate_count": len(events), "screened_count": screened, "scored_count": scored,
         "translated_count": translated, "failed_count": failed_count if "failed_count" in locals() else sum(1 for x in result_items if x["decision"] == "failed"),
-        "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
+        "provider": provider_name(),
         "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
         "items": result_items,
         "errors": errors[:20],

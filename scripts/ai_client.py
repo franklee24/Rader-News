@@ -47,6 +47,8 @@ def _reserve_request_slot():
                     str(payload.get("reason") or "Daily Gemini quota-day budget already reserved; no API calls allowed.")
                 )
             count = int(payload.get("count", -1))
+        except AIRequestBudgetExceeded:
+            raise
         except Exception as exc:
             raise AIRequestBudgetExceeded(
                 "Shared AI request budget file is unreadable; refusing additional provider calls."
@@ -57,7 +59,7 @@ def _reserve_request_slot():
             )
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".tmp")
-        tmp.write_text(json.dumps({"count": count + 1}), encoding="utf-8")
+        tmp.write_text(json.dumps({**payload, "count": count + 1}), encoding="utf-8")
         tmp.replace(path)
         _REQUEST_COUNT += 1
         return count + 1
@@ -93,6 +95,15 @@ def configured():
 def _api_key():
     # Explicit generic credentials take precedence; otherwise prefer Groq, then Gemini.
     return os.getenv("AI_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("GEMINI_API_KEY")
+
+def provider_name():
+    """Record the actual host, independently of any secondary key that was present."""
+    from urllib.parse import urlsplit
+    hostname = urlsplit(_base_url()).hostname
+    return {"generativelanguage.googleapis.com": "Gemini API",
+            "api.groq.com": "Groq API",
+            "api.openai.com": "OpenAI API"}.get(hostname, "configured AI API")
+
 
 def _model():
     return (os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or

@@ -14,6 +14,23 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import ai_client
 
 class AIClientContractTests(unittest.TestCase):
+    def test_blocked_budget_preserves_message_and_disallows_http(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/"budget.json"
+            path.write_text(json.dumps(dict(count=0, blocked=True, reason="reserved 120/120")))
+            with patch.dict(os.environ, {"GROQ_API_KEY":"test","GEMINI_API_KEY":"test","AI_REQUEST_BUDGET_FILE":str(path)}, clear=True), patch("urllib.request.urlopen") as request:
+                self.assertEqual(ai_client.provider_name(),"Groq API")
+                with self.assertRaisesRegex(ai_client.AIRequestBudgetExceeded,"reserved 120/120"):
+                    ai_client.chat_json("system",{"items":[]})
+                request.assert_not_called()
+                self.assertTrue(json.loads(path.read_text())['blocked'])
+
+    def test_provider_name_matches_endpoint(self):
+        with patch.dict(os.environ, {"GEMINI_API_KEY":"test"}, clear=True):
+            self.assertEqual(ai_client.provider_name(),"Gemini API")
+            os.environ['AI_API_BASE_URL']="https://api.groq.com.example.org/v1"
+            self.assertEqual(ai_client.provider_name(),"configured AI API")
+
     def test_disabled_without_credentials(self):
         with patch.dict(os.environ, {}, clear=True):
             self.assertFalse(ai_client.configured())
