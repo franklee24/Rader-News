@@ -102,6 +102,33 @@ jobs:
       - name: Build daily news
         timeout-minutes: 30
         run: python scripts/build_daily.py
+      - name: Fetch anonymous reader feedback aggregates
+        env:
+          FEEDBACK_ENDPOINT: https://apbalfbnqsdgsrpqccth.supabase.co/functions/v1/rader-importance-feedback
+        run: |
+          if curl --fail --silent --show-error --max-time 20 -H 'apikey: sb_publishable_77SOF_KaKyWTg-lCRo732A_yBJTTLH5' "$FEEDBACK_ENDPOINT?days=90" -o /tmp/rader_feedback_summary.json; then
+            python -c 'import json; from pathlib import Path; p=Path("/tmp/rader_feedback_summary.json"); d=json.loads(p.read_text(encoding="utf-8")); assert isinstance(d,dict) and isinstance(d.get("items"),list); print("Reader feedback aggregates fetched:",len(d["items"]))' || { echo 'WARNING: invalid feedback response; using empty aggregates.'; printf '{"items":[]}' > /tmp/rader_feedback_summary.json; }
+          else
+            echo 'WARNING: reader feedback endpoint unavailable; continuing with AI/rule scoring only.'
+            printf '{"items":[]}' > /tmp/rader_feedback_summary.json
+          fi
+      - name: Refresh shared advisory rules
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+          KEY: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE || secrets.CF_API_TOKEN }}
+        run: python scripts/reader_rules.py
+      - name: Load advisory rules for both prompts in this runner only
+        run: |
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          extra=Path('/tmp/radar_reader_rules.json')
+          if extra.exists():
+              pool=Path('config/rule_pool.json')
+              data=json.loads(pool.read_text())
+              data['rules'].append(json.loads(extra.read_text()))
+              pool.write_text(json.dumps(data,ensure_ascii=False))
+          PYTHON
       - name: Prepare B Gemini web-review package from the exact same candidate batch
         run: |
           python scripts/prepare_chatgpt_review.py
@@ -137,16 +164,6 @@ jobs:
           print('Latest run failed sources:',[(x['source'],x.get('error')) for x in failed])
           print('Latest run sources returned zero items:',[x['source'] for x in empty])
           PY
-      - name: Fetch anonymous reader feedback aggregates
-        env:
-          FEEDBACK_ENDPOINT: https://apbalfbnqsdgsrpqccth.supabase.co/functions/v1/rader-importance-feedback
-        run: |
-          if curl --fail --silent --show-error --max-time 20 -H 'apikey: sb_publishable_77SOF_KaKyWTg-lCRo732A_yBJTTLH5' "$FEEDBACK_ENDPOINT?days=90" -o /tmp/rader_feedback_summary.json; then
-            python -c 'import json; from pathlib import Path; p=Path("/tmp/rader_feedback_summary.json"); d=json.loads(p.read_text(encoding="utf-8")); assert isinstance(d,dict) and isinstance(d.get("items"),list); print("Reader feedback aggregates fetched:",len(d["items"]))' || { echo 'WARNING: invalid feedback response; using empty aggregates.'; printf '{"items":[]}' > /tmp/rader_feedback_summary.json; }
-          else
-            echo 'WARNING: reader feedback endpoint unavailable; continuing with AI/rule scoring only.'
-            printf '{"items":[]}' > /tmp/rader_feedback_summary.json
-          fi
       - name: Apply AI editorial scoring when credentials are configured
         timeout-minutes: 60
         env:

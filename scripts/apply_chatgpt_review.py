@@ -193,9 +193,11 @@ def make_daily(response, items):
         general = [event for event in general if in_window(event)]
     global_top = distinct_events(general, 10, aliases)
     ai_news = distinct_events(ai_news, 30, aliases)
+    prior = ""
     if stamp and DEFAULT_OUTPUT.exists():
         previous = json.loads(DEFAULT_OUTPUT.read_text(encoding="utf8"))
         prev_stamp = previous.get("generated_beijing") or ""
+        prior = prev_stamp if prev_stamp < stamp else previous.get("previous_generated_beijing","")
         if prev_stamp and prev_stamp < stamp:
             extra = []
             for e in previous.get("ai_news", []):
@@ -211,6 +213,7 @@ def make_daily(response, items):
     stats["events"] = sum(bucket.get("count", 0) for tier in tiers.values() for bucket in tier.values())
     return {
         "generated_beijing": response.get("generated_beijing") or meta.get("generated_beijing") or "",
+        "previous_generated_beijing": prior,
         "window_hours": meta.get("window_hours", 24), "version": "B-manual-cloud-chat",
         "source_mode": "same production candidate batch; manually reviewed in a cloud chat UI",
         "source_total": source_total, "source_ok": source_ok, "stats": stats,

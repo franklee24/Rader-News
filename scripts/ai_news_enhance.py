@@ -137,6 +137,11 @@ def main():
     errors = []
     fatal_provider_error = None
     reader_feedback = load_reader_feedback()
+    previous = Path('/tmp/previous_edition.json')
+    if previous.exists():
+        prior = json.loads(previous.read_text())
+        d['previous_generated_beijing'] = prior.get('generated_beijing','') if prior.get('generated_beijing','') < d.get('generated_beijing','') else prior.get('previous_generated_beijing','')
+
     # Retry malformed/partial responses; recursively split failed batches so one bad response
     # does not discard otherwise valid items. A single-item failure is recorded for the final gate.
     def process_batch(batch, depth=0):
@@ -320,13 +325,13 @@ def main():
             seen_visible.add(key); visible_pool.append(event)
     visible_pool.sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
     d["global_top"] = visible_pool[:20]
-    # The AI—not the deterministic baseline—chooses the final AI/LLM top 20.
+    # The AI—not the deterministic baseline—chooses the final AI/LLM top 30.
     ai_candidates = [e for e in d.get("_ai_candidates", [])
                      if (decisions.get(event_key(e)) or {}).get("accepted") is True
                      and int(e.get("importance", 0) or 0) >= 50]
     ai_candidates.sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
-    # 20 is a ceiling, not a quota: publish only stories that pass the AI quality floor.
-    d["ai_news"] = ai_candidates[:20]
+    # 30 is a ceiling, not a quota: publish only stories that pass the AI quality floor.
+    d["ai_news"] = ai_candidates[:30]
     d["ai_news_count"] = len(d["ai_news"])
     d["ai_news_status"] = "ready" if d["ai_news"] else "empty"
     d.pop("_ai_candidates", None)

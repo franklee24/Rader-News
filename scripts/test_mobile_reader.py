@@ -14,7 +14,7 @@ with sync_playwright() as p:
     expected = 'B' if b['generated_beijing'] >= a['generated_beijing'] else 'A'
     page.goto(url)
     page.wait_for_selector('#topgrid article')
-    assert page.inner_text('#updated').startswith(expected)
+    assert page.inner_text('#updated').startswith('纯AI' if expected=='A' else '人工AI')
     for w in (375, 320, 360, 390, 430, 768, 1280):
         page.set_viewport_size(dict(width=w, height=812))
         for menu in (False, True):
@@ -29,15 +29,15 @@ with sync_playwright() as p:
             if menu:
                 page.click('#settingsButton')
     page.set_viewport_size(dict(width=375, height=812))
-    page.click('#byTime')
+    assert page.locator('#byTime,#byScore').count()==0
     times = page.locator('#topgrid article time').all_text_contents()
     print('Latest first:', times)
     assert times and all(x != '时间待核' for x in times)
     page.screenshot(path='reader-latest.png')
-    page.click('#byScore')
+    assert page.evaluate('globalTop().length<=10 && globalTop().every(e=>Date.parse(e.published_at)>=periodBounds(DATA)[0] && Date.parse(e.published_at)<periodBounds(DATA)[1])')
     for choice in 'AB':
         page.click('#settingsButton')
         page.click('#variant'+choice)
-        assert page.inner_text('#updated').startswith(choice)
+        assert page.inner_text('#updated').startswith('纯AI' if choice=='A' else '人工AI')
     assert page.locator('#topgrid article time').count() > 0
     assert not errors, errors
