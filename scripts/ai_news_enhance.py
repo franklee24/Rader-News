@@ -13,28 +13,18 @@ ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
 RULE_POOL = ROOT / "config" / "rule_pool.json"
 BATCH = max(2, min(100, int(os.getenv("AI_BATCH_SIZE", "80"))))
-MIN_CONFIDENCE = float(os.getenv("AI_MIN_CONFIDENCE", "0.55"))
+
 
 def batch_id_from_ids(ids):
     """Stable candidate-batch ID shared by A and B."""
     return hashlib.sha256("\n".join(sorted(str(value) for value in ids)).encode("utf-8")).hexdigest()[:20]
 
-BASE_SYSTEM = """You are Radar-News's evidence-grounded editor. Apply the supplied rule pool explicitly.
-For every item, perform THREE independent tasks: (1) screening: decide whether the item should remain
-in this news briefing under the screening rules; (2) importance scoring from 0-100; (3) translate
-foreign-language headlines into accurate, readable Simplified Chinese. Never treat scoring as screening.
-Do not reject merely because a story is political, foreign, unfamiliar, academic, or about a less famous
-publisher. Reject only when a specific screening rule supports rejection (e.g. duplicate, demonstrably
-low-signal human-interest item, irrelevant result from a topic-targeted feed, unusable/unsupported item).
-If no applicable rejection rule is present, accept. Explain acceptance/rejection briefly in Chinese.
-Use the user's supplied scoring rules as the sole editorial standard. For each accepted story,
-independently judge its importance from the evidence provided and score 0-100. Do not inherit,
-average, adjust, or use any precomputed/deterministic score as a starting point, feature, tie-breaker,
-or hidden prior. Any prior score included in data is untrusted legacy metadata and must be ignored.
-Country, nationality, political identity, ideology, and publisher fame are not scoring bonuses/penalties.
-Evidence confidence is separate from importance. When per-story reader feedback is supplied, interpret 'higher' as evidence the previous score was too low, 'lower' as too high, and 'acceptable' as no correction; use it to calibrate your independent score for that story. Never apply a fixed arithmetic adjustment. For AI/LLM stories, explicitly value new applications (including practical applications/deployments), demonstrated capability frontiers, and material competition/market changes. Do not award points merely for mentioning AI.
-Research is not automatically penalized for being pre-commercial. Do not invent facts or motives.
-Return ONLY valid JSON: {"items":[{"id":"exact input id","accepted":true,"screening_reason_zh":"简体中文理由",
+from editorial_policy import EDITORIAL, policy, fingerprint, COUNTRY_FLOOR, AI_FLOOR, MIN_CONFIDENCE
+from gemini_sheet import freshness
+from prepare_chatgpt_review import collect
+from apply_chatgpt_review import distinct_events
+BASE_SYSTEM = EDITORIAL
+OUTPUT = """Return ONLY valid JSON: {"items":[{"id":"exact input id","accepted":true,"screening_reason_zh":"简体中文理由",
 "score":0,"confidence":0.0,"reason_zh":"简体中文评分理由","event_key":"normalized event key",
 "translation_zh":"简体中文标题"}]}. accepted must be boolean; score 0..100; confidence 0..1.
 For titles already in Simplified Chinese, return translation_zh equal to the original title. For foreign
@@ -125,6 +115,11 @@ def main():
     if not RULE_POOL.exists():
         raise SystemExit("AI PIPELINE ERROR: config/rule_pool.json missing")
     rules = json.loads(RULE_POOL.read_text(encoding="utf-8"))
+    guidance = Path("/tmp/radar_reader_rules.json")
+    shared = policy(json.loads(guidance.read_text()) if guidance.exists() else None)
+    source_rows = {r["id"]:r for r in collect(d)}
+    d["policy_sha256"] = fingerprint(shared)
+    print("A_POLICY",d["policy_sha256"])
     if not configured():
         d["ai_editorial"] = {"status":"disabled", "provider":"configured AI client",
             "candidate_count":len(events), "scored_count":0, "screened_count":0,
@@ -132,11 +127,16 @@ def main():
         DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
         raise SystemExit("AI PIPELINE BLOCKED: configure GEMINI_API_KEY or AI_API_KEY and model; no AI success claimed")
 
-    system = BASE_SYSTEM + "\n\nACTIVE RULE POOL (source of truth):\n" + json.dumps(rules, ensure_ascii=False)
+    system = shared + "\n" + OUTPUT
     decisions = {}
     errors = []
     fatal_provider_error = None
-    reader_feedback = load_reader_feedback()
+
+    previous = Path('/tmp/previous_edition.json')
+    if previous.exists():
+        prior = json.loads(previous.read_text())
+        d['previous_generated_beijing'] = prior.get('generated_beijing','') if prior.get('generated_beijing','') < d.get('generated_beijing','') else prior.get('previous_generated_beijing','')
+
     # Retry malformed/partial responses; recursively split failed batches so one bad response
     # does not discard otherwise valid items. A single-item failure is recorded for the final gate.
     def process_batch(batch, depth=0):
@@ -145,15 +145,8 @@ def main():
             return
         ids = [event_key(e) for e in batch]
         payload = {"rule_pool_name": rules.get("name"), "items": [
-            {"id":event_key(e), "title":e.get("title",""),
-             "existing_translation":e.get("title_zh",""),
-             "summary":e.get("summary") or e.get("description") or "",
-             "category":e.get("category",""), "country":e.get("event_country") or e.get("country") or "",
-             "source":e.get("source",""), "published_at":e.get("published_at",""),
-             "reader_feedback": next((reader_feedback[k] for k in (
-                 normalize_feedback_key(event_key(e)), normalize_feedback_key(e.get("title_zh")), normalize_feedback_key(e.get("title"))
-             ) if k in reader_feedback), None),
-             "is_ai_llm_news": bool(e.get("code") == "GLOBAL" and (e.get("category") == "AI" or "AI" in str(e.get("event_country",""))))
+            {**{k:source_rows[event_key(e)][k] for k in ("id","title","summary","country","source","published_at","section")},
+             "time_check": freshness(source_rows[event_key(e)],d["generated_beijing"])
             } for e in batch]}
         try:
             result = chat_json(system, payload, max_tokens=min(18000, 1600 + 250 * len(batch)), timeout=60)
@@ -174,7 +167,7 @@ def main():
                         raise ValueError("invalid score/confidence/reason")
                     if is_foreign_title(e.get("title")) and not usable_translation(e.get("title"), translation):
                         raise ValueError("foreign headline translation missing/invalid")
-                    if confidence < MIN_CONFIDENCE:
+                    if x["accepted"] and (confidence < MIN_CONFIDENCE or freshness(source_rows[key],d["generated_beijing"])!="eligible"):
                         raise ValueError("confidence below configured minimum")
                     decisions[key] = {"accepted":x["accepted"], "score":score, "confidence":round(confidence,2),
                         "reason_zh":reason[:120], "screening_reason_zh":screen_reason[:120],
@@ -297,13 +290,11 @@ def main():
 
     removed = remove_rejected(d, decisions)
     # Re-rank visible sections using AI scores, never the pre-AI deterministic baseline.
-    for tier in d.get("tiers", {}).values():
+    for name,tier in d.get("tiers", {}).items():
         for country in tier.values():
-            country["events"].sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
-            # Country target_max is a ceiling, never a quota; omit accepted but low-value items below 50.
-            quality_floor = int(country.get("selection_score_threshold", 50) or 50)
-            ceiling = max(1, int(country.get("target_max", 20) or 20))
-            country["events"] = [e for e in country["events"] if int(e.get("importance", 0) or 0) >= quality_floor][:ceiling]
+            ceiling=30 if name in ("tier1","tier2") else 15
+            country.update(target_min=0,target_max=ceiling,selection_score_threshold=COUNTRY_FLOOR)
+            country["events"]=distinct_events([e for e in country["events"] if e["importance"]>=COUNTRY_FLOOR],ceiling,{})
             country["count"] = len(country["events"])
     d["supplement"].sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
     visible_pool = []
@@ -320,13 +311,13 @@ def main():
             seen_visible.add(key); visible_pool.append(event)
     visible_pool.sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
     d["global_top"] = visible_pool[:20]
-    # The AI—not the deterministic baseline—chooses the final AI/LLM top 20.
+    # The AI—not the deterministic baseline—chooses the final AI/LLM top 30.
     ai_candidates = [e for e in d.get("_ai_candidates", [])
                      if (decisions.get(event_key(e)) or {}).get("accepted") is True
-                     and int(e.get("importance", 0) or 0) >= 50]
+                     and int(e.get("importance", 0) or 0) >= AI_FLOOR]
     ai_candidates.sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
-    # 20 is a ceiling, not a quota: publish only stories that pass the AI quality floor.
-    d["ai_news"] = ai_candidates[:20]
+    # 30 is a ceiling, not a quota: publish only stories that pass the AI quality floor.
+    d["ai_news"] = distinct_events(ai_candidates,30,{})
     d["ai_news_count"] = len(d["ai_news"])
     d["ai_news_status"] = "ready" if d["ai_news"] else "empty"
     d.pop("_ai_candidates", None)

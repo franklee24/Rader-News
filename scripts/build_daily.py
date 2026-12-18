@@ -159,6 +159,7 @@ ALIASES={
 'SG':['新加坡','Singapore'], 'ZA':['南非','South Africa'], 'NL':['荷兰','Netherlands','Amsterdam'],
 'IL':['以色列','以方','特拉维夫','Israel','Tel Aviv'], 'ES':['西班牙','马德里','Spain','Madrid'],
 'EG':['埃及','开罗','Egypt','Cairo'], 'NG':['尼日利亚','Nigeria'], 'AR':['阿根廷','布宜诺斯艾利斯','Argentina'],
+'PK':['巴基斯坦','伊斯兰堡','Pakistan','Islamabad'], 'PH':['菲律宾','马尼拉','Philippines','Manila'], 'MY':['马来西亚','吉隆坡','Malaysia','Kuala Lumpur'],
 'PL':['波兰','华沙','Poland','Warsaw'], 'VN':['越南','河内','Vietnam','Hanoi']
 }
 CODE_TO_COUNTRY={c['code']:c for arr in CONFIG['tiers'].values() for c in arr}
@@ -553,7 +554,7 @@ def main():
  for h in sorted(source_summaries,key=lambda x:(x['success_rate'],x['source'])):
   if h['last_status']=='failed' or h['failed_checks']>=2 or h['empty_checks']>=3:
    print('[SOURCE-HEALTH]',h['source'],'checks=',h['checks'],'failed=',h['failed_checks'],'empty=',h['empty_checks'],'success_rate=',h['success_rate'],'last=',h['last_status'],'error=',h['last_error'])
- all_events=[]; report={'generated_at':now.isoformat(),'generated_beijing':now.astimezone(dt.timezone(dt.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M'),'window_hours':24,'version':'V22.0','source_mode':'multi-source-event-first-direct-rss','source_total':len(FEEDS)+len(AI_FEEDS)+1,'source_ok':ok,'source_health_path':'data/source_health.json','source_health_window_runs':len(health_runs),'ai_news_target':20,'ai_news_window_days':7,'failures':failures,'tiers':{},'global_top':[],'supplement':[]}
+ all_events=[]; report={'generated_at':now.isoformat(),'generated_beijing':now.astimezone(dt.timezone(dt.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M'),'window_hours':24,'version':'V22.0','source_mode':'multi-source-event-first-direct-rss','source_total':len(FEEDS)+len(AI_FEEDS)+1,'source_ok':ok,'source_health_path':'data/source_health.json','source_health_window_runs':len(health_runs),'ai_news_target':30,'ai_news_window_days':7,'failures':failures,'tiers':{},'global_top':[],'supplement':[]}
  for tier,arr in CONFIG['tiers'].items():
   report['tiers'][tier]={}
   for c in arr:

@@ -151,20 +151,20 @@ header .top .settings-button{grid-area:1/4}
  header .top .settings-button{grid-area:1/1;width:30px;height:36px}
  header .top .editionStamp{grid-area:1/2;line-height:1.35}
 }
-</style></head><body>
-<header><div class="top"><button type="button" class="brand" title="刷新新闻" onclick="location.reload()"><img class="brand-logo" src="assets/radar-news-logo.svg" alt="Radar News 全球新闻信号 Logo"><span>雷达新闻</span></button><span class="credit">powered by ChatGPT，<wbr>design by LEE</span><button id="settingsButton" class="settings-button" type="button" aria-label="设置" title="设置" aria-expanded="false" aria-controls="settingsPanel" onclick="togglePanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.09-.02a1.7 1.7 0 0 0-1.73.68l-.05.08h-3.4l-.04-.08a1.7 1.7 0 0 0-1.73-.68l-.09.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 7.66 15l-.09-.04v-3.4l.09-.04A1.7 1.7 0 0 0 8 9.64l-.06-.06 1.7-2.94.09.02a1.7 1.7 0 0 0 1.73-.68l.04-.08h3.4l.05.08a1.7 1.7 0 0 0 1.73.68l.09-.02 1.7 2.94-.06.06a1.7 1.7 0 0 0-.34 1.88l.09.04v3.4z" transform="translate(-1.2 -1.2) scale(1.1)"></path></svg></button><div class="control-strip" id="settingsPanel"><div class="control-label">主题</div><div class="theme-picker" aria-label="主题选择"><button id="themeAuto" onclick="setTheme('auto')">自动</button><button id="themeDay" onclick="setTheme('day')">☀ 白天</button><button id="themeNight" onclick="setTheme('night')">☾ 夜间</button></div><i class="control-sep"></i><div class="control-label">导航</div><div class="nav-picker" aria-label="导航方式"><button id="navRadar" onclick="setNavMode('radar')">◉ 雷达模式</button><button id="navFlip" onclick="setNavMode('flip')">▱ 卡片模式</button></div><i class="control-sep"></i><div class="control-label ab-label">方案</div><div class="ab-picker" aria-label="新闻编辑方案"><button id="variantA" class="active" type="button" onclick="setEditorialVariant('A')" title="方案 A：逐批审核">A · 逐批</button><button id="variantB" type="button" onclick="setEditorialVariant('B')" disabled title="尚无完整验证的 B 方案结果">B · 整表</button><button id="variantCompare" type="button" onclick="setEditorialVariant('compare')" disabled title="需有真实 A/B 结果">对比</button><a id="variantPackLink" class="ab-pack-link" href="https://github.com/franklee24/Rader-News/actions/workflows/daily.yml" target="_blank" rel="noopener">获取整表 审核包</a></div><button class="audit-toggle" onclick="document.body.classList.toggle('audit-open');togglePanel(false)">显示 / 收起运行详情</button></div><span class="editionStamp" id="updated">加载中…</span></div></header><main><div class="hero"><div class="card"><div class="stats"><div class="stat"><b id="s1">—</b><span>24 小时事件</span></div><div class="stat"><b id="s2">—</b><span>高重要性事件</span></div><div class="stat"><b id="s3">—</b><span>覆盖国家/地区</span></div><div class="stat"><b id="s4">—</b><span id="s4label">新闻源成功率</span></div></div></div></div>
+#period{font-size:11px;color:var(--muted);text-align:right}</style></head><body>
+<header><div class="top"><button type="button" class="brand" title="刷新新闻" onclick="location.reload()"><img class="brand-logo" src="assets/radar-news-logo.svg" alt="Radar News 全球新闻信号 Logo"><span>雷达新闻</span></button><span class="credit">powered by ChatGPT，<wbr>design by LEE</span><button id="settingsButton" class="settings-button" type="button" aria-label="设置" title="设置" aria-expanded="false" aria-controls="settingsPanel" onclick="togglePanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.09-.02a1.7 1.7 0 0 0-1.73.68l-.05.08h-3.4l-.04-.08a1.7 1.7 0 0 0-1.73-.68l-.09.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 7.66 15l-.09-.04v-3.4l.09-.04A1.7 1.7 0 0 0 8 9.64l-.06-.06 1.7-2.94.09.02a1.7 1.7 0 0 0 1.73-.68l.04-.08h3.4l.05.08a1.7 1.7 0 0 0 1.73.68l.09-.02 1.7 2.94-.06.06a1.7 1.7 0 0 0-.34 1.88l.09.04v3.4z" transform="translate(-1.2 -1.2) scale(1.1)"></path></svg></button><div class="control-strip" id="settingsPanel"><div class="control-label">主题</div><div class="theme-picker" aria-label="主题选择"><button id="themeAuto" onclick="setTheme('auto')">自动</button><button id="themeDay" onclick="setTheme('day')">☀ 白天</button><button id="themeNight" onclick="setTheme('night')">☾ 夜间</button></div><i class="control-sep"></i><div class="control-label">导航</div><div class="nav-picker" aria-label="导航方式"><button id="navRadar" onclick="setNavMode('radar')">◉ 雷达模式</button><button id="navFlip" onclick="setNavMode('flip')">▱ 卡片模式</button></div><i class="control-sep"></i><div class="control-label ab-label">方案</div><div class="ab-picker" aria-label="新闻编辑方案"><button id="variantA" class="active" type="button" onclick="setEditorialVariant('A')" title="纯AI 自动审核">纯AI</button><button id="variantB" type="button" onclick="setEditorialVariant('B')" disabled title="尚无完整验证的 人工AI结果">人工AI</button><button id="variantCompare" type="button" onclick="setEditorialVariant('compare')" disabled title="需有真实 A/B 结果">对比</button><a id="variantPackLink" class="ab-pack-link" href="https://github.com/franklee24/Rader-News/actions/workflows/daily.yml" target="_blank" rel="noopener">获取整表 审核包</a></div><button class="audit-toggle" onclick="document.body.classList.toggle('audit-open');togglePanel(false)">显示 / 收起运行详情</button></div><span class="editionStamp" id="updated">加载中…</span></div></header><main><div class="hero"><div class="card"><div class="stats"><div class="stat"><b id="s1">—</b><span>24 小时事件</span></div><div class="stat"><b id="s2">—</b><span>高重要性事件</span></div><div class="stat"><b id="s3">—</b><span>覆盖国家/地区</span></div><div class="stat"><b id="s4">—</b><span id="s4label">新闻源成功率</span></div></div></div></div>
 <section id="abStatusBar" class="card ab-status" aria-live="polite">
   <div class="ab-status-row"><div class="sectionTitle"><h2>A/B 编辑流水线状态</h2><span id="abStatusStamp">读取本轮处理记录…</span></div><a id="abStatusPackLink" class="ab-pack-link" href="https://github.com/franklee24/Rader-News/actions/workflows/daily.yml" target="_blank" rel="noopener">获取 B 审核包</a></div>
-  <p id="abStatusText">正在读取 A 方案结果与当前候选批次。</p>
+  <p id="abStatusText">正在读取 纯AI结果与当前候选批次。</p>
   <div id="abStatusMeta" class="ab-status-meta"></div>
 </section>
 <section id="abComparePanel" class="card ab-comparison" hidden aria-live="polite">
-  <div class="sectionTitle"><h2>A/B 方案真实结果比较</h2><span id="abCompareStatus">尚无可比较的真实结果</span></div>
+  <div class="sectionTitle"><h2>纯AI / 人工AI 真实结果比较</h2><span id="abCompareStatus">尚无可比较的真实结果</span></div>
   <p class="ab-note" id="abCompareNote">只有同一候选批次且两个方案均完成真实审核时，分差与筛选一致率才有可比性。</p>
   <div class="stats" id="abCompareStats"></div>
   <div class="ab-table-wrap"><table><thead><tr><th>新闻</th><th>来源 / 时间</th><th>A 筛选 / 分数</th><th>B 筛选 / 分数</th><th>分差（B−A）</th><th>A 分类 / 理由</th><th>B 分类 / 理由</th></tr></thead><tbody id="abCompareRows"><tr><td colspan="7">等待两套真实结果。</td></tr></tbody></table></div>
 </section>
-<section id="top" class="section active"><div class="sectionTitle"><h2>全球要闻</h2><div class="newsOrder"><button id="byScore" aria-pressed="false" onclick="changeOrder(false)">重要</button><button id="byTime" aria-pressed="true" onclick="changeOrder(true)">最新</button></div></div><div id="topgrid" class="top10"></div></section>
+<section id="top" class="section active"><div class="sectionTitle"><h2>全球要闻</h2><small id="period"></small></div><div id="topgrid" class="top10"></div></section>
 <section id="tier1" class="section"><div class="sectionTitle"><h2>第一梯队</h2><span>美国 · 中国 · 英国 · 法国 · 德国 · 俄罗斯 · 日本</span></div><div id="tier1countries" class="countryGrid"></div><div id="tier1events"></div></section>
 <section id="tier2" class="section"><div class="sectionTitle"><h2>第二梯队</h2></div><div id="tier2countries" class="countryGrid"></div><div id="tier2events"></div></section>
 <section id="tier3" class="section"><div class="sectionTitle"><h2>第三梯队</h2></div><div id="tier3countries" class="countryGrid"></div><div id="tier3events"></div></section>
@@ -369,23 +369,26 @@ function newsTime(e){
  const t=Date.parse(e.published_at);
  return Number.isFinite(t)?new Date(t+28800000).toISOString().slice(5,16).replace('T',' '):'时间待核';
 }
-let newestFirst=true;
-function changeOrder(latest){
- newestFirst=latest;
- $('byScore').setAttribute('aria-pressed',String(!latest));
- $('byTime').setAttribute('aria-pressed',String(latest));
- renderTop();
+function periodBounds(d){
+ const end=editionMs(d)+60000;
+ const prev=editionMs({generated_beijing:d.previous_generated_beijing});
+ if(prev && prev+60000<end)return [prev+60000,end];
+ const local=new Date(end-60000+28800000),h=local.getUTCHours();
+ local.setUTCHours(h>=17?6:h>=6?-7:-18,1,0,0);
+ return [local.getTime()-28800000,end];
 }
 function globalTop(){
- const end=editionMs(DATA);
- const rows=newestFirst?all.concat(DATA?.global_top||[]):(DATA?.global_top?.length?DATA.global_top:all);
+ const [start,end]=periodBounds(DATA);
+ const label=t=>new Date(t+28800000-60000).toISOString().slice(5,16).replace('T',' ');
+ $('period').textContent=label(start)+' – '+label(end);
+ const rows=all.concat(DATA?.global_top||[]);
  const seen=new Set(),titles=new Set();
  return rows.filter(e=>{
   const time=Date.parse(e.published_at);
-  return time>=end-86400000 && time<end+60000;
- }).sort((a,b)=>(newestFirst?0:b.importance-a.importance)||Date.parse(b.published_at)-Date.parse(a.published_at))
+  return time>=start && time<end;
+ }).sort((a,b)=>(b.importance-a.importance)||Date.parse(b.published_at)-Date.parse(a.published_at))
  .filter(e=>{
-  const key=e.ai_assessment?.event_key||e.title_zh||e.title;
+  const key=e.ai_assessment?.event_key||e.event_key||e.title_zh||e.title;
   if(seen.has(key)||titles.has(e.title_zh||e.title))return false;
   titles.add(e.title_zh||e.title);
   seen.add(key);return true;
@@ -399,7 +402,7 @@ function render(){
  buildAll();
  const old=Date.now()-editionMs(DATA)>86400000;
  $('updated').classList.toggle('old',old);
- $('updated').textContent=activeEditorialVariant+' · '+(old?'历史版 ':'更新 ')+(DATA.generated_beijing||'').slice(5);
+ $('updated').textContent=(activeEditorialVariant==='A'?'纯AI':'人工AI')+' · '+(old?'历史版 ':'更新 ')+(DATA.generated_beijing||'').slice(5);
  if(localStorage.getItem('radar-nav-mode')==='flip')renderFlipNav();
  document.getElementById('s1').textContent=all.length;document.getElementById('s2').textContent=all.filter(e=>(Number(e.importance)||0)>=70).length;document.getElementById('s3').textContent=['tier1','tier2','tier3','tier4'].reduce((n,t)=>n+Object.keys(DATA.tiers?.[t]||{}).length,0);const sourceTotal=Number(DATA.source_total)||0,sourceOk=Number(DATA.source_ok)||0;document.getElementById('s4').textContent=sourceTotal?Math.round(sourceOk/sourceTotal*100)+'%':'—';document.getElementById('s4label').textContent=`新闻源成功率（${sourceOk}/${sourceTotal}）`;renderTop();['tier1','tier2','tier3','tier4'].forEach(t=>{let box=document.getElementById(t+'countries'),evbox=document.getElementById(t+'events'),entries=Object.values(DATA.tiers?.[t]||{});box.innerHTML=entries.map(x=>`<div id="tab-${t}-${esc(x.code||x.country)}" class="country" onclick="selectCountry('${t}','${esc(x.code||x.country)}')"><b>${esc(x.country)}</b><strong>${x.count??(x.events||[]).length}</strong><small>${x.selection_score_threshold!=null?`统一评分门槛 ≥${x.selection_score_threshold} · 上限 ${x.target_max}`:x.target_min?`覆盖目标 ${x.target_min}-${x.target_max} · `:''}${x.target_min&&x.count<x.target_min?'按重要性筛选':'按重要性筛选'}</small></div>`).join('');evbox.innerHTML=entries.map(x=>`<div id="country-${t}-${esc(x.code||x.country)}" class="sectionTitle"><h2>${esc(x.country)}</h2><span>${x.count??(x.events||[]).length} 条</span></div><div class="grid">${(x.events||[]).map(card).join('')||'<div class="empty topfix">24h 内无足够高价值独立事件</div>'}</div>`).join('')});document.getElementById('supgrid').innerHTML=(DATA.supplement||[]).map(card).join('')||'<div class="empty topfix">暂无补充事件</div>';const aiRows=(DATA.ai_news||[]).slice(0,30);document.getElementById('aiNewsGrid').innerHTML=aiRows.map(card).join('')||'<div class="empty topfix">本期暂无符合条件的 AI 新闻。</div>';document.getElementById('aiCountLabel').textContent=aiRows.length+' 条 · 按重要性排序'}
 function selectCountry(t,code){show(t);document.querySelectorAll('.country').forEach(x=>x.classList.remove('selected'));document.getElementById(`tab-${t}-${code}`)?.classList.add('selected');setTimeout(()=>document.getElementById(`country-${t}-${code}`)?.scrollIntoView({behavior:'smooth',block:'start'}),100)}function radarNavigate(id){show(id);closeRadar();setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'}),100)}function toggleRadar(){let u=document.getElementById('radarUI'),o=u.classList.toggle('open');document.getElementById('radarLauncher').setAttribute('aria-expanded',String(o))}function closeRadar(){document.getElementById('radarUI').classList.remove('open');document.getElementById('radarLauncher').setAttribute('aria-expanded','false')}document.getElementById('radarLauncher').onclick=toggleRadar;
@@ -564,22 +567,22 @@ function updateEditorialStatus(){
  for(const a of links){a.href=pointer.handoff_artifact_url||'https://github.com/franklee24/Rader-News/actions/workflows/daily.yml';a.title=pointer.batch_id?'批次 '+pointer.batch_id+'；'+(pointer.candidate_count||0)+' 条候选新闻':'打开最新生产运行与 B 审核包';}
  const a=A_RESULT||{},b=B_DATA||{};
  if(stamp)stamp.textContent=pointer.generated_beijing?'本轮候选采集：'+pointer.generated_beijing:'未找到本轮候选清单';
- let aText='A 方案：尚无可读取的逐条 AI 运行记录。';
+ let aText='纯AI：尚无可读取的逐条 AI 运行记录。';
  if(a.status==='active'&&Number(a.failed_count||0)===0){
-  aText='A 方案：本轮 AI 筛选、评分与翻译已完成（'+a.scored_count+'/'+a.candidate_count+' 条），结果状态 active。';
+  aText='纯AI：本轮 AI 筛选、评分与翻译已完成（'+a.scored_count+'/'+a.candidate_count+' 条），结果状态 active。';
  }else if(a.status){
-  aText='A 方案：本轮未通过生产门禁（'+a.status+'），候选 '+(a.candidate_count??'—')+' 条，已筛选 '+(a.screened_count??0)+'、评分 '+(a.scored_count??0)+'、翻译 '+(a.translated_count??0)+'。正式新闻页保留上一版成功数据，未把失败批次当作新结果发布。';
+  aText='纯AI：本轮未通过生产门禁（'+a.status+'），候选 '+(a.candidate_count??'—')+' 条，已筛选 '+(a.screened_count??0)+'、评分 '+(a.scored_count??0)+'、翻译 '+(a.translated_count??0)+'。正式新闻页保留上一版成功数据，未把失败批次当作新结果发布。';
  }
  const bText=b.ai_editorial&&b.ai_editorial.status==='manual_gemini_web_review'
-  ?'B 方案：'+(b.ai_editorial.batch_id===pointer.batch_id?'本轮已导入':'当前展示历史批次')+' 整表审核结果（'+b.generated_beijing+'），候选 '+(b.ai_editorial.candidate_count??'—')+' 条，保留 '+b.ai_editorial.accepted_count+' 条，按事件去重后分栏展示。'
-  :'B 方案：等待 整表对话审核结果；审核包可从右侧获取，未回传前不会显示假结果。';
+  ?'人工AI：'+(b.ai_editorial.batch_id===pointer.batch_id?'本轮已导入':'当前展示历史批次')+' 整表审核结果（'+b.generated_beijing+'），候选 '+(b.ai_editorial.candidate_count??'—')+' 条，保留 '+b.ai_editorial.accepted_count+' 条，按事件去重后分栏展示。'
+  :'人工AI：等待 整表对话审核结果；审核包可从右侧获取，未回传前不会显示假结果。';
  if(body)body.textContent=aText+' '+bText;
  if(meta)meta.textContent='候选批次 '+(pointer.batch_id||a.batch_id||'—')+' · '+(pointer.candidate_count??a.candidate_count??'—')+' 条 · A 状态 '+(a.status||pointer.a_status||'未知')+' · B 状态 '+(b.ai_editorial?.status||'待回传');
 }
 function updateEditorialButtons(){
  const a=document.getElementById('variantA'),b=document.getElementById('variantB'),c=document.getElementById('variantCompare');
  if(a){a.disabled=!A_DATA;a.classList.toggle('active',activeEditorialVariant==='A');}
- if(b){b.disabled=!(B_DATA&&B_DATA.ai_editorial&&B_DATA.ai_editorial.status==='manual_gemini_web_review'&&Number(B_DATA.ai_editorial.candidate_count)>0);b.classList.toggle('active',activeEditorialVariant==='B');b.title=b.disabled?'B 方案尚无经过完整性校验的真实结果':'切换到 B：Gemini 对话审核结果'}
+ if(b){b.disabled=!(B_DATA&&B_DATA.ai_editorial&&B_DATA.ai_editorial.status==='manual_gemini_web_review'&&Number(B_DATA.ai_editorial.candidate_count)>0);b.classList.toggle('active',activeEditorialVariant==='B');b.title=b.disabled?'人工AI尚无经过完整性校验的真实结果':'切换到 人工AI 审核结果'}
  if(c){c.disabled=!(AB_COMPARISON&&Array.isArray(AB_COMPARISON.items)&&AB_COMPARISON.items.length>0);c.classList.toggle('active',!document.getElementById('abComparePanel')?.hidden)}
 }
 function setEditorialVariant(which){
@@ -599,11 +602,11 @@ function setEditorialVariant(which){
 }
 function renderABComparison(){
  const status=document.getElementById('abCompareStatus'),note=document.getElementById('abCompareNote'),stats=document.getElementById('abCompareStats'),body=document.getElementById('abCompareRows');
- if(!AB_COMPARISON){status.textContent='尚无可比较的真实结果';note.textContent='B 方案完成真实审核并导入后，此处才会显示比较数据。';return}
+ if(!AB_COMPARISON){status.textContent='尚无可比较的真实结果';note.textContent='人工AI完成真实审核并导入后，此处才会显示比较数据。';return}
  const c=AB_COMPARISON;
  status.textContent=c.same_batch?'同一候选批次':('批次不一致：'+(c.status||'不可直接比较'));
- note.textContent=c.same_batch?'A/B 使用同一批候选新闻；以下分差、筛选一致率和分类差异来自真实逐条结果。':'两个方案的候选批次不同，不能把分差解释为同一批新闻上的公平比较。可以查看实际重合项，但请以批次状态为准。';
- const cards=[['A 候选数',c.a_candidate_count??'—'],['B 候选数',c.b_candidate_count??'—'],['匹配新闻',c.matched_count??0],['A 保留 / B 保留',String(c.a_kept_count??'—')+' / '+String(c.b_kept_count??'—')],['筛选一致率',c.decision_agreement_rate==null?'—':Math.round(c.decision_agreement_rate*100)+'%'],['平均绝对分差',c.mean_absolute_score_delta==null?'—':c.mean_absolute_score_delta]];
+ note.textContent=c.policy_note|| (c.same_batch?'A/B 使用同一批候选新闻；以下分差、筛选一致率和分类差异来自真实逐条结果。':'两个方案的候选批次不同，不能把分差解释为同一批新闻上的公平比较。可以查看实际重合项，但请以批次状态为准。');
+ const cards=[['纯AI 候选数',c.a_candidate_count??'—'],['人工AI 候选数',c.b_candidate_count??'—'],['匹配新闻',c.matched_count??0],['纯AI保留 / 人工AI保留',String(c.a_kept_count??'—')+' / '+String(c.b_kept_count??'—')],['筛选一致率',c.decision_agreement_rate==null?'—':Math.round(c.decision_agreement_rate*100)+'%'],['平均绝对分差',c.mean_absolute_score_delta==null?'—':c.mean_absolute_score_delta]];
  stats.innerHTML=cards.map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
  const decision=x=>x==='keep'?'保留':x==='reject'?'剔除':x==='failed'?'未完成':String(x||'未记录');
  const rows=(c.items||[]).slice(0,100);

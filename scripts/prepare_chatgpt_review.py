@@ -75,6 +75,9 @@ def main():
     }
     pack = {"schema_version": 2, "batch_id": batch_id, "candidate_count": len(items),
             "generated_beijing": meta["generated_beijing"], "meta": meta, "items": items}
+    guidance = Path("/tmp/radar_reader_rules.json")
+    if guidance.exists():
+        meta["reader_guidance"] = json.loads(guidance.read_text())
     (OUT / "gemini_review_input.json").write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     export(pack, OUT)
     print(f"GEMINI_WEB_REVIEW_BATCH batch_id={batch_id} candidates={len(items)}")
