@@ -1,0 +1,40 @@
+name: A isolated provider checks
+on:
+  push:
+    branches: [ops/paired-night-dec18]
+permissions: {contents: read, actions: read}
+jobs:
+  Google:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {start: 1, end: 1907, model: gemini-3.1-flash-lite}
+          - {start: 1907, end: 3813, model: gemini-3.5-flash-lite}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: radar-ab-review-50274698049
+          run-id: 50274698049
+          github-token: ${{ github.token }}
+          path: archive
+      - name: Verify Google
+        env:
+          START: ${{ matrix.start }}
+          END: ${{ matrix.end }}
+          MODEL: ${{ matrix.model }}
+          PROVIDER: Google
+          KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -u scripts/paired_night.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-${{ matrix.start }}
+          retention-days: 3
+          path: results/
+

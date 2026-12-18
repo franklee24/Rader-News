@@ -294,7 +294,7 @@ def main():
         for country in tier.values():
             ceiling=30 if name in ("tier1","tier2") else 15
             country.update(target_min=0,target_max=ceiling,selection_score_threshold=COUNTRY_FLOOR)
-            country["events"]=distinct_events([e for e in country["events"] if e["importance"]>=COUNTRY_FLOOR],ceiling,{})
+            country["events"]=distinct_events([e for e in country["events"] if (decisions.get(event_key(e)) or {}).get("accepted") is True and e["importance"]>=COUNTRY_FLOOR],ceiling,{})
             country["count"] = len(country["events"])
     d["supplement"].sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
     visible_pool = []
