@@ -57,17 +57,17 @@ def infer(nums):
         s=g['candidates'][0]['content']['parts'][-1]['text']
         tokens=[u1.get('promptTokenCount'),u1.get('totalTokenCount')]
     else:
-        payload=dict(model=model,messages=[dict(role='user',content=q)],max_tokens=4700 if P=='Groq' else 10000,temperature=0.2)
+        payload=dict(model=model,messages=[dict(role='user',content=q)],max_tokens=4000 if P=='Groq' else 10000,temperature=0.2)
         if P=='Groq':
             payload.update(reasoning_effort='low',response_format={'type':'json_object'})
-            payload['messages'][0]['content']='改为返回单个JSON对象，只有rows键，值是最后要求的对象数组，每个对象对应一条输入。\n'+q
+            payload['messages'][0]['content']='改为返回单个JSON对象，只有rows键，值是下面要求的二维数组。\n'+q
         if P=='NVIDIA':payload.update(chat_template_kwargs={'enable_thinking':False})
         g=request(url+'/chat/completions',payload)
         s=g['choices'][0]['message']['content'] or ''
         u1=g.get('usage',{})
         tokens=[u1.get('prompt_tokens'),u1.get('total_tokens'),u1.get('cost')]
     print('BUDGET',P,tokens)
-    rows=[[v.get(k) for k in 'id keep score confidence title screen reason event'.split()] for v in json.loads(s)['rows']]
+    rows=[[v.get(k) for k in 'id keep score confidence title screen reason event'.split()] for v in json.loads(s)]
     counts=collections.Counter(int(x[0]) for x in rows if type(x)==list and x and str(x[0]).isdigit())
     print('CHECK format',len(rows),dict(collections.Counter(len(r) for r in rows if isinstance(r,list))))
     for row in rows:
@@ -85,8 +85,8 @@ def infer(nums):
         except Exception:pass
 ranges={'Google':(1,2801,100),'NVIDIA':(2801,3401,50),'Groq':(3401,3581,20),'OpenRouter':(3581,3703,31)}
 a,b,size=ranges[P]
-targets={"Groq":[3581,3582,3583,3584,3585,3586,3587,3588,3589,3591,3592,3593,3594,3595,3596,3597,3599,3600,3601,3602,3603,3604,3605,3608,3609,3610,3611,3612,3613,3614,3615,3616,3617,3618,3619,3620,3621,3622,3623,3624,3625,3626,3627,3628,3629,3630,3632,3633,3634,3636,3637,3639,3640,3641,3642,3643,3645,3646,3647,3648,3650,3651,3652,3653,3654,3655,3657,3659,3662,3663,3664,3665,3666,3667,3668,3669,3670,3671,3672,3673,3674,3675,3676,3677,3678,3679,3680,3681,3682,3684,3685,3686,3687,3688,3689,3690,3691,3692]}[P]
-size={"Groq":20}[P]
+targets=[23, 88, 89, 113, 114, 115, 122, 123, 124, 125, 126, 127, 134, 153, 159, 160, 161, 195, 257, 258, 749, 755, 756, 862, 885, 912, 913, 924, 925, 990, 991, 1034, 1035, 1042, 1066, 1108, 1109, 1110, 1254, 1255, 1256, 1257, 1259, 1262, 1264, 1268, 1276, 1278, 1280, 1281, 1282, 1283, 1301, 1305, 1307, 1310, 1312, 1382, 1383, 1384, 1385, 1386, 1387, 1388, 1389, 1390, 1391, 1392, 1393, 1563, 1564, 1565, 1642, 1643, 1644, 1760, 1761, 1826, 1886, 1918, 1942, 1976, 2093, 2099, 2100, 2182, 2248, 2259, 2262, 2263, 2286, 2312, 2327, 2546, 2578, 3603, 3604, 3605, 3608, 3609, 3610, 3611, 3612, 3613, 3614, 3615, 3616, 3617, 3618, 3619, 3620, 3621, 3622, 3623, 3624, 3625, 3626, 3627, 3629, 3630, 3632, 3633, 3634, 3636, 3637, 3639, 3640, 3641, 3674, 3675, 3676, 3677, 3678, 3679, 3680, 3681, 3682, 3684, 3685, 3686, 3687, 3688, 3689, 3690, 3691, 3692]
+size=32
 done={}
 out=Path('results')
 out.mkdir(exist_ok=True)
