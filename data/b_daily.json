@@ -14676,682 +14676,6 @@
       }
     },
     {
-      "id": "a6c0d4567927c9c8",
-      "title": "China’s DeepSeek Releases AI Model Upgrade Trained on Nvidia, Huawei Chips - WSJ",
-      "title_zh": "华尔街日报/彭博：中国DeepSeek发布基于英伟达与华为芯片训练的AI模型升级版",
-      "summary": "DeepSeek Releases AI Upgrade Trained on Nvidia, Huawei Chips Bloomberg.com",
-      "source": "Bloomberg AI",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPb0ZYLVhHQ25JSUw2NVA4d2xUcjZUVjJpd05BRWtEbXdrWWpoQnFtM2UyMTJhZHYzaHh2eGZKcW1zdTJXemJsZ2NfRXliZGpyT09QUlJOQnRXSldZQnVPTlptWkI3dHZZeEo0UExrdktURUlLNUxhLU1TMS1BbXhpOEg5QVo3bkxnM1JNc0tRcjdCMWEzVWlWZElBSmtOdUoxdFZYZGJWeWxHaTI0dmg0?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPb0ZYLVhHQ25JSUw2NVA4d2xUcjZUVjJpd05BRWtEbXdrWWpoQnFtM2UyMTJhZHYzaHh2eGZKcW1zdTJXemJsZ2NfRXliZGpyT09QUlJOQnRXSldZQnVPTlptWkI3dHZZeEo0UExrdktURUlLNUxhLU1TMS1BbXhpOEg5QVo3bkxnM1JNc0tRcjdCMWEzVWlWZElBSmtOdUoxdFZYZGJWeWxHaTI0dmg0?oc=5",
-      "published_at": "2026-12-15T08:03:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "科技AI",
-      "importance": 92,
-      "importance_level": "全球重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.9,
-        "reason_zh": "在美对华算力管制背景下标志国产算力协同训练重大突破，对全球AI竞争影响深远",
-        "screening_reason_zh": "中国头部开源模型商DeepSeek发布新升级模型，并披露采用英伟达与华为芯片混合训练",
-        "event_key": "deepseek-upgrade-nvidia-huawei-chips",
-        "decision": "keep",
-        "facts_to_verify": [
-          "该DeepSeek升级模型的具体版本号、基准评测表现及华为芯片占比"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "中国头部开源模型商DeepSeek发布新升级模型，并披露采用英伟达与华为芯片混合训练",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "532aeb1eac0bc772",
-      "title": "Nvidia nears $17bn chip sale to Anthropic in Wall Street financing deal - Financial Times",
-      "title_zh": "金融时报：英伟达接近通过华尔街融资交易向Anthropic出售价值170亿美元芯片",
-      "summary": "Nvidia nears $17bn chip sale to Anthropic in Wall Street financing deal Financial Times",
-      "source": "Financial Times AI",
-      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNWUFlT3oxZnJRS0lXc1pwdEcybm5kZ203a2ktODJTWWJzNzB1ZjlfQS1IM0ZVcngyeXdtN3dYdElOYl9zYkdEX1dLdnVDVE5McGJMSGx5OWNPQUVYZ25fZXYwS0Jlc2FuZ3VYZ1lSaW5QdjR3ZkJSQXJIbzAtN3NGWE8xVW4?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNWUFlT3oxZnJRS0lXc1pwdEcybm5kZ203a2ktODJTWWJzNzB1ZjlfQS1IM0ZVcngyeXdtN3dYdElOYl9zYkdEX1dLdnVDVE5McGJMSGx5OWNPQUVYZ25fZXYwS0Jlc2FuZ3VYZ1lSaW5QdjR3ZkJSQXJIbzAtN3NGWE8xVW4?oc=5",
-      "published_at": "2026-12-16T19:06:40+00:00",
-      "event_country": "AI / LLM",
-      "category": "科技AI",
-      "importance": 91,
-      "importance_level": "全球重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.9,
-        "reason_zh": "直接影响英伟达营收能见度、Anthropic算力储备及华尔街AI债务融资格局",
-        "screening_reason_zh": "高达170亿美元的英伟达—Anthropic超级算力芯片融资大单，金额与金融结构均具震撼性",
-        "event_key": "nvidia-17b-chip-sale-anthropic",
-        "decision": "keep",
-        "facts_to_verify": [
-          "该170亿美元交易涉及的具体芯片型号、交付周期及牵头投行"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "高达170亿美元的英伟达—Anthropic超级算力芯片融资大单，金额与金融结构均具震撼性",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "764cdd9e830f641e",
-      "title": "OpenAI sets up first mainland China subsidiary - Reuters",
-      "title_zh": "路透：OpenAI设立首家中国大陆子公司",
-      "summary": "OpenAI sets up first mainland China subsidiary Reuters",
-      "source": "Reuters China",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxON0JPblJjX09SX1NXRnVsdDNiY00xSTFUV0owdElWQWl0TzdMU3A0S0JsSEpET1ZlbFFGX2taQXlINGtTazdxRmZMTjJmY1FDa3c0M3BRVUJsWElCU2dVaG5aLVRyVnRSdW5OM1JWeUpPRTVFZFJaWnAxTEFDenE2cUZCbVF6RUZwcERHa2RueEhSU1ViR18wZkNB?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxON0JPblJjX09SX1NXRnVsdDNiY00xSTFUV0owdElWQWl0TzdMU3A0S0JsSEpET1ZlbFFGX2taQXlINGtTazdxRmZMTjJmY1FDa3c0M3BRVUJsWElCU2dVaG5aLVRyVnRSdW5OM1JWeUpPRTVFZFJaWnAxTEFDenE2cUZCbVF6RUZwcERHa2RueEhSU1ViR18wZkNB?oc=5",
-      "published_at": "2026-12-11T09:26:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "科技AI",
-      "importance": 90,
-      "importance_level": "全球重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.9,
-        "reason_zh": "在严峻中美科技竞争下释放重大市场布局信号，对全球AI竞争与合规影响深远",
-        "screening_reason_zh": "重磅地缘与商业突破：OpenAI首次在中国大陆成立子公司，同时契合Reuters China专题",
-        "event_key": "openai-first-mainland-china-subsidiary",
-        "decision": "keep",
-        "facts_to_verify": [
-          "OpenAI中国大陆子公司的注册地、法人代表及获准开展的业务范围"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "重磅地缘与商业突破：OpenAI首次在中国大陆成立子公司，同时契合Reuters China专题",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "292f6b76d0269793",
-      "title": "Google 发布全双工语音模型 Gemini Live Duplex：支持实时语音与视频 支持 70 种语言 学会像真人一样抢话和附和",
-      "title_zh": "谷歌发布全双工语音模型Gemini Live Duplex：支持实时音视频与70种语言并可自然插话附和",
-      "summary": "以前的语音 AI 像对讲机：你讲完它才能开口，你随口应一声「嗯」，它就立马闭嘴。Duplex 1 把聊天改成了打电话：边看边听边附和，发现你说错了还会当场插话纠正。",
-      "source": "小互 AI 解读",
-      "url": "https://xiaohu.ai/article/gemini-live-duplex-1/",
-      "source_url": "https://xiaohu.ai/article/gemini-live-duplex-1/",
-      "published_at": "2026-12-17T00:00:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "人工智能",
-      "importance": 88,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "not_required",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.94,
-        "reason_zh": "支持70种语言边看边听与实时打断纠错，对语音交互体验和Agent落地具里程碑意义。",
-        "screening_reason_zh": "重磅多模态语音模型发布解读，将语音AI从对讲机式交互升级为实时全双工通话。",
-        "event_key": "google-gemini-live-duplex-release",
-        "decision": "keep",
-        "facts_to_verify": []
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "重磅多模态语音模型发布解读，将语音AI从对讲机式交互升级为实时全双工通话。",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "d952d918c4ceb94d",
-      "title": "States sue OpenAI, Meta, Anthropic and Chinese AI giants over 'catastrophic' risks - NPR",
-      "title_zh": "NPR：美国多州起诉OpenAI、Meta、Anthropic及中国AI巨头，指控存在“灾难性”风险",
-      "summary": "States sue OpenAI, Meta, Anthropic and Chinese AI giants over 'catastrophic' risks NPR",
-      "source": "NPR China",
-      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQV2xWaFpqWlE4cVFIYVlmX2dhVlJJbFB1dmJNWW8xR2FtcFNkVEh2alZ1VVhTXzRRckJkaktUZzd1MzJVRUdUUHpibEIyRUxCZXB2QURpcFg3NFlVSk1IZzlfdGdtS1VvRnVMZ0ZqOFl0ajFMVEs1TVZJR3JkNlJId2YxVGNvX0c0N2k0NW5wTQ?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQV2xWaFpqWlE4cVFIYVlmX2dhVlJJbFB1dmJNWW8xR2FtcFNkVEh2alZ1VVhTXzRRckJkaktUZzd1MzJVRUdUUHpibEIyRUxCZXB2QURpcFg3NFlVSk1IZzlfdGdtS1VvRnVMZ0ZqOFl0ajFMVEs1TVZJR3JkNlJId2YxVGNvX0c0N2k0NW5wTQ?oc=5",
-      "published_at": "2026-12-16T13:00:03+00:00",
-      "event_country": "AI / LLM",
-      "category": "科技AI",
-      "importance": 88,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.9,
-        "reason_zh": "标志美国州级司法力量首次大规模联合狙击前沿大模型安全风险，行业震动极大",
-        "screening_reason_zh": "涵盖美国多州联合起诉美中头部AI实验室（含中国AI巨头，符合专题源），覆盖面最全",
-        "event_key": "us-states-sue-ai-labs-catastrophic-risk",
-        "decision": "keep",
-        "facts_to_verify": [
-          "发起起诉的具体美国州名单及涉诉中国AI巨头名单"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "涵盖美国多州联合起诉美中头部AI实验室（含中国AI巨头，符合专题源），覆盖面最全",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "63ef3a444dee9572",
-      "title": "Anthropic to join ​tech heavyweights in Nasdaq 100 on December 21 - Reuters",
-      "title_zh": "路透：Anthropic将于12月21日加入纳斯达克100指数，跻身科技权重股行列",
-      "summary": "Anthropic to join ​tech heavyweights in Nasdaq 100 on December 21 Reuters",
-      "source": "Reuters AI",
-      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNd05pdGF0ajNBM1RackVyYnR1cHFGSDZTaGRfdlBqWjQ1NGtVSWlYWlcwanpHY2xVYm1IRTVuNnFXb2EwbGlPdmtWeEVMbkp6SFF4UXE5QVd2NV9BSXBWSnl6b3pyOTZCMEJjOGRhUFdpREZtSW16bWt5WlV1a2NRODRyWTBmaGRVc05IRmcxYkpqTmFBUzRkbHpGRkRTT2JIU1NaT3RteFNqUHBEUlBNbGY4UGhkbDVLX3V6NV9R?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNd05pdGF0ajNBM1RackVyYnR1cHFGSDZTaGRfdlBqWjQ1NGtVSWlYWlcwanpHY2xVYm1IRTVuNnFXb2EwbGlPdmtWeEVMbkp6SFF4UXE5QVd2NV9BSXBWSnl6b3pyOTZCMEJjOGRhUFdpREZtSW16bWt5WlV1a2NRODRyWTBmaGRVc05IRmcxYkpqTmFBUzRkbHpGRkRTT2JIU1NaT3RteFNqUHBEUlBNbGY4UGhkbDVLX3V6NV9R?oc=5",
-      "published_at": "2026-12-12T04:04:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "科技AI",
-      "importance": 88,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.9,
-        "reason_zh": "将引发大规模被动指数基金配置买盘，标志纯AI大模型巨头正式步入美股核心权重阵营",
-        "screening_reason_zh": "重大资本市场里程碑：Anthropic正式获纳入纳斯达克100指数，生效日12月21日明确",
-        "event_key": "anthropic-joins-nasdaq-100-dec21",
-        "decision": "keep",
-        "facts_to_verify": []
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "重大资本市场里程碑：Anthropic正式获纳入纳斯达克100指数，生效日12月21日明确",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "7ed555f12bd16ef6",
-      "title": "British competition watchdog orders Meta to allow rival AI agents to operate on WhatsApp - Reuters",
-      "title_zh": "路透：英国竞争监管机构勒令Meta允许竞争对手AI智能体在WhatsApp上运行",
-      "summary": "British competition watchdog orders Meta to allow rival AI agents to operate on WhatsApp Reuters",
-      "source": "Reuters AI",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxONEQ2X2VGQzl5S1NJajNsaElNUU1mRTVsWTc5NWQyY25hUVM1ZVBlQkxnRUF6cGhaZnB6QnNVUEtNQ1o0UVZ1RWI5UFlqUFJjaElmS015NFBQX3BDREUtbjFWRkVrWTIyTVBPb1g5UW41UXh0OEl6eXFKSHZ5TFdpUjI1ZEpVQ3ZhVF9zVy0taGR6dzh6TmFPeUZXTW5ob2hZNnBUb3NwTGttU1BIblc5TS1lMDg3YTdJWndRYk9SMA?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxONEQ2X2VGQzl5S1NJajNsaElNUU1mRTVsWTc5NWQyY25hUVM1ZVBlQkxnRUF6cGhaZnB6QnNVUEtNQ1o0UVZ1RWI5UFlqUFJjaElmS015NFBQX3BDREUtbjFWRkVrWTIyTVBPb1g5UW41UXh0OEl6eXFKSHZ5TFdpUjI1ZEpVQ3ZhVF9zVy0taGR6dzh6TmFPeUZXTW5ob2hZNnBUb3NwTGttU1BIblc5TS1lMDg3YTdJWndRYk9SMA?oc=5",
-      "published_at": "2026-12-14T18:29:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "科技AI",
-      "importance": 87,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.9,
-        "reason_zh": "直接打破超级社交App的AI生态封闭壁垒，重塑AI助手分发渠道与市场竞争格局",
-        "screening_reason_zh": "英国反垄断机构正式强制Meta向第三方AI智能体开放WhatsApp平台，具里程碑监管意义",
-        "event_key": "uk-cma-meta-whatsapp-rival-ai-agents",
-        "decision": "keep",
-        "facts_to_verify": [
-          "英国竞争与市场管理局（CMA）要求Meta完成整改的具体时间表"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "英国反垄断机构正式强制Meta向第三方AI智能体开放WhatsApp平台，具里程碑监管意义",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "8ee10bbbcc812b01",
-      "title": "Google Launches Gemini AI Agent to Compete With Meta, OpenAI - Bloomberg.com",
-      "title_zh": "彭博：谷歌推出Gemini AI智能体以迎战Meta和OpenAI",
-      "summary": "Google Launches Gemini AI Agent to Compete With Meta, OpenAI Bloomberg.com",
-      "source": "Bloomberg AI",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQR3JxNzNvVEc4Z2hGS2lUM1ZWSDNubTRoSVFveVd1YlJ3VF9GRXpBT3d2aGowTGVLS3M3b3JIdDJxSkJvRzBfZ1E4UDBScjBtWVRGQVNnTU0xdTF1OGp5bnFKRDNrQkRjckxhajFEZWU3LU9BZkJYSWpTVGM4SWx4QjlfcXBET0kzZUlxRUs0em9NYmJMM21IVU9OZFNyZkdqTUwtZlZBRjM0bHNJX0Iw?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQR3JxNzNvVEc4Z2hGS2lUM1ZWSDNubTRoSVFveVd1YlJ3VF9GRXpBT3d2aGowTGVLS3M3b3JIdDJxSkJvRzBfZ1E4UDBScjBtWVRGQVNnTU0xdTF1OGp5bnFKRDNrQkRjckxhajFEZWU3LU9BZkJYSWpTVGM4SWx4QjlfcXBET0kzZUlxRUs0em9NYmJMM21IVU9OZFNyZkdqTUwtZlZBRjM0bHNJX0Iw?oc=5",
-      "published_at": "2026-12-14T17:00:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "科技AI",
-      "importance": 87,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.9,
-        "reason_zh": "直接升级三大巨头在个人AI Agent入口的正面竞争，具高行业与用户影响力",
-        "screening_reason_zh": "谷歌正式推出个人级Gemini AI智能体直面Meta与OpenAI竞争，属头部大厂重磅产品发布",
-        "event_key": "google-gemini-personal-ai-agent",
-        "decision": "keep",
-        "facts_to_verify": [
-          "新版Gemini个人AI智能体的具体上线地区、支持任务范围与订阅门槛"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "谷歌正式推出个人级Gemini AI智能体直面Meta与OpenAI竞争，属头部大厂重磅产品发布",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "1472a5735735a33b",
-      "title": "DeepSeek 发布 V4.1-Flash-1214：会自己用电脑办完事，编程测试耗时砍掉一半多，价格不变",
-      "title_zh": "DeepSeek发布V4.1-Flash-1214：支持自主操作电脑购物下单，编程耗时砍半且价格不变",
-      "summary": "你说一句话，它自己逛京东、翻评价、问客服，7 分钟后把订单摆到你面前，只等你付款。",
-      "source": "小互 AI 解读",
-      "url": "https://xiaohu.ai/article/deepseek-v4-1-flash-1214/",
-      "source_url": "https://xiaohu.ai/article/deepseek-v4-1-flash-1214/",
-      "published_at": "2026-12-14T00:00:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "人工智能",
-      "importance": 87,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "not_required",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.94,
-        "reason_zh": "兼具实用级电脑操控能力、翻倍编程效率与不变定价，对Agent普及与市场定价具强冲击。",
-        "screening_reason_zh": "重磅国产模型更新解读，实测自主操作电脑7分钟完成京东下单，编程提速超一半且加量不加价。",
-        "event_key": "deepseek-v41-flash-1214-release",
-        "decision": "keep",
-        "facts_to_verify": [
-          "编程测试耗时砍半及7分钟完成下单的官方评测细节"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "重磅国产模型更新解读，实测自主操作电脑7分钟完成京东下单，编程提速超一半且加量不加价。",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "44aaa728b95d71a6",
-      "title": "Former AI researchers allege OpenAI and Anthropic bent safety standards to stay competitive",
-      "title_zh": "前AI研究员宣誓指控OpenAI与Anthropic为保持竞争优势放宽安全标准",
-      "summary": "Sworn statements from former OpenAI and Anthropic researchers raise questions about whether commercial pressures, employee financial incentives, and fierce competition undermine th",
-      "source": "TechCrunch AI",
-      "url": "https://techcrunch.com/2026/12/16/former-ai-researchers-allege-openai-and-anthropic-bent-safety-standards-to-stay-competitive/",
-      "source_url": "https://techcrunch.com/2026/12/16/former-ai-researchers-allege-openai-and-anthropic-bent-safety-standards-to-stay-competitive/",
-      "published_at": "2026-12-17T00:21:58+00:00",
-      "event_country": "AI / LLM",
-      "category": "人工智能",
-      "importance": 86,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.93,
-        "reason_zh": "涉及OpenAI与Anthropic核心安全治理与利益冲突，对行业监管与公众信任影响深远。",
-        "screening_reason_zh": "TechCrunch独家披露前研究员宣誓证词，直指头部AI实验室商业竞争挤压安全底线。",
-        "event_key": "openai-anthropic-safety-standards-allegations",
-        "decision": "keep",
-        "facts_to_verify": [
-          "前研究员宣誓证词的具体法律案件背景与两家公司回应"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "TechCrunch独家披露前研究员宣誓证词，直指头部AI实验室商业竞争挤压安全底线。",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "02e377254dc00562",
-      "title": "Chinese researcher uses OpenAI’s new model to find cracks in encryption - Financial Times",
-      "title_zh": "金融时报：中国研究人员利用OpenAI新模型发现加密算法漏洞",
-      "summary": "Chinese researcher uses OpenAI’s new model to find cracks in encryption Financial Times",
-      "source": "Financial Times AI",
-      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNLVVIdmptS3RDX3RzaGZ0OEE5T0g1MlhQRWVlcWEwZEVCN3k5bC1HZTBFZ2xBUk1MSFl0V212bEZoSWdEZkRQODZCRHEzMU81OXRVLWtXb1hoVllHR1lxenlQMHUzZ2xDdGROa1ByRXU2NnN1ZDhpdnVGUTNtdmFoZFdxSE8?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNLVVIdmptS3RDX3RzaGZ0OEE5T0g1MlhQRWVlcWEwZEVCN3k5bC1HZTBFZ2xBUk1MSFl0V212bEZoSWdEZkRQODZCRHEzMU81OXRVLWtXb1hoVllHR1lxenlQMHUzZ2xDdGROa1ByRXU2NnN1ZDhpdnVGUTNtdmFoZFdxSE8?oc=5",
-      "published_at": "2026-12-16T18:27:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "科技AI",
-      "importance": 86,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.9,
-        "reason_zh": "对全球信息安全、加密标准升级与AI能力安全边界构成重大现实冲击，缺具体算法名",
-        "screening_reason_zh": "中国科研人员借助OpenAI前沿新模型攻破/发现加密体系裂缝，直击AI网络安全与密码学红线",
-        "event_key": "chinese-researcher-openai-encryption-cracks",
-        "decision": "keep",
-        "facts_to_verify": [
-          "被发现漏洞的具体加密算法名称及OpenAI对模型安全边界的回应"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "中国科研人员借助OpenAI前沿新模型攻破/发现加密体系裂缝，直击AI网络安全与密码学红线",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "40095bf2114a3c9b",
-      "title": "Anthropic, Arm Partner on Standard for AI to Operate Devices - Bloomberg.com",
-      "title_zh": "彭博：Anthropic与Arm合作制定AI操控设备的行业标准",
-      "summary": "Anthropic, Arm Partner on Standard for AI to Operate Devices Bloomberg.com",
-      "source": "Bloomberg AI",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOa3gwYkVscUQ4YzNiYXNQZXlzaFVjMm40YXV4M2hOY3lkbnpsUWdCcEVZeHdld1B5T2ViM1dPNU1lQk84ZTlMVmxNSThBRlVDdEhSal9JeUY1ZEN4SU5DRGlWQzRJZGVlaFNzZXhNMHU5N2tXdmJiYzlleEh0TFhUZkkya0JsZGpoNFZVNFNBR3JVaXB2ZEJVZElrd1NmTk95cHdEeUYyTkZaWnNnWVJV?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOa3gwYkVscUQ4YzNiYXNQZXlzaFVjMm40YXV4M2hOY3lkbnpsUWdCcEVZeHdld1B5T2ViM1dPNU1lQk84ZTlMVmxNSThBRlVDdEhSal9JeUY1ZEN4SU5DRGlWQzRJZGVlaFNzZXhNMHU5N2tXdmJiYzlleEh0TFhUZkkya0JsZGpoNFZVNFNBR3JVaXB2ZEJVZElrd1NmTk95cHdEeUYyTkZaWnNnWVJV?oc=5",
-      "published_at": "2026-12-16T16:00:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "科技AI",
-      "importance": 86,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.9,
-        "reason_zh": "若获广泛采纳将重塑AI智能体与终端硬件交互协议，行业竞争与部署影响深远",
-        "screening_reason_zh": "大模型领军企业与芯片架构巨头联手推出AI操控硬件设备标准，属端侧Agent重大生态动作",
-        "event_key": "anthropic-arm-model-hardware-standard",
-        "decision": "keep",
-        "facts_to_verify": [
-          "该模型硬件标准的具体技术规范与首批支持硬件列表"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "大模型领军企业与芯片架构巨头联手推出AI操控硬件设备标准，属端侧Agent重大生态动作",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "b7f7a6c8e2974866",
-      "title": "Anthropic 公开内部 Agent 扩展报告：4.3 万个同时开工 3.8 小时干完 3 月整月的活，AI 扩展有了第三条路",
-      "title_zh": "Anthropic公开内部智能体扩展报告：4.3万个Agent并行3.8小时完成3月整月工作量",
-      "summary": "比「一个人同时管 50 多个 Agent」更反直觉的是，这些 Agent 已经在公开频道里互相派活、拿证据吵架，甚至自己搞出一套官僚流程——一天之内向另一个 Agent 申请了 6 万多次权限。",
-      "source": "小互 AI 解读",
-      "url": "https://xiaohu.ai/article/anthropic-scaling-agents/",
-      "source_url": "https://xiaohu.ai/article/anthropic-scaling-agents/",
-      "published_at": "2026-12-16T00:00:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "人工智能",
-      "importance": 86,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "not_required",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.93,
-        "reason_zh": "4.3万个Agent并行协作与单日6万次权限申请，揭示AI算力之外的组织级扩展新路径。",
-        "screening_reason_zh": "重磅前沿工程实践解读，披露Anthropic内部超大规模多智能体协作与自治数据。",
-        "event_key": "anthropic-43k-agent-scaling-report",
-        "decision": "keep",
-        "facts_to_verify": [
-          "4.3万个Agent并行3.8小时完成整月工作量等内部统计口径"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "重磅前沿工程实践解读，披露Anthropic内部超大规模多智能体协作与自治数据。",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "19257cd93115083b",
-      "title": "Stripe 18 万家订阅公司的数据：SaaS 末日从 10 月开始",
-      "title_zh": "Stripe 18万家订阅企业数据显示：SaaS真实收入自10月起连跌三月，退订率创纪录",
-      "summary": "软件股早就涨回来了，但订阅软件公司的真实收入从 10 月起连跌三个月，客户退订率创下这份数据的最高纪录。",
-      "source": "小互 AI 解读",
-      "url": "https://xiaohu.ai/article/saas-growth-2026/",
-      "source_url": "https://xiaohu.ai/article/saas-growth-2026/",
-      "published_at": "2026-12-16T00:00:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "人工智能",
-      "importance": 86,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "not_required",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.93,
-        "reason_zh": "将资本市场股价反弹与底层订阅流失背离并置，对评估AI冲击传统SaaS极具价值。",
-        "screening_reason_zh": "基于18万家订阅软件企业真实交易数据的重磅行业解读，揭示SaaS基本面承压。",
-        "event_key": "stripe-saas-revenue-churn-data",
-        "decision": "keep",
-        "facts_to_verify": [
-          "Stripe 18万家订阅公司数据报告原始口径与统计区间"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "基于18万家订阅软件企业真实交易数据的重磅行业解读，揭示SaaS基本面承压。",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "c880dcbff1f85ff4",
-      "title": "字节跳动发布 Seedance 2.6：旗舰版支持原生 4K，还会推出 Flash 版，六项 Elo 盲评全面超过 2.5，Seedance 3.0 已在路上",
-      "title_zh": "字节跳动发布Seedance 2.6：旗舰版支持原生4K并推Flash版，六项盲评超越前代",
-      "summary": "五个李连杰跨时空近身对打，中式科幻撞上东方神话，两支首发短片专挑上一代最容易翻车的地方：高速动作、多角色同框、没有实景可参照的架空场景。",
-      "source": "小互 AI 解读",
-      "url": "https://xiaohu.ai/article/seedance-2-6/",
-      "source_url": "https://xiaohu.ai/article/seedance-2-6/",
-      "published_at": "2026-12-16T00:00:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "人工智能",
-      "importance": 86,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "not_required",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.93,
-        "reason_zh": "原生4K输出与六项Elo盲评全面领先，进一步加剧全球AI视频模型第一梯队竞争。",
-        "screening_reason_zh": "重磅视频生成模型升级，直攻高速动作与多角色同框痛点并预告Seedance 3.0。",
-        "event_key": "bytedance-seedance-26-release",
-        "decision": "keep",
-        "facts_to_verify": [
-          "六项Elo盲评全面超过2.5的评测榜单来源"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "重磅视频生成模型升级，直攻高速动作与多角色同框痛点并预告Seedance 3.0。",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "47aab54ac3df1ba5",
-      "title": "OpenAI 发布 Skydive：开口就能操控整台 Mac，比人还快，Altman 比作多点触控之后的下一次交互变革",
-      "title_zh": "OpenAI发布Skydive：语音直接操控整台Mac且快过人类，奥尔特曼称其比肩多点触控变革",
-      "summary": "以前让 AI 操作电脑，交代完只能干等；现在它快到跟得上你说话的节奏——你只管开口，点击、打字、切软件全归它。",
-      "source": "小互 AI 解读",
-      "url": "https://xiaohu.ai/article/openai-skydive/",
-      "source_url": "https://xiaohu.ai/article/openai-skydive/",
-      "published_at": "2026-12-15T00:00:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "人工智能",
-      "importance": 86,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "not_required",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.93,
-        "reason_zh": "以语音实时替代键鼠操作整台电脑，标志着消费级桌面Agent交互范式跃迁。",
-        "screening_reason_zh": "与同事件报道相比补充了语音操控Mac速度、实操体验及奥尔特曼定位等关键产品细节，保留。",
-        "event_key": "openai-skydive-consumer-ai-breakthrough",
-        "decision": "keep",
-        "facts_to_verify": []
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "与同事件报道相比补充了语音操控Mac速度、实操体验及奥尔特曼定位等关键产品细节，保留。",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "60eb7693cfbc207f",
-      "title": "可灵发布 Kling 4.5 Preview：单次直出 45 秒 高速追逐、复杂运镜都不糊 新增 18 种语言和多种方言口音",
-      "title_zh": "可灵发布Kling 4.5 Preview：单次直出45秒复杂运镜不糊，新增18种语言与多方言口音",
-      "summary": "大盗偷走珠宝、躲过警探、踩着滑雪板跳下火车——横穿四节车厢的 45 秒，一刀没剪。",
-      "source": "小互 AI 解读",
-      "url": "https://xiaohu.ai/article/kling-4-5-preview/",
-      "source_url": "https://xiaohu.ai/article/kling-4-5-preview/",
-      "published_at": "2026-12-14T00:00:00+00:00",
-      "event_country": "AI / LLM",
-      "category": "人工智能",
-      "importance": 86,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "not_required",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.93,
-        "reason_zh": "大幅拉长单次可用镜头时长并拓展多语言方言，对短剧与广告视频生产冲击力强。",
-        "screening_reason_zh": "国产头部视频大模型重大升级，实现45秒一镜到底高速动作生成及多语种方言音画能力。",
-        "event_key": "kling-45-preview-release",
-        "decision": "keep",
-        "facts_to_verify": []
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "国产头部视频大模型重大升级，实现45秒一镜到底高速动作生成及多语种方言音画能力。",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
-      "id": "c7f6f10de6a9321f",
-      "title": "Chinese lab restricts AI model after unexpected strength in cryptography - Financial Times",
-      "title_zh": "金融时报：一家中国实验室因AI模型在密码学领域展现意外强大能力而对其实施限制",
-      "summary": "Chinese lab restricts AI model after unexpected strength in cryptography Financial Times",
-      "source": "Financial Times AI",
-      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOdmNPbVJfR0JOajBjS2ZjSWFUbmNodWVJVmcwcWVFQ2FMMWhwMTVubDN3YnR4eU9YSjJOSXlvRHVRWUp2dEYxbU5hX0phX2FWeFpITERCbGUzNlBPd05UM1R4aGNIbUJJcFdnakhEcmVWXzFyZTZ6WGMtRzFPcU4yTjBOdTE?oc=5",
-      "source_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOdmNPbVJfR0JOajBjS2ZjSWFUbmNodWVJVmcwcWVFQ2FMMWhwMTVubDN3YnR4eU9YSjJOSXlvRHVRWUp2dEYxbU5hX0phX2FWeFpITERCbGUzNlBPd05UM1R4aGNIbUJJcFdnakhEcmVWXzFyZTZ6WGMtRzFPcU4yTjBOdTE?oc=5",
-      "published_at": "2026-12-11T08:14:43+00:00",
-      "event_country": "AI / LLM",
-      "category": "科技AI",
-      "importance": 86,
-      "importance_level": "国家重大",
-      "importance_model": "Gemini web conversation manual editorial review",
-      "translation_model": "Gemini web conversation manual handoff",
-      "ai_assessment": {
-        "accepted": true,
-        "confidence": 0.9,
-        "reason_zh": "凸显前沿AI在密码安全领域的双重用途风险及国内实验室安全治理动向，价值极高",
-        "screening_reason_zh": "呼应第3516条加密破解新闻，披露中国AI实验室主动限制高密码学能力模型开放",
-        "event_key": "chinese-lab-restricts-ai-cryptography",
-        "decision": "keep",
-        "facts_to_verify": [
-          "主动限制模型的中国AI实验室名称及具体受限模型版本"
-        ]
-      },
-      "ai_screening": {
-        "accepted": true,
-        "reason_zh": "呼应第3516条加密破解新闻，披露中国AI实验室主动限制高密码学能力模型开放",
-        "rule_pool": "Gemini web conversation review"
-      },
-      "manual_review_provenance": {
-        "provider": "Gemini web UI; user-mediated file handoff",
-        "method": "manual_cloud_chat_handoff",
-        "batch_id": "dad76ef6f39770fec401",
-        "reviewed": true
-      }
-    },
-    {
       "id": "99245f3a7e0f565d",
       "title": "Microsoft 365 Copilot quarterly subscriber growth slows sharply, The Information reports - Reuters",
       "title_zh": "路透社援引The Information称微软365 Copilot季度订阅用户增速大幅放缓",
@@ -15380,6 +14704,664 @@
       "ai_screening": {
         "accepted": true,
         "reason_zh": "路透社转引权威科技媒体报道，披露微软核心商业化AI产品付费增长明显降温。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "1ac203c6a3dd2551",
+      "title": "Anthropic Releases a Trove of Hypotheses in Biology, Generated by A.I. - The New York Times",
+      "title_zh": "纽约时报：Anthropic发布一批由AI生成的生物学假说",
+      "summary": "Anthropic Releases a Trove of Hypotheses in Biology, Generated by A.I. The New York Times",
+      "source": "New York Times AI",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOcUVPWGExa0ExTS1nbEhIWTNqUkgtZFUzaFV4NDcwMS11aFRwSkRWZEtPY21fRXVOY0thaU1JMjZJTTN3elJaNzFkSVgxT2JMZDZWWFIyem1RSGx6QzlxWTdZQ0RFR1hwUVhPNkNXckJDX0JQQkJ1dEZqSkhCT01qVkctUFhnQkk?oc=5",
+      "source_url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOcUVPWGExa0ExTS1nbEhIWTNqUkgtZFUzaFV4NDcwMS11aFRwSkRWZEtPY21fRXVOY0thaU1JMjZJTTN3elJaNzFkSVgxT2JMZDZWWFIyem1RSGx6QzlxWTdZQ0RFR1hwUVhPNkNXckJDX0JQQkJ1dEZqSkhCT01qVkctUFhnQkk?oc=5",
+      "published_at": "2026-12-17T17:00:07+00:00",
+      "event_country": "AI / LLM",
+      "category": "科技AI",
+      "importance": 85,
+      "importance_level": "国家重大",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "展现大模型向基础生命科学假说提出环节渗透，与第3416条1亿美元资助互补",
+        "screening_reason_zh": "前沿AI实验室公开AI生成的生物学科学假说库，标志AI赋能科学发现的新里程碑",
+        "event_key": "anthropic-ai-biology-hypotheses-100m",
+        "decision": "keep",
+        "facts_to_verify": [
+          "该批AI生成生物学假说的具体数量与涵盖领域"
+        ]
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "前沿AI实验室公开AI生成的生物学科学假说库，标志AI赋能科学发现的新里程碑",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "6a03024789bc91f9",
+      "title": "HSBC prevents AI agents from accessing customer accounts",
+      "title_zh": "卫报：汇丰银行禁止AI智能体访问客户账户",
+      "summary": "Lender says autonomous assistants could ‘go astray’ and banking needs ‘safe route’ before it fully embraces technology HSBC is preventing AI agents from accessing its customers’ ac",
+      "source": "卫报",
+      "url": "https://www.theguardian.com/business/2026/dec/17/hsbc-prevents-ai-agents-from-accessing-customer-accounts",
+      "source_url": "https://www.theguardian.com/business/2026/dec/17/hsbc-prevents-ai-agents-from-accessing-customer-accounts",
+      "published_at": "2026-12-17T13:33:05+00:00",
+      "event_country": "AI / LLM",
+      "category": "科技AI",
+      "importance": 85,
+      "importance_level": "国家重大",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.95,
+        "reason_zh": "标志金融业对自主AI Agent权限与合规风险划下红线，对消费级AI代理落地影响重大",
+        "screening_reason_zh": "全球大型银行汇丰明确封禁AI智能体访问客户账户，担忧自主助手“偏离轨道”，摘要详实",
+        "event_key": "hsbc-blocks-ai-agents-customer-accounts",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "全球大型银行汇丰明确封禁AI智能体访问客户账户，担忧自主助手“偏离轨道”，摘要详实",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "be83463457ce8463",
+      "title": "Anthropic data centre partner pays steep borrowing cost on $5bn debt sale - Financial Times",
+      "title_zh": "金融时报：Anthropic数据中心合作伙伴在50亿美元发债中支付高昂借贷成本",
+      "summary": "Anthropic data centre partner pays steep borrowing cost on $5bn debt sale Financial Times",
+      "source": "Financial Times AI",
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQbzR6ZUszZXlRREphaTRxVzMtM0JYa29HQnVRR0ZCT0tBbWtmSU42TWNnWVNnb3Y4TXRLY0xKT2F0V2JfMDNDaW9TRXFsd0xnOWpyaTRNQUpYbzlXOXFIcDJFczRQRW1Ndm1QWXNJbUd6c241NlRhRUdtQnhJUTJpUEhJbTY?oc=5",
+      "source_url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQbzR6ZUszZXlRREphaTRxVzMtM0JYa29HQnVRR0ZCT0tBbWtmSU42TWNnWVNnb3Y4TXRLY0xKT2F0V2JfMDNDaW9TRXFsd0xnOWpyaTRNQUpYbzlXOXFIcDJFczRQRW1Ndm1QWXNJbUd6c241NlRhRUdtQnhJUTJpUEhJbTY?oc=5",
+      "published_at": "2026-12-17T07:11:47+00:00",
+      "event_country": "AI / LLM",
+      "category": "科技AI",
+      "importance": 82,
+      "importance_level": "国家重大",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "直接揭示AI算力扩张的资本市场信用定价与债务风险，具高产业金融警示价值",
+        "screening_reason_zh": "披露Anthropic算力基建伙伴50亿美元发债遭遇高息定价，折射AI重资产融资压力",
+        "event_key": "anthropic-dc-partner-5b-debt-cost",
+        "decision": "keep",
+        "facts_to_verify": [
+          "该数据中心合作伙伴的具体公司名称及50亿美元债券的实际票面利率"
+        ]
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "披露Anthropic算力基建伙伴50亿美元发债遭遇高息定价，折射AI重资产融资压力",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "ba4f319da875ea95",
+      "title": "Malicious Thoughts: Compiling Malware into Language Models without Training",
+      "title_zh": "arXiv cs.CL：恶意念头——无需训练即可将恶意软件编译进语言模型",
+      "summary": "arXiv:2612.26854v1 Announce Type: cross Abstract: Public model hubs such as Hugging Face are a common source of open-weight checkpoints, both from the original developers and from",
+      "source": "arXiv cs.CL",
+      "url": "https://arxiv.org/abs/2612.26854",
+      "source_url": "https://arxiv.org/abs/2612.26854",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "科技AI",
+      "importance": 81,
+      "importance_level": "国家重大",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "对开源AI模型供应链安全构成高危现实警示，原创性与行业安全意义突出",
+        "screening_reason_zh": "揭示攻击者无需重新训练即可向Hugging Face等开源权重模型植入恶意代码的严重威胁",
+        "event_key": "arxiv-malicious-thoughts-compile-malware-lm",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "揭示攻击者无需重新训练即可向Hugging Face等开源权重模型植入恶意代码的严重威胁",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "8686cf15ab40d1f7",
+      "title": "Anthropic halts work with AI data startup Mercor after cyberattack, Forbes reports - Reuters",
+      "title_zh": "路透转引福布斯：数据初创公司Mercor遭网络攻击后，Anthropic暂停与其合作",
+      "summary": "Anthropic halts work with AI data startup Mercor after cyberattack, Forbes reports Reuters",
+      "source": "Reuters",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNeUkzREEwLTZtc1RQSHZ4YkwyZktpWG5VWUdLUkNNSUJLQTFEZ1M0ellSYUNGaWppT0VvOG5aNk9heklkYnI0bTgyS3ItUEY1LUdtTnc4MjJMS210a2dzSDFPVDQ0RzdWbWRlV1RfbFF2RmRHQndBZjNaTk1idUxjRmN2UHBYampfb3NHX0FQRFBNQVBVYUI1RFo4aXJ5QW5mZU82N3NyNktVUHdvbmwxU1AwUGJLRkg0cFprXw?oc=5",
+      "source_url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNeUkzREEwLTZtc1RQSHZ4YkwyZktpWG5VWUdLUkNNSUJLQTFEZ1M0ellSYUNGaWppT0VvOG5aNk9heklkYnI0bTgyS3ItUEY1LUdtTnc4MjJMS210a2dzSDFPVDQ0RzdWbWRlV1RfbFF2RmRHQndBZjNaTk1idUxjRmN2UHBYampfb3NHX0FQRFBNQVBVYUI1RFo4aXJ5QW5mZU82N3NyNktVUHdvbmwxU1AwUGJLRkg0cFprXw?oc=5",
+      "published_at": "2026-12-17T04:18:08+00:00",
+      "event_country": "AI / LLM",
+      "category": "科技AI",
+      "importance": 81,
+      "importance_level": "国家重大",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.85,
+        "reason_zh": "直接冲击AI数据外包头部创企Mercor业务并引发行业对训练数据供应链安全审视",
+        "screening_reason_zh": "头部模型商因数据供应商遭网攻果断暂停合作，暴露AI数据标注供应链安全脆弱性",
+        "event_key": "anthropic-halts-mercor-cyberattack",
+        "decision": "keep",
+        "facts_to_verify": [
+          "Mercor遭网络攻击是否导致Anthropic相关训练或客户数据泄露"
+        ]
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "头部模型商因数据供应商遭网攻果断暂停合作，暴露AI数据标注供应链安全脆弱性",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "8b08c4cc0dd3578e",
+      "title": "Newsweek files class action against OpenAI over AI training - Reuters",
+      "title_zh": "路透：新闻周刊就AI训练版权问题对OpenAI提起集体诉讼",
+      "summary": "Newsweek files class action against OpenAI over AI training Reuters",
+      "source": "Reuters",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPWktuTzFxLW05VVE4R0cwemlUb3J3X2tfT29UYnlITXpvSzRlY0h0cEJDc3NnM3dTbTh1Vy1RWm5BOTFkaGo4RGN5TjduMkNwSEROLWJSSkpmbk5fQ2JUU2g0MHEyNExScjc5NzBRSlBzYUFWZ3lhMU1FV2VYcFBid0QxSTQtZG1RbXp1T1p5VjJmLWlvNkQzZUlkWlVSSC1QZTJ5QWhNLXBWSGZiaWRNM2xR?oc=5",
+      "source_url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPWktuTzFxLW05VVE4R0cwemlUb3J3X2tfT29UYnlITXpvSzRlY0h0cEJDc3NnM3dTbTh1Vy1RWm5BOTFkaGo4RGN5TjduMkNwSEROLWJSSkpmbk5fQ2JUU2g0MHEyNExScjc5NzBRSlBzYUFWZ3lhMU1FV2VYcFBid0QxSTQtZG1RbXp1T1p5VjJmLWlvNkQzZUlkWlVSSC1QZTJ5QWhNLXBWSGZiaWRNM2xR?oc=5",
+      "published_at": "2026-12-17T17:13:22+00:00",
+      "event_country": "AI / LLM",
+      "category": "科技AI",
+      "importance": 80,
+      "importance_level": "国家重大",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "扩大出版业对大模型训练版权索赔阵营，可能深刻影响AI训练数据授权定价规则",
+        "screening_reason_zh": "权威信源路透社披露知名媒体《新闻周刊》发起针对OpenAI的集体诉讼，法律形态明确",
+        "event_key": "newsweek-sues-openai-copyright",
+        "decision": "keep",
+        "facts_to_verify": [
+          "新闻周刊集体诉讼的索赔诉求及受理法院"
+        ]
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "权威信源路透社披露知名媒体《新闻周刊》发起针对OpenAI的集体诉讼，法律形态明确",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "d1a9485ef10ffc98",
+      "title": "Vision-language models lag human performance on physical dynamics and intent reasoning",
+      "title_zh": "研究称视觉语言模型在物理动力学与意图推理上仍落后于人类表现",
+      "summary": "arXiv:2601.01547v4 Announce Type: replace-cross Abstract: Spatial intelligence is central to embodied cognition, yet contemporary AI systems still struggle to reason about physical",
+      "source": "arXiv cs.AI",
+      "url": "https://arxiv.org/abs/2601.01547",
+      "source_url": "https://arxiv.org/abs/2601.01547",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "人工智能",
+      "importance": 80,
+      "importance_level": "国家重大",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "清晰界定空间智能与物理常识的代差，对具身智能和世界模型研发有重要警示。",
+        "screening_reason_zh": "具身认知与多模态更新论文，揭示当前视觉语言模型在物理规律推理上的短板。",
+        "event_key": "arxiv-vlm-physical-dynamics-gap",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "具身认知与多模态更新论文，揭示当前视觉语言模型在物理规律推理上的短板。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "7b834278eb555ad1",
+      "title": "Meet the new Gemini agent, built to stay steps ahead - blog.google",
+      "title_zh": "谷歌发布全新Gemini智能体，主打领先一步的任务处理能力",
+      "summary": "Meet the new Gemini agent, built to stay steps ahead blog.google",
+      "source": "Google News 加拿大 discovery",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQb1gycjdPWU5SLVdDcFpweHgxV3BwYldZTTZtdENtRGM1Y3MtOF9RY3otcTN2SmFPbWhxV1NQWUlEdDlFZTN5MWtHNkxTWkRGQ3lwUGNIdUJUblE1R1ZaY1RmSGVfOXdoRVJSRDZDQkhvamh4UEMwZ1NoeDNZZXRuQQ?oc=5",
+      "source_url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQb1gycjdPWU5SLVdDcFpweHgxV3BwYldZTTZtdENtRGM1Y3MtOF9RY3otcTN2SmFPbWhxV1NQWUlEdDlFZTN5MWtHNkxTWkRGQ3lwUGNIdUJUblE1R1ZaY1RmSGVfOXdoRVJSRDZDQkhvamh4UEMwZ1NoeDNZZXRuQQ?oc=5",
+      "published_at": "2026-12-18T00:26:17+00:00",
+      "event_country": "加拿大",
+      "category": "人工智能",
+      "importance": 79,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.8,
+        "reason_zh": "头部厂商推出新一代自主智能体，对开发者生态与市场竞争具实质影响。",
+        "screening_reason_zh": "谷歌官方博客发布新AI智能体产品，属AI能力与应用前沿重要进展。",
+        "event_key": "google-new-gemini-agent-launch",
+        "decision": "keep",
+        "facts_to_verify": [
+          "具体开放范围与定价细则"
+        ]
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "谷歌官方博客发布新AI智能体产品，属AI能力与应用前沿重要进展。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "bab4378887463eec",
+      "title": "Can Weight-Space Programming Replace GRPO for LLM Post-Training?",
+      "title_zh": "arXiv cs.CL：权重空间编程能否取代GRPO用于LLM后训练？",
+      "summary": "arXiv:2612.25872v1 Announce Type: new Abstract: Weight-space programming (WSP) has recently gained rapid traction for enabling frontier LLM agents to directly edit models' weights",
+      "source": "arXiv cs.CL",
+      "url": "https://arxiv.org/abs/2612.25872",
+      "source_url": "https://arxiv.org/abs/2612.25872",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "科技AI",
+      "importance": 79,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "直接关系大模型后训练核心范式演进，选题前沿且对比价值高",
+        "screening_reason_zh": "正面检验前沿热词“权重空间编程（WSP）”能否替代主流GRPO强化学习后训练范式",
+        "event_key": "arxiv-weight-space-programming-vs-grpo",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "正面检验前沿热词“权重空间编程（WSP）”能否替代主流GRPO强化学习后训练范式",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "9c9b316d60d83880",
+      "title": "LifeArcBench: Benchmarking Personal Agents on Long-Horizon Everyday Life Delegation",
+      "title_zh": "LifeArcBench：评测个人智能体数月长周期日常事务委派能力",
+      "summary": "arXiv:2612.26010v1 Announce Type: cross Abstract: Large language models are becoming personal agents that run everyday errands for one user over months. Such delegation requires in",
+      "source": "arXiv cs.CL",
+      "url": "https://arxiv.org/abs/2612.26010",
+      "source_url": "https://arxiv.org/abs/2612.26010",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "人工智能",
+      "importance": 79,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "填补个人智能体超长周期真实委派评测空白，贴合当前个人AI助手落地趋势。",
+        "screening_reason_zh": "智能体评测基准新论文，聚焦跨数月长期个人日常任务委派。",
+        "event_key": "arxiv-lifearcbench-personal-agents",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "智能体评测基准新论文，聚焦跨数月长期个人日常任务委派。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "c990273e2ef6a8a1",
+      "title": "A Self-Improving Rubric-Generation Agent for Machine Learning Paper Reproduction",
+      "title_zh": "用于机器学习论文复现的自改进评分标准生成智能体",
+      "summary": "arXiv:2612.25198v1 Announce Type: new Abstract: Evaluating agents on long-horizon scientific workflows requires detailed, task-specific criteria that credit meaningful intermediate",
+      "source": "arXiv cs.AI",
+      "url": "https://arxiv.org/abs/2612.25198",
+      "source_url": "https://arxiv.org/abs/2612.25198",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "人工智能",
+      "importance": 79,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "聚焦AI科研自动化中的过程评估难题，对提升科研智能体可靠性价值突出。",
+        "screening_reason_zh": "科研智能体新论文，自动生成细粒度评分标准以评估长周期论文复现。",
+        "event_key": "arxiv-rubric-agent-ml-reproduction",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "科研智能体新论文，自动生成细粒度评分标准以评估长周期论文复现。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "19adf88d33214437",
+      "title": "Control What Enters, Unlearn What Persists: MUTE for Memory-Augmented LLM Agents",
+      "title_zh": "控制写入并遗忘残留：面向记忆增强型大模型智能体的MUTE框架",
+      "summary": "arXiv:2612.25873v1 Announce Type: cross Abstract: Memory-augmented LLM agents may retain user-/institution-specific information via two distinct but compositionally coupled paths:",
+      "source": "arXiv cs.AI",
+      "url": "https://arxiv.org/abs/2612.25873",
+      "source_url": "https://arxiv.org/abs/2612.25873",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "人工智能",
+      "importance": 79,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "同时控制记忆写入与残留信息遗忘，对企业级智能体合规与隐私保护意义重大。",
+        "screening_reason_zh": "智能体隐私安全新论文，解决记忆增强型Agent泄露用户与机构信息问题。",
+        "event_key": "arxiv-mute-agent-memory-unlearning",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "智能体隐私安全新论文，解决记忆增强型Agent泄露用户与机构信息问题。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "56938bdd92ff347c",
+      "title": "TrialCopilot: An agentic AI system for target trial emulation using real-world data",
+      "title_zh": "TrialCopilot：利用真实世界数据模拟目标临床试验的智能体AI系统",
+      "summary": "arXiv:2612.27064v1 Announce Type: new Abstract: Real-world data offer substantial opportunities to generate evidence for clinical treatment decisions, particularly when randomized",
+      "source": "arXiv cs.AI",
+      "url": "https://arxiv.org/abs/2612.27064",
+      "source_url": "https://arxiv.org/abs/2612.27064",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "人工智能",
+      "importance": 79,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "直击循证医学中随机试验缺失痛点，展示智能体在临床研究自动化中的高价值。",
+        "screening_reason_zh": "医疗科研智能体新论文，利用真实临床数据辅助模拟随机对照试验证据。",
+        "event_key": "arxiv-trialcopilot-clinical-emulation",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "医疗科研智能体新论文，利用真实临床数据辅助模拟随机对照试验证据。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "363ac35abe77d297",
+      "title": "Towards Pretraining and Scaling Pure Boolean Language Models",
+      "title_zh": "迈向纯布尔语言模型的预训练与规模化扩展",
+      "summary": "arXiv:2612.25444v1 Announce Type: cross Abstract: Language models normally store real-valued weight matrices in every layer and update them by gradient descent. Training a Boolean",
+      "source": "arXiv cs.CL",
+      "url": "https://arxiv.org/abs/2612.25444",
+      "source_url": "https://arxiv.org/abs/2612.25444",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "人工智能",
+      "importance": 79,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "若能规模化落地将彻底改写大模型存储与推理能耗格局，技术原创性极高。",
+        "screening_reason_zh": "前沿架构创新论文，探索摆脱传统实数权重矩阵与梯度下降、训练纯布尔语言模型。",
+        "event_key": "arxiv-pure-boolean-language-models",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "前沿架构创新论文，探索摆脱传统实数权重矩阵与梯度下降、训练纯布尔语言模型。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "f9393ea65a0835e3",
+      "title": "Sampling a Language Model by Perturbing Its Weights",
+      "title_zh": "通过扰动模型权重实现大语言模型采样",
+      "summary": "arXiv:2612.27227v1 Announce Type: cross Abstract: Language models do not have to be sampled in token space alone. They can also be sampled in weight space. Sampling from a language",
+      "source": "arXiv cs.CL",
+      "url": "https://arxiv.org/abs/2612.27227",
+      "source_url": "https://arxiv.org/abs/2612.27227",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "人工智能",
+      "importance": 79,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "开辟超越传统温度与核采样的生成多样性路径，原创性与潜在影响均较突出。",
+        "screening_reason_zh": "大模型推理采样新范式论文，提出在权重空间而非仅在词元空间进行生成采样。",
+        "event_key": "arxiv-weight-perturbation-lm-sampling",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "大模型推理采样新范式论文，提出在权重空间而非仅在词元空间进行生成采样。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "5e47493852065710",
+      "title": "Do Loops Count as Reasoning Steps? On the Nature of Recurrence in Pretrained Looped Language Models",
+      "title_zh": "循环是否等同于推理步骤？预训练循环语言模型中递推机制的本质研究",
+      "summary": "arXiv:2612.25599v1 Announce Type: cross Abstract: Looped language models scale test-time computation by repeatedly applying a shared block of Transformer layers. What does each loo",
+      "source": "arXiv cs.AI",
+      "url": "https://arxiv.org/abs/2612.25599",
+      "source_url": "https://arxiv.org/abs/2612.25599",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "人工智能",
+      "importance": 79,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "直击测试时计算缩放核心理论问题，有助厘清循环架构与显式思维链的本质差异。",
+        "screening_reason_zh": "推理缩放前沿新论文，剖析通过共享Transformer块反复循环实现测试时计算扩展的机制。",
+        "event_key": "arxiv-looped-lm-recurrence-reasoning",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "推理缩放前沿新论文，剖析通过共享Transformer块反复循环实现测试时计算扩展的机制。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "d053a86636e0f4ea",
+      "title": "BrainTRACE v2: Benchmarking Vision-Language Models and Tool-Using Agents on Multi-Disease, Longitudinal Brain MRI",
+      "title_zh": "BrainTRACE v2：评测视觉语言模型与工具调用智能体在多病种纵向脑部MRI上的表现",
+      "summary": "arXiv:2612.27086v1 Announce Type: cross Abstract: Radiologists read brain MRIs through a sequence of visual judgments across patient visits and synthesize their findings into a wri",
+      "source": "arXiv cs.AI",
+      "url": "https://arxiv.org/abs/2612.27086",
+      "source_url": "https://arxiv.org/abs/2612.27086",
+      "published_at": "2026-12-17T05:00:00+00:00",
+      "event_country": "AI / LLM",
+      "category": "人工智能",
+      "importance": 79,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "引入纵向随访病史与多病种复杂场景，显著贴近真实临床影像诊断工作流。",
+        "screening_reason_zh": "医疗多模态新基准论文，模拟放射科医生跨多次随访综合判读脑部MRI并撰写报告。",
+        "event_key": "arxiv-braintrace-v2-brain-mri",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "医疗多模态新基准论文，模拟放射科医生跨多次随访综合判读脑部MRI并撰写报告。",
+        "rule_pool": "Gemini web conversation review"
+      },
+      "manual_review_provenance": {
+        "provider": "Gemini web UI; user-mediated file handoff",
+        "method": "manual_cloud_chat_handoff",
+        "batch_id": "dad76ef6f39770fec401",
+        "reviewed": true
+      }
+    },
+    {
+      "id": "e902f35e6fc86082",
+      "title": "Claude will now let you trigger tasks and write emails by voice",
+      "title_zh": "TechCrunch：Claude现支持通过语音触发任务、撰写邮件并实时翻译对话",
+      "summary": "Claude can also now live translate a conversation with another person",
+      "source": "TechCrunch AI",
+      "url": "https://techcrunch.com/2026/12/17/claude-will-now-let-you-trigger-tasks-and-write-emails-by-voice/",
+      "source_url": "https://techcrunch.com/2026/12/17/claude-will-now-let-you-trigger-tasks-and-write-emails-by-voice/",
+      "published_at": "2026-12-17T18:00:08+00:00",
+      "event_country": "AI / LLM",
+      "category": "科技AI",
+      "importance": 78,
+      "importance_level": "重要事件",
+      "importance_model": "Gemini web conversation manual editorial review",
+      "translation_model": "Gemini web conversation manual handoff",
+      "ai_assessment": {
+        "accepted": true,
+        "confidence": 0.9,
+        "reason_zh": "显著拓宽Claude语音交互边界并强化与头部AI助手的消费级功能竞争",
+        "screening_reason_zh": "较第3417条桌面听写新增“语音触发任务”与“实时跨语种对话翻译”两项实质新功能",
+        "event_key": "anthropic-desktop-dictation-tool",
+        "decision": "keep",
+        "facts_to_verify": []
+      },
+      "ai_screening": {
+        "accepted": true,
+        "reason_zh": "较第3417条桌面听写新增“语音触发任务”与“实时跨语种对话翻译”两项实质新功能",
         "rule_pool": "Gemini web conversation review"
       },
       "manual_review_provenance": {

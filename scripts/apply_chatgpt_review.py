@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate a full user-operated Gemini web review and build a separate B dataset without overwriting A."""
 import argparse
+from datetime import datetime, timedelta, timezone
 from gemini_sheet import restore, check_quality
 import hashlib
 import json
@@ -172,8 +173,23 @@ def make_daily(response, items):
             bucket["count"] = len(bucket["events"])
     for name in tiers:
         tiers[name] = {country: bucket for country, bucket in tiers[name].items() if bucket.get("events")}
-    global_top = distinct_events([e for e in accepted if e not in ai_news], 10, aliases)
+    general = [e for e in accepted if e not in ai_news]
     supplement = distinct_events(supplement, 30, aliases)
+    # Keep the full review for audit, but never fill today's list with older AI stories.
+    stamp = response.get("generated_beijing") or meta.get("generated_beijing")
+    if stamp:
+        end = datetime.fromisoformat(stamp)
+        if not end.tzinfo:
+            end = end.replace(tzinfo=timezone(timedelta(hours=8)))
+        def in_window(event):
+            try:
+                t = datetime.fromisoformat(event["published_at"].replace("Z", "+00:00"))
+                return bool(t.tzinfo) and end - timedelta(hours=24) <= t < end + timedelta(minutes=1)
+            except (TypeError, ValueError):
+                return False
+        ai_news = [event for event in ai_news if in_window(event)]
+        general = [event for event in general if in_window(event)]
+    global_top = distinct_events(general, 10, aliases)
     ai_news = distinct_events(ai_news, 20, aliases)
     stats = dict(meta.get("stats") or {})
     stats["events"] = sum(bucket.get("count", 0) for tier in tiers.values() for bucket in tier.values())

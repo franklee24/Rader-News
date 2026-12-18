@@ -28,6 +28,13 @@ with sync_playwright() as p:
             assert sizes[0] == sizes[1] == w and sizes[2] < 180
             if menu:
                 page.click('#settingsButton')
+    page.set_viewport_size(dict(width=375, height=812))
+    page.click('#byTime')
+    times = page.locator('#topgrid article time').all_text_contents()
+    print('Latest first:', times)
+    assert times and all(x != '时间待核' for x in times)
+    page.screenshot(path='reader-latest.png')
+    page.click('#byScore')
     for choice in 'AB':
         page.click('#settingsButton')
         page.click('#variant'+choice)
