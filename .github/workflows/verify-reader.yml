@@ -8,7 +8,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Fetch anonymous reader feedback aggregates
         env:
           FEEDBACK_ENDPOINT: https://apbalfbnqsdgsrpqccth.supabase.co/functions/v1/rader-importance-feedback
@@ -24,20 +24,17 @@ jobs:
           ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
           KEY: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE || secrets.CF_API_TOKEN }}
         run: python scripts/reader_rules.py
-      - name: Load advisory rules for both prompts in this runner only
-        run: |
-          python - <<'PYTHON'
-          import json
-          from pathlib import Path
-          extra=Path('/tmp/radar_reader_rules.json')
-          if extra.exists():
-              pool=Path('config/rule_pool.json')
-              data=json.loads(pool.read_text())
-              data['rules'].append(json.loads(extra.read_text()))
-              pool.write_text(json.dumps(data,ensure_ascii=False))
-          PYTHON
       - run: |
           python -m compileall -q scripts
           python scripts/test_gemini_sheet.py
           python scripts/test_chatgpt_review.py
           python scripts/test_reader_feedback_calibration.py
+          python scripts/prepare_chatgpt_review.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          if json.loads(Path('/tmp/rader_feedback_summary.json').read_text())['items']:
+              guidance=json.loads(Path('/tmp/radar_reader_rules.json').read_text())
+              print('Preferences:',guidance['preferences'])
+              assert 'reader-90d' in Path('data/ai_review/gemini_review_prompt.md').read_text()
+          PY

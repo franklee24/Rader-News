@@ -66,6 +66,9 @@ def export(pack, target):
     rules = [{k:v for k,v in rule.items() if k not in ('history','source')}
              for rule in pool['rules'] if rule['status']=='active']
     require(rules, 'empty rule pool')
+    guidance = (pack.get('meta') or {}).get('reader_guidance')
+    if guidance:
+        rules.append(guidance)
     when = pack['generated_beijing']
     with (target/'gemini_review_input.csv').open('w', newline='', encoding='utf-8-sig') as f:
         writer = csv.writer(f)

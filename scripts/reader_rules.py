@@ -41,6 +41,10 @@ def run():
     account=os.environ['ACCOUNT'].strip()
     assert re.fullmatch('[a-fA-F0-9]{32}',account)
     url='https://api.cloudflare.com/client/v4/accounts/'+account+'/ai/v1/chat/completions'
+    if len(rows)>240:
+        import time
+        offset=(int(time.time()//43200)*240)%len(rows)
+        rows=rows[offset:]+rows[:offset]
     labels=[]
     for start in range(0,min(len(rows),240),60):
         batch=rows[start:start+60]

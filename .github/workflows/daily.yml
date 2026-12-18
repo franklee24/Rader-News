@@ -117,18 +117,6 @@ jobs:
           ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
           KEY: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE || secrets.CF_API_TOKEN }}
         run: python scripts/reader_rules.py
-      - name: Load advisory rules for both prompts in this runner only
-        run: |
-          python - <<'PYTHON'
-          import json
-          from pathlib import Path
-          extra=Path('/tmp/radar_reader_rules.json')
-          if extra.exists():
-              pool=Path('config/rule_pool.json')
-              data=json.loads(pool.read_text())
-              data['rules'].append(json.loads(extra.read_text()))
-              pool.write_text(json.dumps(data,ensure_ascii=False))
-          PYTHON
       - name: Prepare B Gemini web-review package from the exact same candidate batch
         run: |
           python scripts/prepare_chatgpt_review.py
