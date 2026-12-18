@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "status": "a_not_active",
+  "same_batch": true,
+  "batch_id": "dad76ef6f39770fec401",
+  "a_status": "partial",
+  "b_batch_id": "dad76ef6f39770fec401",
+  "b_status": "active",
+  "matched_count": 0,
+  "items": []
+}
