@@ -4,30 +4,6 @@ on:
     branches: [ops/a-five-dec18]
 permissions: {contents: read, actions: read}
 jobs:
-  Google:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: radar-ab-review-50199875635
-          run-id: 50199875635
-          github-token: ${{ github.token }}
-          path: archive
-      - name: Verify Google
-        env:
-          PROVIDER: Google
-          KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python -u scripts/a_five_audit.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: audit-Google
-          retention-days: 3
-          path: results/
   Groq:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -50,53 +26,5 @@ jobs:
         if: always()
         with:
           name: audit-Groq
-          retention-days: 3
-          path: results/
-  NVIDIA:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: radar-ab-review-50199875635
-          run-id: 50199875635
-          github-token: ${{ github.token }}
-          path: archive
-      - name: Verify NVIDIA
-        env:
-          PROVIDER: NVIDIA
-          KEY: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
-        run: python -u scripts/a_five_audit.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: audit-NVIDIA
-          retention-days: 3
-          path: results/
-  OpenRouter:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: radar-ab-review-50199875635
-          run-id: 50199875635
-          github-token: ${{ github.token }}
-          path: archive
-      - name: Verify OpenRouter
-        env:
-          PROVIDER: OpenRouter
-          KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
-        run: python -u scripts/a_five_audit.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: audit-OpenRouter
           retention-days: 3
           path: results/
