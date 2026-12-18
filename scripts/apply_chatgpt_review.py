@@ -167,9 +167,11 @@ def make_daily(response, items):
         else:
             supplement.append(event)
         accepted.append(event)
-    for tier in tiers.values():
+    for name, tier in tiers.items():
         for bucket in tier.values():
-            bucket["events"] = distinct_events(bucket["events"], max(0, min(30, int(bucket.get("target_max") or 30))), aliases)
+            limit = 30 if name in ("tier1", "tier2") else 15
+            bucket.update(target_min=0,target_max=limit,selection_score_threshold=75)
+            bucket["events"] = distinct_events([e for e in bucket["events"] if e["importance"]>=75], limit, aliases)
             bucket["count"] = len(bucket["events"])
     for name in tiers:
         tiers[name] = {country: bucket for country, bucket in tiers[name].items() if bucket.get("events")}
@@ -190,7 +192,21 @@ def make_daily(response, items):
         ai_news = [event for event in ai_news if in_window(event)]
         general = [event for event in general if in_window(event)]
     global_top = distinct_events(general, 10, aliases)
-    ai_news = distinct_events(ai_news, 20, aliases)
+    ai_news = distinct_events(ai_news, 30, aliases)
+    if stamp and DEFAULT_OUTPUT.exists():
+        previous = json.loads(DEFAULT_OUTPUT.read_text(encoding="utf8"))
+        prev_stamp = previous.get("generated_beijing") or ""
+        if prev_stamp and prev_stamp < stamp:
+            extra = []
+            for e in previous.get("ai_news", []):
+                if e.get("carried") or e.get("importance",0)<80 or not e.get("published_at"):
+                    continue
+                t = datetime.fromisoformat(e["published_at"].replace("Z","+00:00"))
+                if t.tzinfo and end-timedelta(hours=36)<=t<end and e.get("ai_assessment",{}).get("event_key"):
+                    extra.append(dict(e,carried=True))
+            keys = {e["ai_assessment"]["event_key"] for e in ai_news}
+            extra = [e for e in extra if e["ai_assessment"]["event_key"] not in keys]
+            ai_news = distinct_events(ai_news+extra[:5],30,aliases)
     stats = dict(meta.get("stats") or {})
     stats["events"] = sum(bucket.get("count", 0) for tier in tiers.values() for bucket in tier.values())
     return {
@@ -199,7 +215,7 @@ def make_daily(response, items):
         "source_mode": "same production candidate batch; manually reviewed in a cloud chat UI",
         "source_total": source_total, "source_ok": source_ok, "stats": stats,
         "tiers": tiers, "global_top": global_top, "supplement": supplement,
-        "ai_news": ai_news[:20], "ai_news_count": len(ai_news[:20]),
+        "ai_news": ai_news[:30], "ai_news_count": len(ai_news[:30]),
         "ai_news_status": "ready" if ai_news else "empty",
         "ai_editorial": {
             "status": "manual_gemini_web_review", "provider": "Gemini web conversation UI (manual file handoff)",
