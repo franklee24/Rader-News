@@ -7,13 +7,18 @@ import time
 import re
 import unicodedata
 from pathlib import Path
-from ai_client import configured, chat_json, provider_name, AIQuotaExhausted, AIRequestBudgetExceeded
+from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetExceeded
 
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
 RULE_POOL = ROOT / "config" / "rule_pool.json"
 BATCH = max(2, min(100, int(os.getenv("AI_BATCH_SIZE", "80"))))
 
+
+def provider_name():
+    from urllib.parse import urlsplit
+    from ai_client import _base_url
+    return {"generativelanguage.googleapis.com":"Gemini API","api.groq.com":"Groq API"}.get(urlsplit(_base_url()).hostname,"configured AI API")
 
 def batch_id_from_ids(ids):
     """Stable candidate-batch ID shared by A and B."""
