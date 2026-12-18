@@ -49,7 +49,7 @@ print("A_POLICY",fingerprint(rules))
 intro=rules+"\n输入列：行号、标题、摘要、来源、发布时间、国家、分区、time_check。输出JSON二维数组，8列依次是行号、保留1淘汰0、评分、置信度、中文标题、筛选理由、评分理由、事件键。每项中文文字至少4个汉字。"
 def infer(nums):
     from gemini_sheet import freshness
-    q=intro+'特别注意：不得省略短标题。简洁原题也请完整自然翻译。返回每个输入编号。'+'。附加最后一列时效核验，非eligible必须拒绝。必须100%翻译标题，特别是拒绝和重复也必须完整翻译禁止英文复制，不能用拒绝原因代替标题。每项必须8列，置信度是0至1的小数，拒绝也评估拒绝判断置信度。完全照抄原始行号，禁止从1重编号。每行输出格式示例 [行号,1,78,0.88,"中文标题","筛选理由内容具体","评分理由内容具体","事件关键词"]。'+json.dumps([[i]+[items[i-1][k] for k in ('title','summary','source','published_at','country','section')]+[freshness(items[i-1],pack['generated_beijing'])] for i in nums],ensure_ascii=False,separators=(',',':'))
+    q=intro+'特别注意：筛选和评分理由都须结合具体新闻事实分别给出12至45个汉字，不可只写重复。重复稿也必须打分和翻译。不得省略短标题。简洁原题也请完整自然翻译。返回每个输入编号。'+'。附加最后一列时效核验，非eligible必须拒绝。必须100%翻译标题，特别是拒绝和重复也必须完整翻译禁止英文复制，不能用拒绝原因代替标题。每项必须8列，置信度是0至1的小数，拒绝也评估拒绝判断置信度。完全照抄原始行号，禁止从1重编号。每行输出格式示例 [行号,1,78,0.88,"中文标题","筛选理由内容具体","评分理由内容具体","事件关键词"]。'+json.dumps([[i]+[items[i-1][k] for k in ('title','summary','source','published_at','country','section')]+[freshness(items[i-1],pack['generated_beijing'])] for i in nums],ensure_ascii=False,separators=(',',':'))
     if P=='Google':
         g=request('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{'contents':[{'parts':[{'text':q}]}],'generationConfig':{'maxOutputTokens':24000,'temperature':0.2,'responseMimeType':'application/json'}})
         u1=g.get('usageMetadata',{})
@@ -81,10 +81,10 @@ def infer(nums):
             x=items[i-1]
             if is_foreign_title(x['title']):assert usable_translation(x['title'],t)
             done[i]=dict(id=x['id'],row=row,model=model,provider=P)
-        except Exception:pass
+        except Exception:print("invalid",str(row[0])[:6],len(row),[len(re.findall("[一-鿿]",str(v))) for v in row])
 model=os.environ["MODEL"]
 size=76
-targets=[437, 801, 808, 812, 1087, 1413, 1418, 1419, 1420, 1428, 1429, 1649, 1650, 2983, 3354, 3355, 3356, 3357, 3358, 3364, 3377, 3383, 3386, 3392, 3405, 3407, 3411, 3412, 3413, 3420]
+targets=[2983, 3355, 3356, 3357, 3358, 3364, 3383, 3407, 3413, 3420]
 done={}
 out=Path('results')
 out.mkdir(exist_ok=True)

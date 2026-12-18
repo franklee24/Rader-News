@@ -4,12 +4,12 @@ on:
     branches: [ops/paired-night-dec18]
 permissions: {contents: read, actions: read}
 jobs:
-  Google:
+  Groq:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {start: 1907, end: 3813, model: gemini-3.1-flash-lite}
+          - {start: 1907, end: 3813, model: openai/gpt-oss-120b}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -22,18 +22,18 @@ jobs:
           run-id: 50274698049
           github-token: ${{ github.token }}
           path: archive
-      - name: Verify Google
+      - name: Verify Groq
         env:
           START: ${{ matrix.start }}
           END: ${{ matrix.end }}
           MODEL: ${{ matrix.model }}
-          PROVIDER: Google
-          KEY: ${{ secrets.GEMINI_API_KEY }}
+          PROVIDER: Groq
+          KEY: ${{ secrets.GROQ }}
         run: python -u scripts/paired_night.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: audit-missing-30
+          name: audit-missing-10
           retention-days: 3
           path: results/
 
