@@ -3,7 +3,7 @@ import csv
 import json
 import tempfile
 import unittest
-from copy import deepcopy
+from gemini_checkpoint import audit
 from pathlib import Path
 
 import apply_chatgpt_review as importer
@@ -61,6 +61,24 @@ class TestSheet(unittest.TestCase):
         self.assertEqual(freshness(dict(old,section='_ai_candidates'),self.when),'eligible')
         self.assertEqual(freshness(dict(old,title='某省原副省长接受审查调查'),self.when),'eligible')
         self.assertEqual(freshness(dict(old,section='_ai_candidates',published_at='2026-12-10T12:00:00Z'),self.when),'expired')
+
+    def test_no_partial_publication(self):
+        first=dict(self.reply,rows=self.reply['rows'][:11])
+        second=dict(self.reply,rows=self.reply['rows'][11:])
+        report,merged=audit(self.pack,[first])
+        self.assertIsNone(merged)
+        self.assertEqual(report['missing'],'1-14')
+        report,merged=audit(self.pack,[first,self.reply])
+        self.assertEqual(len(merged['rows']),25)
+        self.assertEqual(audit(self.pack,[first,second])[1],merged)
+        changed=list(first['rows'][0])
+        changed[2]=99
+        with self.assertRaises(SystemExit):
+            audit(self.pack,[first,dict(first,rows=[changed])])
+        changed[1]='unknown'
+        report,merged=audit(self.pack,[dict(first,rows=[changed])])
+        self.assertIsNone(merged)
+        self.assertEqual(report['invalid_count'],1)
 
     def test_invalid_and_inactive_A(self):
         with tempfile.TemporaryDirectory() as path:

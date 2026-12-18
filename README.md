@@ -616,17 +616,26 @@ scripts/build_daily.py
 
 ---
 
-## 十五、B 方案：Gemini 网页对话审核（不使用 API）
+## 十五、Gemini 网页整表审核（B 方案）
 
-B 方案使用用户自己的 **Google AI Pro / Gemini 网页账号**，不在 GitHub Actions 中模拟登录，也不读取、保存 Google 密码、验证码或浏览器会话。
+生产采集一次，A 和 B 使用同一组候选 ID。普通新闻限最近 24 小时，重大调查沿用 72 小时，AI 专题沿用 7 天。缺少可用时间和未来时间的新闻在生成新候选池时排除。
 
-### 审核闭环
+### 一次提交
 
-1. 在 GitHub Actions 中运行 **“Gemini 网页对话新闻审核包（手动交接，无 API）”**，下载其 artifact。
-2. 在 artifact 中打开 `gemini_review_prompt.md`，并将 `gemini_review_input.csv` 上传到用户自己登录的 [Gemini 网页](https://gemini.google.com/)；按提示完成全量筛选、评分、标题翻译和理由生成。
-3. 从 Gemini 下载生成的完整 `gemini_response.json`。如果模型分批输出，则将所有 `gemini_response_part_*.json` 放入 `data/ai_review/response_parts/`。
-4. 将结果文件提交到仓库 `data/ai_review/gemini_response.json`（或 multipart 目录）。GitHub Actions 会验证批次 ID、候选数量、每条候选覆盖、必需字段、评分范围和外文标题翻译。
-5. 只有导入校验通过后，才生成独立的 `data/b_daily.json`、`data/ai_review/b_results.json` 和 `data/ab_comparison.json`；A 数据不会被 B 覆盖。候选批次不一致时不计算 A/B 分差。
+1. 使用生产工作流对应的 `radar-ab-review-<run_id>` 归档，保留 `ai_review/gemini_review_input.json` 作为原始凭据。对旧版归档，可运行 `python scripts/gemini_sheet.py ai_review/gemini_review_input.json sheet` 生成新版表格和规则。也可运行 GitHub Actions 中的 **B Gemini full-table handoff verification**，用最新归档生成并校验整表。
+2. 在 Gemini 网页的任务模式下，将同一批次的 `gemini_review_input.csv` 与 `gemini_review_prompt.md` 一次提交。提示词包含生效规则、批次号、原始字段和顺序的校验值。按整张表审核，允许在任务内逐步写入文件并跨组复核。工具只处理文件和完整性检查，所有编辑判断和译文均需来自模型。
+3. 下载真实的 v3 JSON。保存任务链接、模型与时间作为验证依据。以下命令只在临时目录核对单个文件或多个有相同批次标识的检查点。输出目录必须是新目录。
 
-**真实性边界：**导出审核包不代表 Gemini 已执行审核。未提交真实 Gemini 回复、回复不完整或验证失败时，B 仍显示等待/未运行，不会生成虚构的模型结果。该方案是人工操作网页、机器校验导入的闭环，不是自动化网页调用，也不使用 Gemini API 配额。
+```sh
+python scripts/gemini_checkpoint.py ai_review/gemini_review_input.json partial.json --directory stage-1
+python scripts/gemini_checkpoint.py ai_review/gemini_review_input.json gemini_response.json --directory stage-2
+python scripts/apply_chatgpt_review.py --input-pack ai_review/gemini_review_input.json --manifest data/ai_review/chatgpt_review_manifest.json --response stage-2/gemini_response.json --dry-run
+```
 
+部分结果只生成 `audit.json` 并返回退出码 2。查阅缺失行号与异常项，在原任务中继续编辑。可向同一命令依次传入多个检查点，完全相同的重叠行只计一次，内容冲突即停止。若模型重新审核并改写旧判断，使用重新交付的完整文件独立复核。检查点和测试文件不得放入生产目录。
+
+### 导入与发布
+
+核验全部行号、中文翻译、两类理由、分数范围、时效及跨事件去重。人工抽查重点涉及语义的判断。确认仍是最新批次后，将合格的完整响应提交至 `data/ai_review/gemini_response.json`。导入工作流下载该批次原始归档，恢复标题、摘要、来源、链接和时间。归档缺失或不匹配、候选遗漏、明显残留英文句子或大面积相同理由会阻止导入。旧版 v2 多文件只走独立的 `response_parts` 路径，不与 v3 同时提交。
+
+B 输出位于 `data/b_daily.json` 和 `data/ai_review/b_results.json`。只有同批 A 结果有效且覆盖完整时才计算差异。导出、模型提交、文件验证和页面发布分开核实。网页任务本身不能证明每天无人值守运行。仓库不存储 Gemini 网页凭据。
