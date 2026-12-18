@@ -1,0 +1,21 @@
+name: Reader layout and edition checks
+on:
+  push:
+    paths: ['index.html', 'scripts/test_mobile_reader.py', '.github/workflows/reader-layout.yml']
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright
+      - run: |
+          python -m http.server 8765 --bind 127.0.0.1 &
+          python -u scripts/test_mobile_reader.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reader-preview
+          path: reader-*.png

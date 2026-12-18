@@ -98,9 +98,44 @@ body.day .flip-card{box-shadow:0 8px 18px rgba(38,102,75,.14),inset 0 1px 0 #fff
  .flip-index-line{font-size:7px;left:8px;bottom:6px}
  .flip-dots{right:8px;bottom:7px}
  .flip-reopen{width:40px;height:40px;right:7px;bottom:8px}
-}body.day .flip-card{background:linear-gradient(145deg,#fff,#e8f7f0);border-color:#93cdb5;box-shadow:0 18px 38px rgba(38,102,75,.14),inset 0 1px 0 #fff}body.day .flip-card .flip-no{color:#218b68}body.day .flip-card .flip-sub{color:#668077}body.day .flip-card.is-current{border-color:#49a47f;box-shadow:0 22px 44px rgba(38,102,75,.18),0 0 20px rgba(33,139,104,.12)}body.day .flip-reopen{background:linear-gradient(135deg,#fff,#edf9f3);color:#17694f;border-color:#75b99b;box-shadow:0 8px 24px rgba(38,102,75,.16)}@media(max-width:900px){.flip-nav{right:10px;bottom:70px;transform:scale(.88);transform-origin:bottom right}.flip-nav.collapsed{transform:translate3d(210px,90px,0) scale(.68)}.flip-reopen{right:10px;bottom:12px}}@media(max-width:520px){.flip-nav{right:5px;bottom:58px;width:270px;height:300px;transform:scale(.88);transform-origin:bottom right}.flip-nav.collapsed{transform:translate3d(160px,64px,0) scale(.6)}.flip-viewport{inset:21px 0 21px}.flip-card{left:14px;right:0;height:90px;padding:9px 9px 8px 10px;border-radius:13px}.flip-card .flip-title{font-size:10.5px;-webkit-line-clamp:2}.flip-card .flip-sub{font-size:8px}.flip-card .flip-score{font-size:10.5px;right:8px;top:6px}.flip-reopen{right:7px;bottom:8px}}</style></head><body>
-<header><div class="top"><div class="brand"><img class="brand-logo" src="assets/radar-news-logo.svg" alt="Radar News 全球新闻信号 Logo"><span>雷达新闻</span></div><button id="settingsButton" class="settings-button" type="button" aria-label="设置" title="设置" onclick="openSettingsPlaceholder()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.09-.02a1.7 1.7 0 0 0-1.73.68l-.05.08h-3.4l-.04-.08a1.7 1.7 0 0 0-1.73-.68l-.09.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 7.66 15l-.09-.04v-3.4l.09-.04A1.7 1.7 0 0 0 8 9.64l-.06-.06 1.7-2.94.09.02a1.7 1.7 0 0 0 1.73-.68l.04-.08h3.4l.05.08a1.7 1.7 0 0 0 1.73.68l.09-.02 1.7 2.94-.06.06a1.7 1.7 0 0 0-.34 1.88l.09.04v3.4z" transform="translate(-1.2 -1.2) scale(1.1)"></path></svg></button><div class="control-strip"><div class="control-label">主题</div><div class="theme-picker" aria-label="主题选择"><button id="themeAuto" onclick="setTheme('auto')">自动</button><button id="themeDay" onclick="setTheme('day')">☀ 白天</button><button id="themeNight" onclick="setTheme('night')">☾ 夜间</button></div><i class="control-sep"></i><div class="control-label">导航</div><div class="nav-picker" aria-label="导航方式"><button id="navRadar" onclick="setNavMode('radar')">◉ 雷达模式</button><button id="navFlip" onclick="setNavMode('flip')">▱ 卡片模式</button></div><i class="control-sep"></i><div class="control-label ab-label">方案</div><div class="ab-picker" aria-label="新闻编辑方案"><button id="variantA" class="active" type="button" onclick="setEditorialVariant('A')" title="方案 A：Gemini API 自动编辑">A · Gemini</button><button id="variantB" type="button" onclick="setEditorialVariant('B')" disabled title="尚无完整验证的 B 方案结果">B · Gemini 网页</button><button id="variantCompare" type="button" onclick="setEditorialVariant('compare')" disabled title="需有真实 A/B 结果">对比</button><a id="variantPackLink" class="ab-pack-link" href="https://github.com/franklee24/Rader-News/actions/workflows/daily.yml" target="_blank" rel="noopener">获取 Gemini 审核包</a></div></div><div style="color:var(--muted);font-size:11px;white-space:nowrap">designed by Lee, Gemini web review + AI</div></div></header>
-<div id="settingsToast" class="settings-toast" role="status" aria-live="polite">设置入口已预留，后续可在这里添加功能。</div><main><div class="hero"><div class="card"><div class="sub" id="updated">数据加载中…</div></div><div class="card"><div class="stats"><div class="stat"><b id="s1">—</b><span>24 小时事件</span></div><div class="stat"><b id="s2">—</b><span>高重要性事件</span></div><div class="stat"><b id="s3">—</b><span>覆盖国家/地区</span></div><div class="stat"><b id="s4">—</b><span id="s4label">新闻源成功率</span></div></div></div></div>
+}body.day .flip-card{background:linear-gradient(145deg,#fff,#e8f7f0);border-color:#93cdb5;box-shadow:0 18px 38px rgba(38,102,75,.14),inset 0 1px 0 #fff}body.day .flip-card .flip-no{color:#218b68}body.day .flip-card .flip-sub{color:#668077}body.day .flip-card.is-current{border-color:#49a47f;box-shadow:0 22px 44px rgba(38,102,75,.18),0 0 20px rgba(33,139,104,.12)}body.day .flip-reopen{background:linear-gradient(135deg,#fff,#edf9f3);color:#17694f;border-color:#75b99b;box-shadow:0 8px 24px rgba(38,102,75,.16)}@media(max-width:900px){.flip-nav{right:10px;bottom:70px;transform:scale(.88);transform-origin:bottom right}.flip-nav.collapsed{transform:translate3d(210px,90px,0) scale(.68)}.flip-reopen{right:10px;bottom:12px}}@media(max-width:520px){.flip-nav{right:5px;bottom:58px;width:270px;height:300px;transform:scale(.88);transform-origin:bottom right}.flip-nav.collapsed{transform:translate3d(160px,64px,0) scale(.6)}.flip-viewport{inset:21px 0 21px}.flip-card{left:14px;right:0;height:90px;padding:9px 9px 8px 10px;border-radius:13px}.flip-card .flip-title{font-size:10.5px;-webkit-line-clamp:2}.flip-card .flip-sub{font-size:8px}.flip-card .flip-score{font-size:10.5px;right:8px;top:6px}.flip-reopen{right:7px;bottom:8px}}</style><style>
+.top{min-height:54px;flex-wrap:nowrap;padding:6px 14px;justify-content:space-between}
+.top .brand{position:static;transform:none;width:auto;margin:0;font-size:19px}
+.top .settings-button{position:static;order:3;width:40px;height:40px;flex:none}
+.top .editionStamp{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.top .editionStamp.old{color:var(--hot)}
+.top>.control-strip{display:none;position:absolute;top:100%;right:10px;width:min(345px,calc(100vw - 20px));padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 42px #0003;max-height:78dvh;overflow:auto}
+.top.open>.control-strip{display:grid;gap:8px;white-space:normal}
+.control-strip .control-label{display:block;font-size:12px}
+.control-strip .control-sep,#variantPackLink,.hero,#abStatusBar{display:none}
+.control-strip :is(.theme-picker,.nav-picker,.ab-picker){display:flex;margin:0;flex-wrap:wrap;gap:6px}
+.control-strip button{flex:auto;min-height:40px;font-size:13px}
+body.audit-open .hero{display:grid}body.audit-open #abStatusBar{display:block;overflow-wrap:anywhere}
+.audit-toggle{border:0;border-radius:8px;background:var(--line);color:var(--text)}
+.event,.grid,.top10,.sectionTitle,.country,.section,.card{min-width:0;overflow-wrap:anywhere}
+.event .meta,.sectionTitle,.ab-status-row{flex-wrap:wrap}
+.event time{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.event .meta .score{margin-left:auto}
+.event h3{font-size:16px;line-height:1.48}
+@media(max-width:900px){
+ main{margin:0 auto;padding:0 12px 90px}
+ .sectionTitle{margin:14px 0 10px;gap:4px}
+ .sectionTitle h2{font-size:17px}
+ .sectionTitle span{font-size:11px}
+ .top10 .event,.top10 .event:nth-child(1){grid-column:1;grid-row:auto;min-height:0;padding:12px 12px 12px 46px}
+ .top10 .event:nth-child(1):before{left:10px;top:13px;width:26px;height:26px}
+ .top10 .event:nth-child(1) h3{font-size:18px;line-height:1.45}
+ .event .importance{display:none}
+ .event p{font-size:12px}
+ .grid,.top10,.ai-news-grid{grid-template-columns:minmax(0,1fr)}
+ .countryGrid,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .top .editionStamp{font-size:11px}
+ .top{padding:5px 10px;gap:6px}
+ .top .brand{font-size:17px;gap:5px}
+}
+@media(max-width:355px){.brand-logo{display:none}.top .editionStamp{max-width:126px;text-align:right}}
+</style></head><body>
+<header><div class="top"><div class="brand"><img class="brand-logo" src="assets/radar-news-logo.svg" alt="Radar News 全球新闻信号 Logo"><span>雷达新闻</span></div><button id="settingsButton" class="settings-button" type="button" aria-label="设置" title="设置" aria-expanded="false" aria-controls="settingsPanel" onclick="togglePanel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.09-.02a1.7 1.7 0 0 0-1.73.68l-.05.08h-3.4l-.04-.08a1.7 1.7 0 0 0-1.73-.68l-.09.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 7.66 15l-.09-.04v-3.4l.09-.04A1.7 1.7 0 0 0 8 9.64l-.06-.06 1.7-2.94.09.02a1.7 1.7 0 0 0 1.73-.68l.04-.08h3.4l.05.08a1.7 1.7 0 0 0 1.73.68l.09-.02 1.7 2.94-.06.06a1.7 1.7 0 0 0-.34 1.88l.09.04v3.4z" transform="translate(-1.2 -1.2) scale(1.1)"></path></svg></button><div class="control-strip" id="settingsPanel"><div class="control-label">主题</div><div class="theme-picker" aria-label="主题选择"><button id="themeAuto" onclick="setTheme('auto')">自动</button><button id="themeDay" onclick="setTheme('day')">☀ 白天</button><button id="themeNight" onclick="setTheme('night')">☾ 夜间</button></div><i class="control-sep"></i><div class="control-label">导航</div><div class="nav-picker" aria-label="导航方式"><button id="navRadar" onclick="setNavMode('radar')">◉ 雷达模式</button><button id="navFlip" onclick="setNavMode('flip')">▱ 卡片模式</button></div><i class="control-sep"></i><div class="control-label ab-label">方案</div><div class="ab-picker" aria-label="新闻编辑方案"><button id="variantA" class="active" type="button" onclick="setEditorialVariant('A')" title="方案 A：Gemini API 自动编辑">A · Gemini</button><button id="variantB" type="button" onclick="setEditorialVariant('B')" disabled title="尚无完整验证的 B 方案结果">B · Gemini 网页</button><button id="variantCompare" type="button" onclick="setEditorialVariant('compare')" disabled title="需有真实 A/B 结果">对比</button><a id="variantPackLink" class="ab-pack-link" href="https://github.com/franklee24/Rader-News/actions/workflows/daily.yml" target="_blank" rel="noopener">获取 Gemini 审核包</a></div><button class="audit-toggle" onclick="document.body.classList.toggle('audit-open');togglePanel(false)">显示 / 收起运行详情</button></div><span class="editionStamp" id="updated">加载中…</span></div></header><main><div class="hero"><div class="card"><div class="stats"><div class="stat"><b id="s1">—</b><span>24 小时事件</span></div><div class="stat"><b id="s2">—</b><span>高重要性事件</span></div><div class="stat"><b id="s3">—</b><span>覆盖国家/地区</span></div><div class="stat"><b id="s4">—</b><span id="s4label">新闻源成功率</span></div></div></div></div>
 <section id="abStatusBar" class="card ab-status" aria-live="polite">
   <div class="ab-status-row"><div class="sectionTitle"><h2>A/B 编辑流水线状态</h2><span id="abStatusStamp">读取本轮处理记录…</span></div><a id="abStatusPackLink" class="ab-pack-link" href="https://github.com/franklee24/Rader-News/actions/workflows/daily.yml" target="_blank" rel="noopener">获取 B 审核包</a></div>
   <p id="abStatusText">正在读取 A 方案结果与当前候选批次。</p>
@@ -112,7 +147,7 @@ body.day .flip-card{box-shadow:0 8px 18px rgba(38,102,75,.14),inset 0 1px 0 #fff
   <div class="stats" id="abCompareStats"></div>
   <div class="ab-table-wrap"><table><thead><tr><th>新闻</th><th>来源 / 时间</th><th>A 筛选 / 分数</th><th>B 筛选 / 分数</th><th>分差（B−A）</th><th>A 分类 / 理由</th><th>B 分类 / 理由</th></tr></thead><tbody id="abCompareRows"><tr><td colspan="7">等待两套真实结果。</td></tr></tbody></table></div>
 </section>
-<section id="top" class="section active"><div class="sectionTitle"><h2>GLOBAL TOP</h2><span>当天全部事件按重要性评分排序 · TOP 10</span></div><div id="topgrid" class="top10"></div></section>
+<section id="top" class="section active"><div class="sectionTitle"><h2>GLOBAL TOP</h2><span>全球要闻 · 北京时间</span></div><div id="topgrid" class="top10"></div></section>
 <section id="tier1" class="section"><div class="sectionTitle"><h2>第一梯队</h2><span>美国 · 中国 · 英国 · 法国 · 德国 · 俄罗斯 · 日本</span></div><div id="tier1countries" class="countryGrid"></div><div id="tier1events"></div></section>
 <section id="tier2" class="section"><div class="sectionTitle"><h2>第二梯队</h2></div><div id="tier2countries" class="countryGrid"></div><div id="tier2events"></div></section>
 <section id="tier3" class="section"><div class="sectionTitle"><h2>第三梯队</h2></div><div id="tier3countries" class="countryGrid"></div><div id="tier3events"></div></section>
@@ -124,7 +159,7 @@ body.day .flip-card{box-shadow:0 8px 18px rgba(38,102,75,.14),inset 0 1px 0 #fff
 let DATA=null,all=[];let A_DATA=null,B_DATA=null,AB_COMPARISON=null,A_RESULT=null,HANDOFF_POINTER=null,activeEditorialVariant="A";const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function normalizeEvents(){let out=[];Object.values(DATA?.tiers||{}).forEach(t=>Object.values(t||{}).forEach(c=>out.push(...(c?.events||[]))));if(Array.isArray(DATA?.supplement))out.push(...DATA.supplement);if(!out.length&&Array.isArray(DATA?.events))out=DATA.events;return out}function buildAll(){all=normalizeEvents()}
 function displayTitle(e){return e?.title||e?.title_zh||'未命名事件'}
-function card(e,rank){let score=Number(e.importance)||0,level=e.importance_level||'';let zh=e.title_zh?.trim()||'',raw=e.title?.trim()||'';let title=raw||zh||'未命名事件';let original=zh&&raw&&zh!==raw?`<div class="original-title"><b>译文：</b>${esc(zh)}</div>`:'';const eventJson=encodeURIComponent(JSON.stringify(e));return `<article class="event" data-event="${eventJson}" ${rank?`data-rank="${rank}"`:''} onclick='handleEventCardClick(event,this)' onpointerdown='startEventPress(event,this)' onpointerup='endEventPress(event)' onpointercancel='cancelEventPress(event)' onpointerleave='leaveEventPress(event)' oncontextmenu='return false'><div class="meta"><span class="badge">${esc(e.event_country||'全球')}</span><span>${esc(e.category||'')}</span><span class="score">${score}</span></div><h3>${esc(title)}</h3>${original}<p>${esc((e.source_names||[]).join(' · ')||e.source||'')}</p><div class="importance">${level?`<span class="level ${score>=80?'hot':''}">${esc(level)}</span>`:''}</div></article>`}
+function card(e,rank){let score=Number(e.importance)||0,level=e.importance_level||'';let zh=e.title_zh?.trim()||'',raw=e.title?.trim()||'';let title=zh||raw||'未命名事件';let original='';const eventJson=encodeURIComponent(JSON.stringify(e));return `<article class="event" data-event="${eventJson}" ${rank?`data-rank="${rank}"`:''} onclick='handleEventCardClick(event,this)' onpointerdown='startEventPress(event,this)' onpointerup='endEventPress(event)' onpointercancel='cancelEventPress(event)' onpointerleave='leaveEventPress(event)' oncontextmenu='return false'><div class="meta"><span class="badge">${esc(e.event_country||'全球')}</span><span>${esc(e.category||'')}</span><time>${newsTime(e)}</time><span class="score">${score}</span></div><h3>${esc(title)}</h3>${original}<p>${esc((e.source_names||[]).join(' · ')||e.source||'')}</p><div class="importance">${level?`<span class="level ${score>=80?'hot':''}">${esc(level)}</span>`:''}</div></article>`}
 const NAV_ITEMS=[{id:'top',title:'GLOBAL TOP',sub:'全球重要事件'},{id:'tier1',title:'TIER 1',sub:'核心国家'},{id:'tier2',title:'TIER 2',sub:'重要国家'},{id:'tier3',title:'TIER 3',sub:'重点观察'},{id:'tier4',title:'TIER 4',sub:'全球补充'},{id:'ai',title:'AI / LLM',sub:'人工智能前沿'}];
 let flipIndex=0,flipPos=0,flipVelocity=0,flipFrame=0,flipDragging=false,flipPointerId=null,flipLastY=0,flipLastTime=0,flipSuppressClick=false,flipWasDragged=false;
 
@@ -139,8 +174,7 @@ function show(id){
 
 function flipPreviewEvent(item){
  if(item.id==='top'){
-  const rows=Array.isArray(DATA?.global_top)?DATA.global_top:[];
-  return rows[0]||all.slice().sort((a,b)=>(Number(b.importance)||0)-(Number(a.importance)||0))[0]||null;
+  return globalTop()[0]||null;
  }
  if(item.id==='ai')return (DATA?.ai_news||[])[0]||null;
  if(item.id==='supp')return (DATA?.supplement||[])[0]||null;
@@ -151,7 +185,7 @@ function flipPreviewEvent(item){
 }
 function flipPreviewMarkup(item,i){
  const e=flipPreviewEvent(item);
- const title=e?(e.title||e.title_zh||'暂无新闻'):item.title;
+ const title=e?(e.title_zh||e.title||'暂无新闻'):item.title;
  const source=e?((e.source_names||[]).slice(0,2).join(' · ')||e.source||'新闻聚合'):'等待新闻数据';
  const score=e?(Number(e.importance)||0):'—';
  const no=String(i+1).padStart(2,'0')+' / '+NAV_ITEMS.length;
@@ -290,7 +324,13 @@ function openFlipNav(){
   resetFlipHideTimer();
 }
 
-function openSettingsPlaceholder(){const el=document.getElementById('settingsToast');if(!el)return;el.classList.add('show');clearTimeout(window.__settingsToastTimer);window.__settingsToastTimer=setTimeout(()=>el.classList.remove('show'),2400)}
+function togglePanel(open){
+ const top=document.querySelector('header .top');
+ top.classList.toggle('open',open??!top.classList.contains('open'));
+ $('settingsButton').setAttribute('aria-expanded',String(top.classList.contains('open')));
+}
+document.addEventListener('click',e=>{if(!e.target.closest('header'))togglePanel(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')togglePanel(false)});
 function setNavMode(mode){
   localStorage.setItem('radar-nav-mode',mode);
   document.getElementById('navRadar').classList.toggle('active',mode==='radar');
@@ -302,8 +342,35 @@ function setNavMode(mode){
 }
 function initNavMode(){setNavMode(localStorage.getItem('radar-nav-mode')||'radar')}
 
-function globalTop(){return [...all].sort((a,b)=>(Number(b.importance)||0)-(Number(a.importance)||0)||String(b.published_at||'').localeCompare(String(a.published_at||''))).slice(0,10)}
-function render(){if(!DATA)return;buildAll();let st=DATA.stats||{};document.getElementById('updated').textContent=(activeEditorialVariant==='B'?'当前方案 B · 对话式审核':'当前方案 A · Gemini API')+' · 更新于 '+(DATA.generated_beijing||'')+' · 统计窗口 '+(DATA.window_hours||24)+' 小时 · '+(DATA.stale_fallback?'备用快照':'实时采集快照');document.getElementById('s1').textContent=all.length;document.getElementById('s2').textContent=all.filter(e=>(Number(e.importance)||0)>=70).length;document.getElementById('s3').textContent=['tier1','tier2','tier3','tier4'].reduce((n,t)=>n+Object.keys(DATA.tiers?.[t]||{}).length,0);const sourceTotal=Number(DATA.source_total)||0,sourceOk=Number(DATA.source_ok)||0;document.getElementById('s4').textContent=sourceTotal?Math.round(sourceOk/sourceTotal*100)+'%':'—';document.getElementById('s4label').textContent=`新闻源成功率（${sourceOk}/${sourceTotal}）`;document.getElementById('topgrid').innerHTML=globalTop().map((e,i)=>card(e,i+1)).join('')||'<div class="empty topfix">暂无可排序事件</div>';['tier1','tier2','tier3','tier4'].forEach(t=>{let box=document.getElementById(t+'countries'),evbox=document.getElementById(t+'events'),entries=Object.values(DATA.tiers?.[t]||{});box.innerHTML=entries.map(x=>`<div id="tab-${t}-${esc(x.code||x.country)}" class="country" onclick="selectCountry('${t}','${esc(x.code||x.country)}')"><b>${esc(x.country)}</b><strong>${x.count??(x.events||[]).length}</strong><small>${x.selection_score_threshold!=null?`统一评分门槛 ≥${x.selection_score_threshold} · 上限 ${x.target_max}`:x.target_min?`覆盖目标 ${x.target_min}-${x.target_max} · `:''}${x.target_min&&x.count<x.target_min?'未达最低目标，宁缺毋滥':'按重要性筛选'}</small></div>`).join('');evbox.innerHTML=entries.map(x=>`<div id="country-${t}-${esc(x.code||x.country)}" class="sectionTitle"><h2>${esc(x.country)}</h2><span>${x.count??(x.events||[]).length} 条</span></div><div class="grid">${(x.events||[]).map(card).join('')||'<div class="empty topfix">24h 内无足够高价值独立事件</div>'}</div>`).join('')});document.getElementById('supgrid').innerHTML=(DATA.supplement||[]).map(card).join('')||'<div class="empty topfix">暂无补充事件</div>';const aiRows=Array.isArray(DATA.ai_news)?DATA.ai_news:[];document.getElementById('aiNewsGrid').innerHTML=aiRows.map(card).join('')||'<div class="empty topfix">AI 新闻正在首次采集，下一轮数据更新后显示。</div>';document.getElementById('aiCountLabel').textContent=aiRows.length+'/20 条 · '+(DATA.ai_news_status==='ready'?'已达到每日目标':'首次采集/来源回补中')+' · 最近 30 天候选'}
+function editionMs(d){
+ return Date.parse((d?.generated_beijing||'').replace(' ','T')+'+08:00')||0;
+}
+function newsTime(e){
+ const t=Date.parse(e.published_at);
+ return Number.isFinite(t)?new Date(t+28800000).toISOString().slice(5,16).replace('T',' '):'时间待核';
+}
+function globalTop(){
+ const end=editionMs(DATA);
+ const rows=DATA?.global_top?.length?DATA.global_top:all;
+ const seen=new Set();
+ return rows.filter(e=>{
+  const time=Date.parse(e.published_at);
+  return time>=end-86400000 && time<end+60000;
+ }).sort((a,b)=>b.importance-a.importance||Date.parse(b.published_at)-Date.parse(a.published_at))
+ .filter(e=>{
+  const key=e.ai_assessment?.event_key||e.title_zh||e.title;
+  if(seen.has(key))return false;
+  seen.add(key);return true;
+ }).slice(0,10);
+}
+function render(){
+ if(!DATA)return;
+ buildAll();
+ const old=Date.now()-editionMs(DATA)>86400000;
+ $('updated').classList.toggle('old',old);
+ $('updated').textContent=activeEditorialVariant+' · '+(old?'历史版 ':'更新 ')+(DATA.generated_beijing||'').slice(5);
+ if(localStorage.getItem('radar-nav-mode')==='flip')renderFlipNav();
+ document.getElementById('s1').textContent=all.length;document.getElementById('s2').textContent=all.filter(e=>(Number(e.importance)||0)>=70).length;document.getElementById('s3').textContent=['tier1','tier2','tier3','tier4'].reduce((n,t)=>n+Object.keys(DATA.tiers?.[t]||{}).length,0);const sourceTotal=Number(DATA.source_total)||0,sourceOk=Number(DATA.source_ok)||0;document.getElementById('s4').textContent=sourceTotal?Math.round(sourceOk/sourceTotal*100)+'%':'—';document.getElementById('s4label').textContent=`新闻源成功率（${sourceOk}/${sourceTotal}）`;document.getElementById('topgrid').innerHTML=globalTop().map((e,i)=>card(e,i+1)).join('')||'<div class="empty topfix">暂无可排序事件</div>';['tier1','tier2','tier3','tier4'].forEach(t=>{let box=document.getElementById(t+'countries'),evbox=document.getElementById(t+'events'),entries=Object.values(DATA.tiers?.[t]||{});box.innerHTML=entries.map(x=>`<div id="tab-${t}-${esc(x.code||x.country)}" class="country" onclick="selectCountry('${t}','${esc(x.code||x.country)}')"><b>${esc(x.country)}</b><strong>${x.count??(x.events||[]).length}</strong><small>${x.selection_score_threshold!=null?`统一评分门槛 ≥${x.selection_score_threshold} · 上限 ${x.target_max}`:x.target_min?`覆盖目标 ${x.target_min}-${x.target_max} · `:''}${x.target_min&&x.count<x.target_min?'未达最低目标，宁缺毋滥':'按重要性筛选'}</small></div>`).join('');evbox.innerHTML=entries.map(x=>`<div id="country-${t}-${esc(x.code||x.country)}" class="sectionTitle"><h2>${esc(x.country)}</h2><span>${x.count??(x.events||[]).length} 条</span></div><div class="grid">${(x.events||[]).map(card).join('')||'<div class="empty topfix">24h 内无足够高价值独立事件</div>'}</div>`).join('')});document.getElementById('supgrid').innerHTML=(DATA.supplement||[]).map(card).join('')||'<div class="empty topfix">暂无补充事件</div>';const aiRows=Array.isArray(DATA.ai_news)?DATA.ai_news:[];document.getElementById('aiNewsGrid').innerHTML=aiRows.map(card).join('')||'<div class="empty topfix">AI 新闻正在首次采集，下一轮数据更新后显示。</div>';document.getElementById('aiCountLabel').textContent=aiRows.length+' 条 · 按重要性排序'}
 function selectCountry(t,code){show(t);document.querySelectorAll('.country').forEach(x=>x.classList.remove('selected'));document.getElementById(`tab-${t}-${code}`)?.classList.add('selected');setTimeout(()=>document.getElementById(`country-${t}-${code}`)?.scrollIntoView({behavior:'smooth',block:'start'}),100)}function radarNavigate(id){show(id);closeRadar();setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'}),100)}function toggleRadar(){let u=document.getElementById('radarUI'),o=u.classList.toggle('open');document.getElementById('radarLauncher').setAttribute('aria-expanded',String(o))}function closeRadar(){document.getElementById('radarUI').classList.remove('open');document.getElementById('radarLauncher').setAttribute('aria-expanded','false')}document.getElementById('radarLauncher').onclick=toggleRadar;
 const flipEl=document.getElementById('flipNav'),flipViewport=document.getElementById('flipViewport');
 
@@ -483,6 +550,7 @@ function updateEditorialButtons(){
  if(c){c.disabled=!(AB_COMPARISON&&Array.isArray(AB_COMPARISON.items)&&AB_COMPARISON.items.length>0);c.classList.toggle('active',!document.getElementById('abComparePanel')?.hidden)}
 }
 function setEditorialVariant(which){
+ togglePanel(false);
  const panel=document.getElementById('abComparePanel');
  if(which==='compare'){
   if(!AB_COMPARISON)return;
@@ -520,8 +588,17 @@ async function loadData(){
  try{const r=await fetch('data/ai_review/handoff_latest.json?ts='+Date.now(),{cache:'no-store'});if(r.ok)HANDOFF_POINTER=await r.json();}
  catch(e){HANDOFF_POINTER=null}
  const requested=new URLSearchParams(location.search).get('edition');
- if(B_DATA&&(requested==='B'||!A_DATA)){activeEditorialVariant='B';DATA=B_DATA;}
+ if(B_DATA&&(!A_DATA||requested==='B'||(requested!=='A'&&editionMs(B_DATA)>=editionMs(A_DATA)))){activeEditorialVariant='B';DATA=B_DATA;}
+ if(!DATA)$('updated').textContent='加载失败，请刷新';
  render();updateEditorialButtons();updateEditorialStatus();
 }
+let loadedAt=Date.now();
+function resumeLatest(){
+ if(!document.hidden&&Date.now()-loadedAt>900000){
+  loadedAt=Date.now();loadData();
+ }
+}
+document.addEventListener('visibilitychange',resumeLatest);
+window.addEventListener('pageshow',resumeLatest);
 loadData();
 </script></body></html>
