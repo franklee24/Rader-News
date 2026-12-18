@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "batch_id": "15a42ab32eb6110f54af",
-  "candidate_count": 3812,
-  "generated_beijing": "2026-12-18 18:19",
-  "source_run_id": 50274698049,
-  "source_run_url": "https://github.com/franklee24/Rader-News/actions/runs/50274698049",
-  "handoff_artifact_url": "https://github.com/franklee24/Rader-News/actions/runs/50274698049/artifacts",
+  "batch_id": "b10fb4bcf42946b0f2df",
+  "candidate_count": 3785,
+  "generated_beijing": "2026-12-18 23:40",
+  "source_run_id": 50329037423,
+  "source_run_url": "https://github.com/franklee24/Rader-News/actions/runs/50329037423",
+  "handoff_artifact_url": "https://github.com/franklee24/Rader-News/actions/runs/50329037423/artifacts",
   "a_status": "unavailable",
   "a_note": "A result rejected by integrity validator: A candidate IDs differ from B batch"
 }
