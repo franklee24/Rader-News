@@ -2,8 +2,8 @@ name: B Gemini full-table handoff verification
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['.github/workflows/b-gemini-full-table.yml']
+    branches: [main, ops/gemini-whole-sheet]
+    paths: ['.github/workflows/b-gemini-full-table.yml', 'scripts/gemini_sheet.py', 'scripts/test_gemini_sheet.py', 'scripts/apply_chatgpt_review.py', 'scripts/prepare_chatgpt_review.py']
 permissions:
   contents: read
   actions: read
@@ -13,6 +13,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test full sheet contract and existing import paths
+        run: |
+          python scripts/test_gemini_sheet.py
+          python scripts/test_chatgpt_review.py
+          python scripts/test_china_priority.py
+          python scripts/test_ai_news_contract.py
       - name: Read exact candidate manifest
         id: batch
         run: |
@@ -36,7 +45,7 @@ jobs:
           python - <<'PY'
           import csv, hashlib, json, shutil
           from pathlib import Path
-          from ai_news_enhance import BASE_SYSTEM
+          from gemini_sheet import export, signature, freshness
           batch=json.loads(Path("handoff/ai_review/gemini_review_input.json").read_text())
           manifest=json.loads(Path("data/ai_review/chatgpt_review_manifest.json").read_text())
           rows=batch["items"]
@@ -44,25 +53,22 @@ jobs:
           assert ids and len(ids)==len(set(ids))==int(batch["candidate_count"])
           assert hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()[:20]==batch["batch_id"]==manifest["batch_id"]
           assert set(ids)==set(manifest["candidate_ids"])
-          cols=["id","title","summary","source","published_at","country","category","url"]
-          def cell(row,k):
-              v=row.get(k,"")
-              if k=="url": v=v or row.get("link","")
-              if k=="published_at": v=v or row.get("published","")
-              return "" if v is None else (json.dumps(v,ensure_ascii=False) if isinstance(v,(dict,list)) else str(v))
-          out=Path("gemini-full-table"); out.mkdir()
-          target=out/"news.csv"
-          with target.open("w",encoding="utf-8-sig",newline="") as f:
-              w=csv.writer(f)
-              w.writerow(cols)
-              w.writerows([[cell(row,k) for k in cols] for row in rows])
+          out=Path("gemini-full-table")
+          export(batch,out)
+          target=out/"gemini_review_input.csv"
           with target.open(encoding="utf-8-sig",newline="") as f:
               back=list(csv.DictReader(f))
           assert len(back)==len(rows) and [r["id"] for r in back]==ids
-          assert all([r[k] for k in cols]==[cell(orig,k) for k in cols] for r,orig in zip(back,rows))
+          assert [int(r["n"]) for r in back]==list(range(1,len(ids)+1))
           assert target.stat().st_size<100_000_000
-          shutil.copyfile("config/rule_pool.json",out/"rule_pool.json")
-          (out/"prompt.txt").write_text(BASE_SYSTEM+"\n\n请将附带的完整 news.csv 作为同一批新闻，结合附带的 rule_pool.json 全部规则一次性审核。不抽样、不按程序预筛、不凑数。审核每一个ID，跨全表识别重复事件，筛选、分类、评分和翻译。输出可下载JSON，逐ID标明采纳或拒绝及理由，采纳条目提供评分、中文标题及分类，保留原始ID。不要凭空编造，若无法完整处理则明确说明，不得声称全部完成。批次："+batch["batch_id"]+"，候选总数："+str(len(rows))+"。",encoding="utf-8")
+          for i,row in enumerate(rows):
+              for k in ("title","summary","source","published_at","country","section"):
+                  v=row[k]
+                  assert back[i][k]==("'"+v if v.lstrip().startswith(("=","+","-","@")) else v)
+              assert back[i]["time_check"]==freshness(row,batch["generated_beijing"])
+          labels=sorted(set(r["time_check"] for r in back))
+          print("TIME_AUDIT",{k:sum(r["time_check"]==k for r in back) for k in labels})
+          assert signature(batch) in (out/"gemini_review_prompt.md").read_text()
           (out/"manifest.json").write_text(json.dumps({"batch_id":batch["batch_id"],"candidate_count":len(rows),"candidate_ids":ids,"csv_bytes":target.stat().st_size,"status":"export_verified_only_not_model_reviewed"},ensure_ascii=False,indent=2),encoding="utf-8")
           print("FULL_TABLE_EXPORT_VERIFIED",len(rows),"rows",target.stat().st_size,"bytes","batch",batch["batch_id"])
           PY

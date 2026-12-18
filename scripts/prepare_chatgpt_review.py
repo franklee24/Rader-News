@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Export the exact production candidate batch for a user-operated Gemini web conversation review."""
-import csv
+from gemini_sheet import export
 import hashlib
 import json
 import os
@@ -11,9 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
 OUT = ROOT / "data" / "ai_review"
 MAX_ITEMS = max(1, int(os.getenv("GEMINI_WEB_REVIEW_MAX_ITEMS", "20000")))
-FIELDS = ["id", "title", "title_zh_existing", "summary", "source", "url",
-          "published_at", "country", "tier", "section", "category", "review_part"]
-
 def clean(value, limit=1200):
     return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
 
@@ -79,64 +76,7 @@ def main():
     pack = {"schema_version": 2, "batch_id": batch_id, "candidate_count": len(items),
             "generated_beijing": meta["generated_beijing"], "meta": meta, "items": items}
     (OUT / "gemini_review_input.json").write_text(json.dumps(pack, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    with (OUT / "gemini_review_input.csv").open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(items)
-    prompt = f"""# Radar-News 双方案 B：Gemini 网页对话式新闻编辑
-
-本批次 ID：{batch_id}
-候选新闻总数：{len(items)}
-采集时间（北京时间）：{meta["generated_beijing"]}
-
-请在 Gemini 网页中使用附件 gemini_review_input.csv 对**全部候选行**逐条执行新闻编辑，不要仅处理前几条，不要为了凑够数量而保留低价值新闻。若可用，请使用数据分析/代码工具分批处理文件，并将最终完整 JSON 保存为可下载的 gemini_response.json，不要在聊天正文中粘贴数千条结果。
-
-## 任务
-1. 根据输入证据和新闻编辑规则池进行筛选。只有存在明确理由（重复、明显无关、低信号、无法核实且不可用等）才拒绝；不因国家、政治立场、媒体名气或非主流来源而自动拒绝。结果必须是 keep 或 reject，不要按数量配额凑数。
-2. 对每条新闻独立给出 0–100 重要性分数；分数不是是否入选的替代品。
-3. 给出简体中文分类（如国际政治、宏观经济、科技与 AI、安全与国防、医疗健康、社会民生、商业、科学研究或其他；按内容判断，不必强行套类）。
-4. 对外文标题忠实翻译为简体中文，保留人物、机构、数字、归因和不确定性；不要把资产规模写成已发生损失或缴纳税额。
-5. 给出中文筛选理由、评分理由；证据不充分时降低 confidence，并在 facts_to_verify 中列明最多 2 项待核实事实。不可编造事实。
-
-## 输出格式（严格）
-只创建有效 UTF-8 JSON 文件，顶层必须为：
-{{
-  "schema_version": 2,
-  "batch_id": "{batch_id}",
-  "candidate_count": {len(items)},
-  "generated_beijing": "{meta["generated_beijing"]}",
-  "items": [
-    {{
-      "id": "原样保留输入 id",
-      "title": "逐字保留输入 title",
-      "summary": "逐字保留输入 summary，可为空",
-      "source": "逐字保留输入 source，可为空",
-      "url": "逐字保留输入 url，可为空",
-      "published_at": "逐字保留输入 published_at，可为空",
-      "country": "逐字保留输入 country",
-      "tier": "逐字保留输入 tier，可为空",
-      "section": "逐字保留输入 section",
-      "category": "逐字保留输入 category，可为空",
-      "decision": "keep 或 reject",
-      "score": 0,
-      "confidence": 0.0,
-      "category_zh": "简体中文分类",
-      "title_zh": "简体中文标题",
-      "screening_reason_zh": "简体中文筛选理由，不超过 60 字",
-      "reason_zh": "简体中文评分理由，不超过 60 字",
-      "event_key": "简短且稳定的事件归类键",
-      "facts_to_verify": []
-    }}
-  ]
-}}
-
-必须做到：输入每一个 id 恰好对应一个输出对象；不得新增、遗漏、改写、重复任何 id。为每个对象原样回填输入 CSV 的 title、summary、source、url、published_at、country、tier、section、category 字段（缺失值保持空，不得猜测），这样结果文件可单独导入和审计。
-
-如果单次输出无法承载全部结果，不要截断或谎称已完成。按 CSV 的 review_part 列分批，分别创建 JSON 文件 `gemini_response_part_001.json`、`gemini_response_part_002.json` 等。每个分片仍需输出完整的每条字段，并将顶层设为：schema_version=2、batch_id=本批完整原始 batch_id、candidate_count=完整候选总数、generated_beijing=原采集时间、part_index=从 1 开始、parts_total=分片总数、part_candidate_count=本分片 items 数、part_ids_hash=SHA-256(本分片所有 id 排序后用真实换行符连接的 UTF-8 字节，再取前 20 位十六进制)、items=本分片结果。每个分片必须非空、ID 不重复，且所有分片合并后必须覆盖原始 CSV 每一个 ID 恰好一次。每条结果只能有 decision=keep/reject，score 为 0–100 数值，confidence 为 0–1 数值。输入标题本身已是简体中文时可保留；外文标题必须翻译。对于疑似同一事件的多条报道，event_key 应一致或高度一致。不要参考输入中的既有标题译文作为准确性依据，也不要使用任何既有规则分数来决定筛选或新分数。
-
-这是人工交接路径：不要声称调用了 API；完成后交付 gemini_response.json 文件。
-"""
-    (OUT / "gemini_review_prompt.md").write_text(prompt, encoding="utf-8")
+    export(pack, OUT)
     print(f"GEMINI_WEB_REVIEW_BATCH batch_id={batch_id} candidates={len(items)}")
     print(f"CSV: {OUT / 'gemini_review_input.csv'}")
     print(f"JSON: {OUT / 'gemini_review_input.json'}")

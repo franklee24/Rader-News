@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -28,6 +29,22 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Resolve latest candidate archive
+        id: archive
+        run: |
+          python - <<'PYARCH'
+          import json, os
+          from pathlib import Path
+          handoff=json.loads(Path("data/ai_review/handoff_latest.json").read_text())
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              print("run_id="+str(int(handoff["source_run_id"])),file=f)
+          PYARCH
+      - uses: actions/download-artifact@v4
+        with:
+          name: radar-ab-review-${{ steps.archive.outputs.run_id }}
+          run-id: ${{ steps.archive.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/original
       - name: Validate B results, candidate integrity, and generate B edition + comparison
         run: |
           python -m py_compile scripts/apply_chatgpt_review.py scripts/merge_chatgpt_review_parts.py
@@ -40,8 +57,9 @@ jobs:
             echo 'B import blocked: upload gemini_response.json or all response_parts/*.json files.' >&2
             exit 1
           fi
-          python scripts/apply_chatgpt_review.py --dry-run
-          python scripts/apply_chatgpt_review.py
+          args=(--input-pack "$RUNNER_TEMP/original/ai_review/gemini_review_input.json" --manifest data/ai_review/chatgpt_review_manifest.json)
+          python scripts/apply_chatgpt_review.py "${args[@]}" --dry-run
+          python scripts/apply_chatgpt_review.py "${args[@]}"
           python - <<'PY'
           import json
           from pathlib import Path
@@ -61,5 +79,6 @@ jobs:
           git add data/b_daily.json data/ai_review/b_results.json data/ab_comparison.json
           git commit -m "data: import B Gemini web editorial results"
           git fetch origin main
-          GIT_EDITOR=true git rebase -X theirs origin/main
+          git diff --exit-code HEAD origin/main -- data/ai_review/handoff_latest.json data/ai_review/gemini_response.json data/ai_review/response_parts
+          GIT_EDITOR=true git rebase origin/main
           git push origin HEAD:main

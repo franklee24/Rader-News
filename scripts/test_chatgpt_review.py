@@ -25,14 +25,14 @@ def main():
         "tiers": {"tier1": {"中国": {"events": [
             {"id": "news-1", "title": "Important policy announcement",
              "url": "https://example.com/news-1", "source": "Example",
-             "published_at": "2026-11-01T05:00:00Z", "summary": "A test summary."}
+             "published_at": "2026-10-31T21:00:00Z", "summary": "A test summary."}
         ]}}},
         "ai_news": [{"id": "news-2", "title": "AI research update",
                      "url": "https://example.com/news-2", "source": "Research Desk",
-                     "published_at": "2026-11-01T04:00:00Z"}],
+                     "published_at": "2026-10-31T20:00:00Z"}],
         "_ai_candidates": [{"id": "news-3", "title": "A candidate outside current top lists",
                            "url": "https://example.com/news-3", "source": "Example",
-                           "published_at": "2026-11-01T03:00:00Z"}],
+                           "published_at": "2026-10-31T19:00:00Z"}],
     }
     rows = prep.collect(sample)
     assert len(rows) == 3, rows
@@ -50,14 +50,14 @@ def main():
         rows_out = [
             {"id": "news-1", "title": "Important policy announcement", "summary": "A test summary.",
              "source": "Example", "url": "https://example.com/news-1",
-             "published_at": "2026-11-01T05:00:00Z", "country": "中国", "tier": "tier1",
+             "published_at": "2026-10-31T21:00:00Z", "country": "中国", "tier": "tier1",
              "section": "tier1", "category": "policy", "decision": "keep", "score": 84,
              "confidence": 0.9, "category_zh": "国际政治", "title_zh": "重要政策公告",
              "screening_reason_zh": "与重大政策相关", "reason_zh": "影响范围较大",
              "event_key": "policy-test", "facts_to_verify": []},
             {"id": "news-2", "title": "A minor sports update", "summary": "A second test.",
              "source": "Example Sports", "url": "https://example.com/news-2",
-             "published_at": "2026-11-01T04:00:00Z", "country": "英国", "tier": "tier2",
+             "published_at": "2026-10-31T20:00:00Z", "country": "英国", "tier": "tier2",
              "section": "tier2", "category": "sports", "decision": "reject", "score": 18,
              "confidence": 0.88, "category_zh": "社会民生", "title_zh": "一则体育动态",
              "screening_reason_zh": "当前简报价值较低", "reason_zh": "影响范围有限",
@@ -99,11 +99,11 @@ def main():
             "schema_version": 1, "variant": "A", "batch_id": batch_id, "status": "active",
             "candidate_count": 2, "items": [
                 {"id": "news-1", "title": "Important policy announcement", "title_zh": "重要政策公告",
-                 "source": "Example", "published_at": "2026-11-01T05:00:00Z",
+                 "source": "Example", "published_at": "2026-10-31T21:00:00Z",
                  "decision": "keep", "score": 80, "category": "policy",
                  "screening_reason_zh": "保留", "reason_zh": "影响大"},
                 {"id": "news-2", "title": "A minor sports update", "title_zh": "一则体育动态",
-                 "source": "Example Sports", "published_at": "2026-11-01T04:00:00Z",
+                 "source": "Example Sports", "published_at": "2026-10-31T20:00:00Z",
                  "decision": "keep", "score": 25, "category": "sports"}
             ]
         }, ensure_ascii=False), encoding="utf-8")

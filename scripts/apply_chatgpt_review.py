@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate a full user-operated Gemini web review and build a separate B dataset without overwriting A."""
 import argparse
+from gemini_sheet import restore, check_quality
 import hashlib
 import json
 import re
@@ -149,6 +150,7 @@ def make_daily(response, items):
     for tier in tiers.values():
         for bucket in tier.values():
             bucket["events"].sort(key=lambda e: (e["importance"], e["published_at"]), reverse=True)
+            bucket["events"] = bucket["events"][:max(0,min(30,int(bucket.get("target_max") or 30)))]
             bucket["count"] = len(bucket["events"])
     for name in tiers:
         tiers[name] = {country: bucket for country, bucket in tiers[name].items() if bucket.get("events")}
@@ -204,6 +206,12 @@ def make_comparison(a_path, b_result):
         }
     a_map = {str(x.get("id")): x for x in a.get("items", []) if isinstance(x, dict) and x.get("id")}
     b_map = {str(x.get("id")): x for x in b_result.get("items", []) if isinstance(x, dict) and x.get("id")}
+    if (a.get("status") != "active" or set(a_map) != set(b_map)
+            or len(a_map) != len(a.get("items", []))
+            or any(x.get("decision") not in ("keep","reject") or x.get("score") is None for x in a_map.values())):
+        return {"schema_version": 1, "status": "a_not_active", "same_batch": True,
+                "batch_id": b_result["batch_id"], "a_status": a.get("status"), "b_batch_id": b_result["batch_id"],
+                "b_status": b_result["status"], "matched_count": 0, "items": []}
     matched = []
     for key in a_map.keys() & b_map.keys():
         aa, bb = a_map[key], b_map[key]
@@ -248,6 +256,7 @@ def make_comparison(a_path, b_result):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--response", type=Path, default=DEFAULT_RESPONSE)
+    parser.add_argument("--input-pack", type=Path, help="Original immutable gemini_review_input.json")
     parser.add_argument("--manifest", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--b-results", type=Path, default=DEFAULT_B_RESULTS)
@@ -258,6 +267,14 @@ def main():
     if not args.response.exists():
         raise SystemExit(f"B response file missing: {args.response}")
     response = json.loads(args.response.read_text(encoding="utf-8"))
+    pack_path = args.input_pack or args.response.with_name('gemini_review_input.json')
+    pack = None
+    if args.input_pack or response.get('schema_version') == 3:
+        if not pack_path.is_file():
+            raise SystemExit("B import blocked: supply original --input-pack for compact results.")
+        pack = json.loads(pack_path.read_text(encoding='utf-8'))
+    if response.get('schema_version') == 3:
+        response = restore(response, pack)
     items = validate(response)
     review_root = ROOT / "data" / "ai_review"
     if args.manifest:
@@ -279,6 +296,11 @@ def main():
         raise SystemExit("B import blocked: response batch_id does not match its persisted candidate manifest.")
     if len(items) != expected_count or set(response_ids) != set(str(x) for x in expected_ids):
         raise SystemExit("B import blocked: response IDs/count do not exactly match its persisted candidate manifest.")
+    if manifest.get("generated_beijing") != response.get("generated_beijing"):
+        raise SystemExit("B import blocked: capture timestamp mismatch.")
+    check_quality(response["items"], response["generated_beijing"], pack)
+    if not any(x["decision"] == "keep" for x in items):
+        raise SystemExit("B import blocked: no accepted items, review before replacing a live edition.")
     b_result = {
         "schema_version": 1, "variant": "B", "batch_id": response["batch_id"],
         "status": "active", "provider": "Gemini web conversation UI (manual file handoff)",
