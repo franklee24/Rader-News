@@ -113,6 +113,23 @@ def make_event(item):
     }
     return event
 
+def distinct_events(events, limit, aliases):
+    """Rank by Gemini score, presenting each event only once per list."""
+    seen, headlines, output = set(), set(), []
+    for event in sorted(events, key=lambda e: (e["importance"], e["published_at"]), reverse=True):
+        if len(output) >= limit:
+            break
+        key = event["ai_assessment"]["event_key"].strip().casefold()
+        key = aliases.get(key, key)
+        title = event["title_zh"].strip().casefold()
+        if key in seen or title in headlines:
+            continue
+        seen.add(key)
+        headlines.add(title)
+        output.append(event)
+    return output
+
+
 def make_daily(response, items):
     meta = response.get("meta") or {}
     source_total = int(meta.get("source_total") or 0)
@@ -125,6 +142,8 @@ def make_daily(response, items):
             bucket = dict(details or {})
             bucket.update({"country": bucket.get("country") or country, "events": [], "count": 0})
             tiers[tier_name][country] = bucket
+    alias_file = ROOT / "config" / "b_event_aliases.json"
+    aliases = json.loads(alias_file.read_text(encoding="utf-8")).get(response["batch_id"], {}) if alias_file.exists() else {}
     accepted = []
     ai_news = []
     supplement = []
@@ -149,15 +168,13 @@ def make_daily(response, items):
         accepted.append(event)
     for tier in tiers.values():
         for bucket in tier.values():
-            bucket["events"].sort(key=lambda e: (e["importance"], e["published_at"]), reverse=True)
-            bucket["events"] = bucket["events"][:max(0,min(30,int(bucket.get("target_max") or 30)))]
+            bucket["events"] = distinct_events(bucket["events"], max(0, min(30, int(bucket.get("target_max") or 30))), aliases)
             bucket["count"] = len(bucket["events"])
     for name in tiers:
         tiers[name] = {country: bucket for country, bucket in tiers[name].items() if bucket.get("events")}
-    supplement.sort(key=lambda e: (e["importance"], e["published_at"]), reverse=True)
-    ai_news.sort(key=lambda e: (e["importance"], e["published_at"]), reverse=True)
-    global_top = sorted([e for e in accepted if e not in ai_news],
-                        key=lambda e: (e["importance"], e["published_at"]), reverse=True)[:10]
+    global_top = distinct_events([e for e in accepted if e not in ai_news], 10, aliases)
+    supplement = distinct_events(supplement, 30, aliases)
+    ai_news = distinct_events(ai_news, 20, aliases)
     stats = dict(meta.get("stats") or {})
     stats["events"] = sum(bucket.get("count", 0) for tier in tiers.values() for bucket in tier.values())
     return {
