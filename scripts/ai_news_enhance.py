@@ -7,7 +7,7 @@ import time
 import re
 import unicodedata
 from pathlib import Path
-from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetExceeded
+from ai_client import configured, chat_json, provider_name, AIQuotaExhausted, AIRequestBudgetExceeded
 
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
@@ -121,7 +121,7 @@ def main():
     d["policy_sha256"] = fingerprint(shared)
     print("A_POLICY",d["policy_sha256"])
     if not configured():
-        d["ai_editorial"] = {"status":"disabled", "provider":"configured AI client",
+        d["ai_editorial"] = {"status":"disabled", "provider":provider_name(),
             "candidate_count":len(events), "scored_count":0, "screened_count":0,
             "translated_count":0, "errors":["AI credentials/model not configured"]}
         DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
@@ -255,6 +255,7 @@ def main():
             scored += 1
         else:
             e["importance_model"] = "Rule-pool AI screening: rejected"
+            scored += 1
         if is_foreign_title(e.get("title")):
             e["title_zh"] = x["translation_zh"]
             e["title_zh_ai"] = x["translation_zh"]
@@ -326,7 +327,7 @@ def main():
     missing = [event_key(e) for e in final_events if event_key(e) not in decisions or
         (decisions[event_key(e)]["accepted"] and not isinstance(e.get("ai_assessment"),dict))]
     status = "active" if not errors and not missing and screened == len(events) else "partial"
-    d["ai_editorial"] = {"status":status, "provider":"configured AI client",
+    d["ai_editorial"] = {"status":status, "provider":provider_name(),
         "model":os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
         "rule_pool":rules.get("name"), "candidate_count":len(events), "screened_count":screened,
         "scored_count":scored, "translated_count":translated, "rejected_count":removed,
@@ -358,7 +359,7 @@ def main():
             "reason_zh": decision.get("reason_zh", "") if decision else "",
             "event_key": decision.get("event_key", key) if decision else key,
             "provenance": {
-                "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
+                "provider": provider_name(), "policy_sha256":fingerprint(shared),
                 "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
                 "rule_pool": rules.get("name"),
                 "screening": bool(decision),
@@ -369,6 +370,7 @@ def main():
         }
         result_items.append(row)
     batch_id = batch_id_from_ids(row["id"] for row in result_items)
+    d["ai_editorial"]["batch_id"]=batch_id
     review_dir = ROOT / "data" / "ai_review"
     review_dir.mkdir(parents=True, exist_ok=True)
     a_result = {
@@ -376,7 +378,7 @@ def main():
         "status": status, "generated_beijing": d.get("generated_beijing") or d.get("generated_at") or "",
         "candidate_count": len(events), "screened_count": screened, "scored_count": scored,
         "translated_count": translated, "failed_count": failed_count if "failed_count" in locals() else sum(1 for x in result_items if x["decision"] == "failed"),
-        "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
+        "provider": provider_name(), "policy_sha256":fingerprint(shared),
         "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
         "items": result_items,
         "errors": errors[:20],

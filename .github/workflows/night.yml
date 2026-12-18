@@ -9,8 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {start: 1, end: 1907, model: gemini-3.1-flash-lite}
-          - {start: 1907, end: 3813, model: gemini-3.5-flash-lite}
+          - {start: 1907, end: 3813, model: gemini-3.1-flash-lite}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

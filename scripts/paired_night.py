@@ -83,7 +83,7 @@ def infer(nums):
             done[i]=dict(id=x['id'],row=row,model=model,provider=P)
         except Exception:pass
 model=os.environ["MODEL"]
-size=72
+size=76
 targets=list(range(int(os.environ["START"]),int(os.environ["END"])))
 done={}
 out=Path('results')
@@ -97,12 +97,12 @@ for n in range(0,len(targets),size):
     start=time.time()
     before=len(done)
     try:
-        for attempt in range(3):
+        for attempt in range(1):
             try:
                 infer(nums)
                 break
             except TimeoutError:
-                if attempt==2:raise
+                if attempt==0:raise
                 time.sleep(12*(attempt+1))
     except Exception as e:print('BAD',type(e).__name__)
     save()
