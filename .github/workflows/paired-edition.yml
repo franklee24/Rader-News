@@ -1,0 +1,69 @@
+name: Verify and release paired edition
+on:
+  push:
+    branches: [feat/edition-reader-dec18, main]
+    paths: ['.github/workflows/paired-edition.yml','scripts/restore_dec18.py']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  restore:
+    if: github.ref == 'refs/heads/feat/edition-reader-dec18'
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 50199875635 -n radar-ab-review-50199875635 -D /tmp/original
+          for id in 50240726137 50241199851 50241742460 50242008383 50242325046 50242363368 50265607529 50265877517; do
+            gh run download "$id" -p 'audit-*' -D "/tmp/reviews/$id"
+          done
+      - run: |
+          python scripts/restore_dec18.py /tmp/original/ai_review/gemini_review_input.json data/ai_review/b_results.json /tmp/reviews
+          python scripts/validate_ai_pipeline.py
+          python scripts/test_ai_news_contract.py
+          python scripts/test_gemini_sheet.py
+          python scripts/test_chatgpt_review.py
+          python -m pip install playwright
+          python -m http.server 8765 --bind 127.0.0.1 &
+          python scripts/test_mobile_reader.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/{daily,b_daily,ab_comparison}.json data/ai_review/{a_results,handoff_latest}.json
+          git diff --cached --quiet || git commit -m 'Publish audited paired snapshot with original collection time'
+          git push origin HEAD:feat/edition-reader-dec18
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency: radar-pages-release
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - run: |
+          python scripts/validate_ai_pipeline.py
+          python - <<'PY'
+          import json
+          a,b,c=[json.load(open('data/'+f+'.json')) for f in ('daily','b_daily','ab_comparison')]
+          assert a['ai_editorial']['batch_id']==b['ai_editorial']['batch_id']==c['batch_id']
+          assert c['same_batch'] and c['matched_count']==a['ai_editorial']['candidate_count']==b['ai_editorial']['candidate_count']
+          PY
+          mkdir -p /tmp/site/data/ai_review
+          cp -r index.html assets /tmp/site/
+          cp data/{daily,b_daily,ab_comparison}.json /tmp/site/data/
+          cp data/ai_review/handoff_latest.json /tmp/site/data/ai_review/
+          python -c "import json;d=json.load(open('data/ai_review/a_results.json'));d.pop('items',None);json.dump(d,open('/tmp/site/data/ai_review/a_results.json','w'))"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: /tmp/site
+      - uses: actions/deploy-pages@v4

@@ -605,8 +605,8 @@ function renderABComparison(){
  if(!AB_COMPARISON){status.textContent='尚无可比较的真实结果';note.textContent='人工AI完成真实审核并导入后，此处才会显示比较数据。';return}
  const c=AB_COMPARISON;
  status.textContent=c.same_batch?'同一候选批次':('批次不一致：'+(c.status||'不可直接比较'));
- note.textContent=c.same_batch?'A/B 使用同一批候选新闻；以下分差、筛选一致率和分类差异来自真实逐条结果。':'两个方案的候选批次不同，不能把分差解释为同一批新闻上的公平比较。可以查看实际重合项，但请以批次状态为准。';
- const cards=[['A 候选数',c.a_candidate_count??'—'],['B 候选数',c.b_candidate_count??'—'],['匹配新闻',c.matched_count??0],['A 保留 / B 保留',String(c.a_kept_count??'—')+' / '+String(c.b_kept_count??'—')],['筛选一致率',c.decision_agreement_rate==null?'—':Math.round(c.decision_agreement_rate*100)+'%'],['平均绝对分差',c.mean_absolute_score_delta==null?'—':c.mean_absolute_score_delta]];
+ note.textContent=c.policy_note|| (c.same_batch?'A/B 使用同一批候选新闻；以下分差、筛选一致率和分类差异来自真实逐条结果。':'两个方案的候选批次不同，不能把分差解释为同一批新闻上的公平比较。可以查看实际重合项，但请以批次状态为准。');
+ const cards=[['纯AI 候选数',c.a_candidate_count??'—'],['人工AI 候选数',c.b_candidate_count??'—'],['匹配新闻',c.matched_count??0],['纯AI保留 / 人工AI保留',String(c.a_kept_count??'—')+' / '+String(c.b_kept_count??'—')],['筛选一致率',c.decision_agreement_rate==null?'—':Math.round(c.decision_agreement_rate*100)+'%'],['平均绝对分差',c.mean_absolute_score_delta==null?'—':c.mean_absolute_score_delta]];
  stats.innerHTML=cards.map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
  const decision=x=>x==='keep'?'保留':x==='reject'?'剔除':x==='failed'?'未完成':String(x||'未记录');
  const rows=(c.items||[]).slice(0,100);

@@ -1,3 +1,4 @@
+from editorial_policy import COUNTRY_FLOOR, AI_FLOOR
 #!/usr/bin/env python3
 """Validate a full user-operated Gemini web review and build a separate B dataset without overwriting A."""
 import argparse
@@ -170,8 +171,8 @@ def make_daily(response, items):
     for name, tier in tiers.items():
         for bucket in tier.values():
             limit = 30 if name in ("tier1", "tier2") else 15
-            bucket.update(target_min=0,target_max=limit,selection_score_threshold=75)
-            bucket["events"] = distinct_events([e for e in bucket["events"] if e["importance"]>=75], limit, aliases)
+            bucket.update(target_min=0,target_max=limit,selection_score_threshold=COUNTRY_FLOOR)
+            bucket["events"] = distinct_events([e for e in bucket["events"] if e["importance"]>=COUNTRY_FLOOR], limit, aliases)
             bucket["count"] = len(bucket["events"])
     for name in tiers:
         tiers[name] = {country: bucket for country, bucket in tiers[name].items() if bucket.get("events")}
@@ -192,7 +193,7 @@ def make_daily(response, items):
         ai_news = [event for event in ai_news if in_window(event)]
         general = [event for event in general if in_window(event)]
     global_top = distinct_events(general, 10, aliases)
-    ai_news = distinct_events(ai_news, 30, aliases)
+    ai_news = distinct_events([e for e in ai_news if e["importance"]>=AI_FLOOR], 30, aliases)
     prior = ""
     if stamp and DEFAULT_OUTPUT.exists():
         previous = json.loads(DEFAULT_OUTPUT.read_text(encoding="utf8"))
