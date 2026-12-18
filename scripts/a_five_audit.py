@@ -35,6 +35,16 @@ if P=='Cloudflare':
     if not re.fullmatch('[0-9a-fA-F]{32}',acct):raise SystemExit('CHECK invalid_account_id')
     url+='/accounts/'+acct+'/ai/v1'
 
+if P=='OpenRouter':
+    free=[]
+    for m in request(url+'/models')['data']:
+        name=m['id']
+        if name.endswith(':free') and name.startswith(('openai/','google/','nvidia/','meta-llama/','mistralai/','arcee-ai/')) and all(float(m['pricing'].get(f,0))==0 for f in ('prompt','completion','request')) and 'text' in m['architecture']['output_modalities']:
+            free.append(name)
+    print('AVAILABLE',free)
+    if not free:raise SystemExit(1)
+    model=next((v for v in free if 'gemma' in v and 'embedding' not in v),next((v for v in free if 'nemotron' in v),free[0]))
+    print('USE',model)
 import hashlib,collections
 from pathlib import Path
 from ai_news_enhance import usable_translation,is_foreign_title
@@ -60,7 +70,7 @@ def infer(nums):
             payload.update(reasoning_effort='low',response_format={'type':'json_object'})
             payload['messages'][0]['content']='改为返回单个JSON对象，只有rows键，值是下面要求的二维数组。\n'+q
         if P=='OpenRouter':
-            payload.update(reasoning={'effort':'low'},provider={'max_price':{'prompt':0,'completion':0}},response_format={'type':'json_object'})
+            payload.update(reasoning={'enabled':False},max_tokens=4000)
             payload['messages'][0]['content']='改为返回单个JSON对象，只有rows键，值是下面要求的二维数组。\n'+q
         if P=='NVIDIA':payload.update(chat_template_kwargs={'enable_thinking':False})
         g=request(url+'/chat/completions',payload)
@@ -86,7 +96,7 @@ def infer(nums):
 ranges={'Google':(1,2801,100),'NVIDIA':(2801,3401,50),'Groq':(3401,3581,20),'OpenRouter':(3581,3703,31)}
 a,b,size=ranges[P]
 targets={"OpenRouter":[3581,3582,3583,3584,3585,3586,3587,3588,3589,3590,3591,3592,3593,3594,3595,3596,3597,3598,3599,3600,3601,3602,3603,3604,3605,3606,3607,3608,3609,3610,3611,3612,3613,3614,3615,3616,3617,3618,3619,3620,3621,3622,3623,3624,3625,3626,3627,3628,3629,3630,3631,3632,3633,3634,3635,3636,3637,3638,3639,3640,3641,3642,3643,3644,3645,3646,3647,3648,3649,3650,3651,3652,3653,3654,3655,3656,3657,3658,3659,3660,3661,3662,3663,3664,3665,3666,3667,3668,3669,3670,3671,3672,3673,3674,3675,3676,3677,3678,3679,3680,3681,3682,3683,3684,3685,3686,3687,3688,3689,3690,3691,3692,3693,3694,3695,3696,3697,3698,3699,3700,3701,3702]}[P]
-size={"OpenRouter":14}[P]
+size={"OpenRouter":15}[P]
 done={}
 out=Path('results')
 out.mkdir(exist_ok=True)
