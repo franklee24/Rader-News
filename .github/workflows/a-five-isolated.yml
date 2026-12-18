@@ -2,29 +2,70 @@ name: A isolated provider checks
 on:
   push:
     branches: [ops/a-five-dec18]
-permissions: {contents: read, actions: read}
+permissions: {}
 jobs:
-  Google:
+  Cloudflare:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 7
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: radar-ab-review-50199875635
-          run-id: 50199875635
-          github-token: ${{ github.token }}
-          path: archive
-      - name: Verify Google
+      - name: Verify Cloudflare
         env:
-          PROVIDER: Google
-          KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python -u scripts/a_five_audit.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: audit-Google
-          retention-days: 3
-          path: results/
+          PROVIDER: Cloudflare
+          KEY: ${{ secrets.CLOUDFLARE || secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python -u - <<'PY'
+          import json,os,re,time,urllib.request as u,urllib.error as err
+          P=os.environ['PROVIDER']
+          key=os.environ['KEY'].strip()
+          if not key:raise SystemExit('CHECK missing_key')
+          class Stop(u.HTTPRedirectHandler):
+              def redirect_request(self,*args):return None
+          def request(url,data=None):
+              headers={'User-Agent':'Radar-News/AI-quality','Content-Type':'application/json'}
+              if P=='Google':headers['x-goog-api-key']=key
+              else:headers['Authorization']='Bearer '+key
+              try:
+                  with u.build_opener(Stop).open(u.Request(url,json.dumps(data).encode() if data else None,headers),timeout=95) as r:
+                      print('CHECK',r.status,{k:v for k,v in r.headers.items() if 'ratelimit' in k.lower() and v.isdigit()})
+                      return json.load(r)
+              except err.HTTPError as ex:
+                  msg=ex.read().decode(errors='ignore').lower()
+                  print('CHECK http',ex.code,re.findall(r'"code"\s*:\s*(\d+)',msg)[:3],[a for a in ['quota','free_tier','invalid','insufficient','permission','token','data policy','not found','unsupported','rate limit','model','deprecated','perday','perminute','authentication','billing'] if a in msg])
+                  raise SystemExit(1)
+              except Exception as ex:raise SystemExit('CHECK '+type(ex).__name__)
+          url,model={
+          'Google':('https://generativelanguage.googleapis.com/v1beta/openai','gemini-2.5-flash-lite'),
+          'Groq':('https://api.groq.com/openai/v1','openai/gpt-oss-120b'),
+          'NVIDIA':('https://integrate.api.nvidia.com/v1','nvidia/nemotron-3.5-super-vl-120b-a12b'),
+          'OpenRouter':('https://openrouter.ai/api/v1','openrouter/free'),
+          'Cloudflare':('https://api.cloudflare.com/client/v4','@cf/openai/gpt-oss-20b')}[P]
+          if P=='Cloudflare':
+              acct=os.environ.get('ACCOUNT','').strip()
+              if not acct:
+                  print('CHECK no_account_id_secret')
+                  acc=request(url+'/accounts')['result']
+                  if len(acc)!=1:raise SystemExit('CHECK need_account_id')
+                  acct=acc[0]['id']
+              if not re.fullmatch('[0-9a-fA-F]{32}',acct):raise SystemExit('CHECK invalid_account_id')
+              url+='/accounts/'+acct+'/ai/v1'
+          q="""你是新闻编辑。保留重要且有实质进展的国际和科技新闻，招聘广告、重复无新增淘汰。每项中文标题及理由分别至少八个汉字，保留所有条件、数字和限定词。逐条判断评分并翻译，不杜撰，区分拟议和生效。只输出JSON数组，每项为[序号,1保留或0淘汰,重要性整数0至100,中文标题,中文理由]。
+          1 US to ban Chinese car sales until at least 2042 if Trump signs bill into law
+          2 Software Engineer, Youth Well-Being at OpenAI | Andreessen Horowitz Jobs
+          3 The EU fines TikTok $2 billion over its 'addictive' design
+          4 China’s DeepSeek Releases AI Model Upgrade Trained on Nvidia, Huawei Chips - WSJ"""
+          payload=dict(model=model,messages=[dict(role='user',content=q)],max_tokens=2500,temperature=0.2)
+          if P=='Groq':payload.update(reasoning_effort='low')
+          start=time.time()
+          r=request(url+'/chat/completions',payload)
+          print('CHECK model',re.sub('[^a-zA-Z0-9_./:-]','',str(r.get('model',model)))[:90],round(time.time()-start,2),'usage',{k:v for k,v in (r.get('usage') or {}).items() if isinstance(v,(float,int))})
+          s=r['choices'][0]['message']['content'] or ''
+          try:rows=json.loads(s[re.search(r'\[\s*\[',s).start():s.rindex(']')+1])
+          except Exception:raise SystemExit('CHECK bad_json')
+          assert len(rows)==4 and [v[0] for v in rows]==[1,2,3,4]
+          for i,d,score,t,why in rows:
+              assert d in [0,1] and type(score)==int and 0<=score<=100 and all(len(re.findall('[一-鿿]',v))>=4 for v in [t,why])
+              print('SAMPLE',i,d,score,re.sub(r'[\r\n:]',' ',t)[:75],re.sub(r'[\r\n:]',' ',why)[:50])
+          assert [v[1] for v in rows]==[1,0,1,1]
+          print('CHECK complete')
+          PY
