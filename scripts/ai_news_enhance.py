@@ -197,6 +197,10 @@ def main():
                 or message.startswith("AI provider network error:")
             ):
                 errors.append(f"{','.join(ids)[:80]}: {message[:240]}")
+                http = re.match(r"^AI provider HTTP ([0-9]{3})(?=:| |$)", message)
+                code = http.group(1) if http else "network_error"
+                # Preserve the status even if downstream auditing fails; never log the provider body here.
+                print("AI_PROVIDER_FAILURE", "status=" + code, f"batch_size={len(ids)}", flush=True)
             elif len(batch) > 1 and depth < 3:
                 # Split only response/JSON/schema failures, where smaller output can recover.
                 mid = max(1, len(batch)//2)
