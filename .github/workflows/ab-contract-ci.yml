@@ -10,6 +10,7 @@ on:
       - 'scripts/prepare_chatgpt_review.py'
       - 'scripts/apply_chatgpt_review.py'
       - 'scripts/test_ai_client.py'
+      - 'scripts/test_ai_partial_gate.py'
       - 'scripts/test_chatgpt_review.py'
       - 'scripts/test_ab_ui.py'
       - 'scripts/reserve_gemini_daily_budget.py'
@@ -27,6 +28,7 @@ on:
       - 'scripts/prepare_chatgpt_review.py'
       - 'scripts/apply_chatgpt_review.py'
       - 'scripts/test_ai_client.py'
+      - 'scripts/test_ai_partial_gate.py'
       - 'scripts/test_chatgpt_review.py'
       - 'scripts/test_ab_ui.py'
       - '.github/workflows/ab-contract-ci.yml'
@@ -50,6 +52,8 @@ jobs:
         run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/prepare_chatgpt_review.py scripts/apply_chatgpt_review.py scripts/merge_chatgpt_review_parts.py scripts/reserve_gemini_daily_budget.py scripts/test_gemini_daily_budget.py scripts/test_ai_client.py scripts/test_chatgpt_review.py scripts/test_ab_ui.py
       - name: Verify shared AI candidate and daily quota contract
         run: python scripts/test_ai_news_contract.py
+      - name: Verify incomplete A reviews fail closed and keep their audit
+        run: python scripts/test_ai_partial_gate.py
       - name: Verify Gemini quota guardrails
         run: python scripts/test_ai_client.py
       - name: Verify Pacific-day Gemini daily budget

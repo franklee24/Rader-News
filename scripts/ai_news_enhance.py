@@ -197,6 +197,10 @@ def main():
                 or message.startswith("AI provider network error:")
             ):
                 errors.append(f"{','.join(ids)[:80]}: {message[:240]}")
+                http = re.match(r"^AI provider HTTP ([0-9]{3})(?=:| |$)", message)
+                code = http.group(1) if http else "network_error"
+                # Preserve the status even if downstream auditing fails; never log the provider body here.
+                print("AI_PROVIDER_FAILURE", "status=" + code, f"batch_size={len(ids)}", flush=True)
             elif len(batch) > 1 and depth < 3:
                 # Split only response/JSON/schema failures, where smaller output can recover.
                 mid = max(1, len(batch)//2)
@@ -233,8 +237,7 @@ def main():
             print("AI_PIPELINE_CIRCUIT_BREAKER opened after 3 consecutive provider failures; remaining candidates:", remaining)
             break
 
-    # Never publish a partial run as successful. Keep deterministic importance untouched for failed items;
-    # the validator blocks publication because the editorial status remains partial.
+    # Keep all original candidates for the audit, not for display. A partial run stays blocked.
     scored = screened = translated = 0
     for e in events:
         key = event_key(e)
@@ -289,6 +292,17 @@ def main():
             copy["title_zh"] = x["translation_zh"] or copy.get("title","")
 
     removed = remove_rejected(d, decisions)
+    unprocessed_ids = sorted(event_key(e) for e in events if event_key(e) not in decisions)
+
+    def reviewed_keepers(rows):
+        # Base scores or an older assessment do not authorize a current-edition listing.
+        return [e for e in rows if decisions.get(event_key(e), {}).get("accepted") is True]
+
+    for tier in d.get("tiers", {}).values():
+        for country in tier.values():
+            country["events"] = reviewed_keepers(country.get("events", []))
+    for section in ("global_top", "supplement", "ai_news", "_ai_candidates"):
+        d[section] = reviewed_keepers(d.get(section, []))
     # Re-rank visible sections using AI scores, never the pre-AI deterministic baseline.
     for name,tier in d.get("tiers", {}).items():
         for country in tier.values():
@@ -325,13 +339,13 @@ def main():
     final_events = all_events(d)
     missing = [event_key(e) for e in final_events if event_key(e) not in decisions or
         (decisions[event_key(e)]["accepted"] and not isinstance(e.get("ai_assessment"),dict))]
-    status = "active" if not errors and not missing and screened == len(events) else "partial"
+    status = "active" if not errors and not missing and not unprocessed_ids and screened == len(events) else "partial"
     d["ai_editorial"] = {"status":status, "provider":"configured AI client",
         "model":os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
         "rule_pool":rules.get("name"), "candidate_count":len(events), "screened_count":screened,
         "scored_count":scored, "translated_count":translated, "rejected_count":removed,
-        "failed_items":max(len(errors), sum(1 for event in events if event_key(event) not in decisions)), "unprocessed_items":sum(1 for event in events if event_key(event) not in decisions), "errors":errors[:20],
-        "fallback":"Rule score is retained for failed AI results; publication gate blocks partial runs."}
+        "failed_items":max(len(errors), len(unprocessed_ids)), "unprocessed_items":len(unprocessed_ids), "errors":errors[:20],
+        "fallback":"Unreviewed candidates are excluded from all lists and retained in the audit; partial results cannot publish."}
     # Save a fully auditable A-variant result for later same-batch comparison with B.
     # This includes rejected and failed candidates, not only stories visible on the website.
     result_items = []
@@ -375,18 +389,22 @@ def main():
         "schema_version": 1, "variant": "A", "batch_id": batch_id,
         "status": status, "generated_beijing": d.get("generated_beijing") or d.get("generated_at") or "",
         "candidate_count": len(events), "screened_count": screened, "scored_count": scored,
-        "translated_count": translated, "failed_count": failed_count if "failed_count" in locals() else sum(1 for x in result_items if x["decision"] == "failed"),
+        "translated_count": translated, "failed_count": len(unprocessed_ids),
         "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
         "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
         "items": result_items,
         "errors": errors[:20],
-        "unprocessed_items": sum(1 for row in result_items if row["decision"] == "failed"),
+        "unprocessed_items": len(unprocessed_ids),
+        "unprocessed_candidate_ids": unprocessed_ids,
     }
     (review_dir / "a_results.json").write_text(json.dumps(a_result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("AI_AB_A_RESULT batch_id=%s status=%s candidates=%d" % (batch_id, status, len(result_items)))
     d["importance_model"] = {"version":"Rule-pool AI", "principle":"Screening, importance, and translation are separate AI outputs governed by config/rule_pool.json"}
     DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    unprocessed_count = sum(1 for event in events if event_key(event) not in decisions)
+    unprocessed_count = len(unprocessed_ids)
+    if unprocessed_ids:
+        print("AI_PIPELINE_UNPROCESSED_IDS", json.dumps(unprocessed_ids[:20]),
+              f"showing {min(20, unprocessed_count)}/{unprocessed_count}; full list in a_results.json")
     failed_count = max(len(errors), unprocessed_count)
     print("AI_PIPELINE_RESULT status=%s candidates=%d screened=%d scored=%d translated=%d rejected=%d failures=%d unprocessed=%d" %
         (status,len(events),screened,scored,translated,removed,failed_count,unprocessed_count))

@@ -12,12 +12,8 @@ import validate_ai_pipeline as validator
 
 def fake_response(system, payload, max_tokens=3000, timeout=45):
     items = []
-    # Simulate a truncated/partial provider response for multi-item batches.
-    # The production client must split and retry rather than mark the whole run successful.
-    if len(payload["items"]) > 1:
-        items = payload["items"]
-        payload = {"items": items[:1]}
-    for item in payload["items"]:
+    # Simulate a truncated response and verify only missing candidates are retried.
+    for item in payload["items"][:1]:
         title = item["title"]
         accepted = "LOW-SIGNAL" not in title
         translated = ("示例标题的简体中文翻译" if "LOW-SIGNAL" not in title else "低信号内容的中文标题")
@@ -41,15 +37,17 @@ def main():
             {"id":"TRANS-EN-ZH-001","type":"translation","status":"active"}
         ]}), encoding="utf-8")
         data = {
+            "generated_beijing": "2026-12-16 17:00",
             "tiers":{"tier1":{"United States":{"events":[
-                {"id":"keep-1","title":"Major scientific discovery announced","importance":60,"published_at":"2026-12-16"},
-                {"id":"drop-1","title":"LOW-SIGNAL celebrity gossip story","importance":50,"published_at":"2026-12-16"}
+                {"id":"keep-1","title":"Major scientific discovery announced","importance":60,"published_at":"2026-12-16T08:30:00+00:00"},
+                {"id":"drop-1","title":"LOW-SIGNAL celebrity gossip story","importance":50,"published_at":"2026-12-16T08:30:00+00:00"}
             ]}}},
-            "global_top":[{"id":"keep-1","title":"Major scientific discovery announced","importance":60,"published_at":"2026-12-16"}],
+            "global_top":[{"id":"keep-1","title":"Major scientific discovery announced","importance":60,"published_at":"2026-12-16T08:30:00+00:00"}],
             "supplement":[],
-            "ai_news":[{"id":"ai-1","title":"New AI model capability released","importance":65,"published_at":"2026-12-16"}]
+            "_ai_candidates":[{"id":"ai-1","title":"New AI model capability released","importance":65,"published_at":"2026-12-16T08:30:00+00:00"}]
         }
         daily.write_text(json.dumps(data), encoding="utf-8")
+        pipeline.ROOT = tmp
         pipeline.DAILY = daily
         pipeline.RULE_POOL = rules
         pipeline.configured = lambda: True
@@ -63,6 +61,7 @@ def main():
         assert all(e["ai_screening"]["accepted"] is True for e in visible)
         assert all(e["importance_model"] == "Rule-pool AI scoring" for e in visible)
         assert all(e["translation_model"] == "AI rule-pool translation" for e in visible)
+        assert {e["id"] for e in visible} == {"keep-1", "ai-1"}
         assert not any("LOW-SIGNAL" in e.get("title","") for e in visible)
         validator.DAILY = daily
         validator.main()
