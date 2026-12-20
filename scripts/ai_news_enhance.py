@@ -137,8 +137,9 @@ def main():
         prior = json.loads(previous.read_text())
         d['previous_generated_beijing'] = prior.get('generated_beijing','') if prior.get('generated_beijing','') < d.get('generated_beijing','') else prior.get('previous_generated_beijing','')
 
-    # Retry malformed/partial responses; recursively split failed batches so one bad response
+    # Retry malformed/partial responses; pool failed rows into smaller batches so one bad response
     # does not discard otherwise valid items. A single-item failure is recorded for the final gate.
+    retry_rows = []
     def process_batch(batch, depth=0):
         nonlocal fatal_provider_error
         if fatal_provider_error:
@@ -179,7 +180,7 @@ def main():
                 # items wastes scarce provider quota and can turn one malformed response into
                 # a request storm.
                 if depth < 3:
-                    process_batch([item for item, _ in missing], depth + 1)
+                    retry_rows.extend(item for item, _ in missing)
                 else:
                     for e, why in missing:
                         errors.append(f"{event_key(e)[:60]}: {why}")
@@ -203,39 +204,47 @@ def main():
                 print("AI_PROVIDER_FAILURE", "status=" + code, f"batch_size={len(ids)}", flush=True)
             elif len(batch) > 1 and depth < 3:
                 # Split only response/JSON/schema failures, where smaller output can recover.
-                mid = max(1, len(batch)//2)
-                process_batch(batch[:mid], depth+1)
-                process_batch(batch[mid:], depth+1)
+                retry_rows.extend(batch)
             else:
                 errors.append(f"{','.join(ids)[:80]}: {message[:180]}")
         time.sleep(0.1)
 
     consecutive_provider_failures = 0
-    for start in range(0, len(events), BATCH):
-        error_start = len(errors)
-        process_batch(events[start:start+BATCH])
-        batch_errors = errors[error_start:]
-        if fatal_provider_error:
-            print("AI_PIPELINE_ABORTED_EARLY:", fatal_provider_error[:300])
+    # Complete the first pass before pooling invalid rows across batches.
+    pending = events
+    for depth in range(4):
+        if not pending or fatal_provider_error or consecutive_provider_failures >= 3:
             break
-        provider_errors = [message for message in batch_errors
-                           if "AI provider HTTP " in message or "AI provider network error:" in message]
-        if provider_errors:
-            consecutive_provider_failures += 1
-        else:
-            consecutive_provider_failures = 0
-        # If the provider is consistently rejecting requests (e.g. exhausted quota or
-        # invalid credentials/model), stop early instead of spending hours retrying every
-        # remaining batch. The final gate still blocks publication.
-        if consecutive_provider_failures >= 3:
-            remaining = len(events) - min(len(events), start + BATCH)
-            detail = provider_errors[-1][:220] if provider_errors else "provider/network errors"
-            errors.append(
-                f"provider circuit breaker opened after {consecutive_provider_failures} consecutive failed batches; "
-                f"{remaining} candidate items not attempted; last error: {detail}"
-            )
-            print("AI_PIPELINE_CIRCUIT_BREAKER opened after 3 consecutive provider failures; remaining candidates:", remaining)
-            break
+        width = BATCH if depth == 0 else max(1, BATCH // (2 ** depth))
+        retry_rows = []
+        print("AI_REVIEW_PASS", depth, "pending", len(pending), "width", width)
+        for start in range(0, len(pending), width):
+            error_start = len(errors)
+            process_batch(pending[start:start+width], depth)
+            batch_errors = errors[error_start:]
+            if fatal_provider_error:
+                print("AI_PIPELINE_ABORTED_EARLY:", fatal_provider_error[:300])
+                break
+            provider_errors = [message for message in batch_errors
+                               if "AI provider HTTP " in message or "AI provider network error:" in message]
+            if provider_errors:
+                consecutive_provider_failures += 1
+            else:
+                consecutive_provider_failures = 0
+            # If the provider is consistently rejecting requests (e.g. exhausted quota or
+            # invalid credentials/model), stop early instead of spending hours retrying every
+            # remaining batch. The final gate still blocks publication.
+            if consecutive_provider_failures >= 3:
+                remaining = len(pending) - min(len(pending), start + width)
+                detail = provider_errors[-1][:220] if provider_errors else "provider/network errors"
+                errors.append(
+                    f"provider circuit breaker opened after {consecutive_provider_failures} consecutive failed batches; "
+                    f"{remaining} candidate items not attempted; last error: {detail}"
+                )
+                print("AI_PIPELINE_CIRCUIT_BREAKER opened after 3 consecutive provider failures; remaining candidates:", remaining)
+                break
+
+        pending = [e for e in retry_rows if event_key(e) not in decisions]
 
     # Keep all original candidates for the audit, not for display. A partial run stays blocked.
     scored = screened = translated = 0
