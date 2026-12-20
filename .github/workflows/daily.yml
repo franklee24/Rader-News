@@ -2,16 +2,6 @@ name: 雷达新闻每日更新
 
 on:
   workflow_dispatch:
-  # Run a real production verification whenever AI pipeline code changes. Generated data commits do not match these paths, so this cannot self-trigger on publication.
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/daily.yml'
-      - 'scripts/ai_client.py'
-      - 'scripts/ai_news_enhance.py'
-      - 'scripts/validate_ai_pipeline.py'
-      - 'scripts/translate_titles.py'
-      - 'scripts/reserve_gemini_daily_budget.py'
   schedule:
     # Beijing time 06:00 and 17:00 daily (UTC 22:00 previous day and 09:00). Trigger a fresh production run after schedule repair. Manual recovery trigger: 2026-11-27.
     - cron: '0 22,9 * * *'
