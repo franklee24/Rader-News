@@ -184,10 +184,9 @@ jobs:
         timeout-minutes: 60
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL || (secrets.GROQ && 'https://api.groq.com/openai/v1') }}
-          AI_MODEL: ${{ secrets.AI_MODEL || (secrets.GROQ && 'openai/gpt-oss-120b') || secrets.GEMINI_MODEL }}
+          AI_API_BASE_URL: ${{ secrets.AI_API_KEY && secrets.AI_API_BASE_URL || '' }}
+          AI_MODEL: ${{ (secrets.AI_API_KEY && secrets.AI_MODEL) || secrets.GEMINI_MODEL }}
           AI_BATCH_SIZE: '80'
           AI_MIN_REQUEST_INTERVAL: '10.0'
           AI_MAX_REQUESTS_PER_RUN: '60'
@@ -373,8 +372,8 @@ jobs:
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
-          AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
+          AI_API_BASE_URL: ${{ secrets.AI_API_KEY && secrets.AI_API_BASE_URL || '' }}
+          AI_MODEL: ${{ (secrets.AI_API_KEY && secrets.AI_MODEL) || secrets.GEMINI_MODEL }}
           AI_TRANSLATION_BATCH_SIZE: '25'
           AI_MIN_REQUEST_INTERVAL: '10.0'
           AI_MAX_REQUESTS_PER_RUN: '60'
@@ -384,8 +383,8 @@ jobs:
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          AI_API_BASE_URL: ${{ secrets.AI_API_BASE_URL }}
-          AI_MODEL: ${{ secrets.AI_MODEL || secrets.GEMINI_MODEL }}
+          AI_API_BASE_URL: ${{ secrets.AI_API_KEY && secrets.AI_API_BASE_URL || '' }}
+          AI_MODEL: ${{ (secrets.AI_API_KEY && secrets.AI_MODEL) || secrets.GEMINI_MODEL }}
           AI_MIN_REQUEST_INTERVAL: '10.0'
           AI_MAX_REQUESTS_PER_RUN: '60'
           AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json
