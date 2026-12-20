@@ -19,7 +19,56 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
+      - name: Trigger radar update when due
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/franklee24/Rader-News/contents/data/ai_review/gemini_daily_budget.json?ref=main --jq .content | base64 -d > /tmp/ledger.json
+          gh run list --repo franklee24/Rader-News --workflow daily.yml --limit 30 --json databaseId,createdAt,status,conclusion > /tmp/runs.json
+          decision=$(python - <<'PY'
+          import json
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+
+          beijing = ZoneInfo("Asia/Shanghai")
+          pacific = ZoneInfo("America/Los_Angeles")
+          now = datetime.now(beijing)
+          start = now.replace(hour=17 if now.hour >= 17 else 6, minute=0, second=0, microsecond=0)
+          if now.hour < 6:
+              start = start.replace(hour=17) - timedelta(days=1)
+          if now < start + timedelta(minutes=15):
+              print("wait for primary schedule")
+              raise SystemExit
+          ledger = json.load(open("/tmp/ledger.json"))
+          runs = json.load(open("/tmp/runs.json"))
+          local = now.astimezone(pacific)
+          reset = local.replace(hour=0, minute=0, second=0, microsecond=0)
+          if reset >= start:
+              print("wait for next edition after quota reset")
+          elif ledger["quota_date"] == local.date().isoformat() and (
+              ledger.get("hard_quota_exhausted") or ledger["reserved_attempts"] + 60 > 120
+          ):
+              print("quota already reserved")
+          elif any(datetime.fromisoformat(r["reserved_at_utc"]) >= start for r in ledger["reservations"]):
+              print("edition already reserved")
+          elif any(r["status"] != "completed" for r in runs):
+              print("production already active")
+          elif any(datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")) >= start for r in runs):
+              print("edition already attempted")
+          else:
+              print("dispatch")
+          PY
+          )
+          echo "Recovery decision: $decision"
+          if [ "$decision" = "dispatch" ]; then
+            gh workflow run daily.yml --repo franklee24/Rader-News --ref main
+            echo "Missing edition recovery dispatched."
+          fi
+
       - name: Wait for next checkpoint
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
@@ -28,9 +77,8 @@ jobs:
           minute=$(TZ=Asia/Shanghai date +%M)
           current_minutes=$((10#$hour * 60 + 10#$minute))
           # Frequent checkpoints are intentional: they keep the scheduler chain under the 6-hour runner limit.
-          # Chain recovery: restarted 2026-12-02 after scheduled runs stopped; verify the 08:00 recovery dispatch before treating it as restored.
-          # 15:00 was the previous forced-update verification checkpoint; 08:00 remains the daily production update.
-          checkpoints=(0 240 360 480 720 750 780 840 870 900 960 1020 1066 1200)
+          # Recover missed editions shortly after both production schedules.
+          checkpoints=(0 240 360 375 480 720 900 960 1020 1035 1066 1200)
           target_minutes=""
           for m in "${checkpoints[@]}"; do
             if [ "$m" -gt "$current_minutes" ]; then
@@ -54,39 +102,8 @@ jobs:
             sleep $(( remaining > 15 ? 15 : remaining ))
           done
 
-      - name: Trigger radar update when due
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          today=$(TZ=Asia/Shanghai date +%Y-%m-%d)
-          beijing_hour=$(TZ=Asia/Shanghai date +%H)
-          beijing_minute=$(TZ=Asia/Shanghai date +%M)
-          checkpoint_minutes=$((10#$beijing_hour * 60 + 10#$beijing_minute))
-          echo "Checkpoint: Beijing $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')"
-
-          generated_date=""
-          if daily_json=$(curl -fsSL --max-time 20 https://raw.githubusercontent.com/franklee24/Rader-News/main/data/daily.json); then
-            generated_date=$(printf '%s' "$daily_json" | python -c 'import json,sys; d=json.load(sys.stdin); print(str(d.get("generated_beijing", ""))[:10])')
-          fi
-          echo "Today: $today; current generated date: ${generated_date:-unknown}"
-
-          # Primary production schedule is daily.yml's native GitHub cron (Beijing 06:00 and 17:00).
-          # Keep only an 08:00 recovery dispatch if the scheduled morning edition did not update today's snapshot.
-          if [ "$beijing_hour" = "08" ] && [ "$beijing_minute" -lt 10 ] && [ "$generated_date" != "$today" ]; then
-            recent_failed_run=$(gh run list --repo franklee24/Rader-News --workflow daily.yml --status completed --limit 20 --json databaseId,createdAt,conclusion | python -c 'import datetime,json,sys; from zoneinfo import ZoneInfo; now=datetime.datetime.now(ZoneInfo("Asia/Shanghai")); rows=json.load(sys.stdin); failed=[r for r in rows if r.get("conclusion")=="failure" and datetime.datetime.fromisoformat(r["createdAt"].replace("Z","+00:00")).astimezone(ZoneInfo("Asia/Shanghai")).date()==now.date()]; print(max(failed,key=lambda r:r["createdAt"])["databaseId"] if failed else "")')
-            if [ -n "$recent_failed_run" ] && gh run view "$recent_failed_run" --repo franklee24/Rader-News --log-failed 2>/dev/null | grep -Eqi 'AIQuotaExhausted|You exceeded your current quota|check your plan and billing details'; then
-              echo "Skipping 08:00 recovery dispatch because today's production run already exhausted the Gemini project quota. The next scheduled edition or a manual run can retry after quota recovery."
-            else
-              gh workflow run daily.yml --repo franklee24/Rader-News --ref main
-              echo "Daily radar update recovery dispatched."
-            fi
-          else
-            echo "Today's radar snapshot already exists; no update needed at this checkpoint."
-          fi
-
       - name: Continue scheduler chain
+        if: always() && !cancelled()
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
