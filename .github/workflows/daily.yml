@@ -18,11 +18,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  edition:
+    runs-on: ubuntu-latest
+    outputs:
+      eligible: ${{ steps.check.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - id: check
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          import json, os, pathlib
+          
+          def slot(t):
+              t = t.astimezone(ZoneInfo("Asia/Shanghai"))
+              if t.hour < 6:
+                  t -= timedelta(days=1)
+                  return t.date(), 17
+              return t.date(), 17 if t.hour >= 17 else 6
+          
+          now = datetime.now(ZoneInfo("America/Los_Angeles"))
+          path = pathlib.Path("data/ai_review/gemini_daily_budget.json")
+          ledger = json.loads(path.read_text())
+          used = {slot(datetime.fromisoformat(r["reserved_at_utc"])) for r in ledger["reservations"]}
+          current = slot(now)
+          allowed = current not in used and slot(now.replace(hour=0,minute=0,second=0,microsecond=0)) != current
+          if ledger["quota_date"] == now.date().isoformat():
+              allowed &= not ledger.get("hard_quota_exhausted") and ledger["reserved_attempts"] + 60 <= 120
+          print("Beijing edition", current, "eligible", allowed)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("eligible=" + str(allowed).lower(), file=out)
+          PY
   update-and-deploy:
+    needs: edition
+    if: needs.edition.outputs.eligible == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          ref: main
       - name: Preserve previous published edition for cross-run deduplication
         run: |
           if [ -s data/daily.json ]; then cp data/daily.json /tmp/previous_edition.json; else printf '{}' > /tmp/previous_edition.json; fi
