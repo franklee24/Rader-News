@@ -40,7 +40,7 @@ jobs:
               if P=='Google':headers['x-goog-api-key']=key
               else:headers['Authorization']='Bearer '+key
               try:
-                  with u.build_opener(Stop).open(u.Request(url,json.dumps(data).encode() if data else None,headers),timeout=65) as r:
+                  with u.build_opener(Stop).open(u.Request(url,json.dumps(data).encode() if data else None,headers),timeout=80) as r:
                       print('CHECK',r.status,{k:v for k,v in r.headers.items() if 'ratelimit' in k.lower() and v.isdigit()})
                       return json.load(r)
               except err.HTTPError as ex:
@@ -53,7 +53,7 @@ jobs:
           url,model={
           'Google':('https://generativelanguage.googleapis.com/v1beta/openai','gemini-3.5-flash-lite'),
           'Groq':('https://api.groq.com/openai/v1','openai/gpt-oss-120b'),
-          'NVIDIA':('https://integrate.api.nvidia.com/v1','meta/llama-3.3-70b-instruct'),
+          'NVIDIA':('https://integrate.api.nvidia.com/v1','nvidia/nemotron-3.5-super-vl-120b-a12b'),
           'OpenRouter':('https://openrouter.ai/api/v1','nvidia/nemotron-3-ultra-550b-a55b:free'),
           'Cloudflare':('https://api.cloudflare.com/client/v4','@cf/openai/gpt-oss-20b')}[P]
           if P=='Cloudflare':
@@ -96,7 +96,13 @@ jobs:
                       payload.update(reasoning_effort='low',response_format={'type':'json_object'})
                       payload['messages'][0]['content']='改为返回单个JSON对象，只有rows键，值是下面要求的对象数组。\n'+q
                   if P=='OpenRouter':assert model.endswith(':free') or model=='openrouter/free'
-                  if P=='NVIDIA':payload.update(response_format={'type':'json_object'});payload['messages'][0]['content']+=' 最终请用JSON对象封装：{"rows":[各条对象]}，不要返回空对象。'
+                  if P in ('NVIDIA','OpenRouter'):
+                      payload['messages'][0]['content']+=' 最终请用JSON对象封装：{"rows":[各条对象]}，不要返回空对象。'
+                      if P=='NVIDIA':
+                          keys='id keep score confidence title screen reason event'.split()
+                          schema={'type':'object','properties':{'rows':{'type':'array','minItems':len(nums),'maxItems':len(nums),'items':{'type':'object','properties':{k:{'type':v} for k,v in zip(keys,['integer','integer','integer','number']+['string']*4)},'required':keys,'additionalProperties':False}}},'required':['rows'],'additionalProperties':False}
+                          payload.update(response_format={'type':'json_schema','json_schema':{'name':'news','schema':schema,'strict':True}},chat_template_kwargs={'enable_thinking':False})
+                      else:payload.update(reasoning={'effort':'low'},max_tokens=7500)
                   g=request(url+'/chat/completions',payload)
                   s=g['choices'][0]['message']['content'] or ''
                   model=g.get('model') or model
@@ -133,8 +139,8 @@ jobs:
           assert a['batch_id']=='e91e5d0c70e32476da74'
           rows=a['items']
           cache={i+1:x for i,x in enumerate(rows) if x['decision'] in ('keep','reject')}
-          todo=[i for i in range(1,3064) if i not in cache][120:168]
-          caps={'Google':16,'NVIDIA':12,'Groq':6,'OpenRouter':6,'Cloudflare':8}
+          todo=[i for i in range(1,3064) if i not in cache][180:200]
+          caps={'Google':6,'NVIDIA':4,'Groq':4,'OpenRouter':2,'Cloudflare':4}
           def call(arg):
            p,ids=arg
            env=dict(PATH=os.environ['PATH'],PYTHONPATH='scripts',PROVIDER=p,KEY=os.getenv(p,''),IDS=json.dumps(ids),ACCOUNT=os.getenv('ACCOUNT','') if p=='Cloudflare' else '')
