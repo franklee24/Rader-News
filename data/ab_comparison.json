@@ -2,9 +2,9 @@
   "schema_version": 1,
   "status": "a_not_active",
   "same_batch": true,
-  "batch_id": "e91e5d0c70e32476da74",
+  "batch_id": "1667074579cbb174f1a0",
   "a_status": "partial",
-  "b_batch_id": "e91e5d0c70e32476da74",
+  "b_batch_id": "1667074579cbb174f1a0",
   "b_status": "active",
   "matched_count": 0,
   "items": []
