@@ -470,8 +470,16 @@ def fetch_priority_china_fallback(now):
           'event_country':'中国','event_country_en':'China'}
  return None
 
+def edition_bounds(instant):
+ # Use fixed Shanghai slots even when a scheduled runner starts late.
+ local=instant.astimezone(dt.timezone(dt.timedelta(hours=8)))
+ end=local.replace(hour=17 if local.hour>=17 or local.hour<6 else 6,minute=0,second=0,microsecond=0)
+ if local.hour<6: end-=dt.timedelta(days=1)
+ start=end-dt.timedelta(hours=13 if end.hour==6 else 11)
+ return start.astimezone(dt.timezone.utc),end.astimezone(dt.timezone.utc)
+
 def main():
- now=dt.datetime.now(dt.timezone.utc); cutoff=now-dt.timedelta(hours=24); ai_cutoff=now-dt.timedelta(days=7)
+ cutoff,now=edition_bounds(dt.datetime.now(dt.timezone.utc)); hours=int((now-cutoff).total_seconds()/3600)
  raw={c['code']:[] for arr in CONFIG['tiers'].values() for c in arr}; global_rows=[]; ai_rows=[]; failures=[]; ok=0; health_observations=[]
  print('雷达新闻 V22：多源事件聚合 + 独立 AI/LLM 新闻池，不预设媒体优先')
  with ThreadPoolExecutor(max_workers=WORKERS) as ex:
@@ -483,10 +491,9 @@ def main():
    ok+=1; fresh=[]
    for x in rows:
     p=dateval(x.get('published_at'))
-    if not p or p>now: continue
-    if (source=='小互 AI 解读' or is_ai_related(x)) and p>=ai_cutoff:
+    if not p or not cutoff<p<=now: continue
+    if (source=='小互 AI 解读' or is_ai_related(x)):
      ai_item=x.copy(); ai_item['code']='GLOBAL'; ai_item['event_country']='AI / LLM'; ai_item['event_country_en']='AI / LLM'; ai_rows.append(ai_item)
-    if p<cutoff and not (is_major_china_investigation(x) and p>=now-dt.timedelta(hours=72)):continue
     if is_low_signal_human_interest(x):
      print('[FILTER-LOW-SIGNAL]',source,x.get('title','')[:120]); continue
     # China-specific search feeds are candidates, not proof of relevance:
@@ -522,7 +529,7 @@ def main():
   for item in search_rows:
    if not is_major_china_investigation(item): continue
    published=dateval(item.get('published_at'))
-   if not published or published>now or (published<cutoff and published<now-dt.timedelta(hours=72)): continue
+   if not published or not cutoff<published<=now: continue
    item['code']='CN'; item['event_country']='中国'; item['event_country_en']='China'
    raw['CN'].append(item); kept+=1
   print('[PRIORITY-SEARCH-OK]',kept,'senior investigation candidates from',len(search_rows),'search results')
@@ -530,7 +537,7 @@ def main():
  for x in global_rows:
   if x.get('code') in raw:raw[x['code']].append(x)
  priority_fallback=fetch_priority_china_fallback(now)
- if priority_fallback:
+ if priority_fallback and cutoff<dateval(priority_fallback['published_at'])<=now:
   raw['CN'].append(priority_fallback)
   print('[BACKFILL-PRIORITY]',priority_fallback['title'],'source:',priority_fallback['source'])
  # Keep a rolling 30-run per-source history so transient errors are not mislabeled as persistent outages.
@@ -554,7 +561,7 @@ def main():
  for h in sorted(source_summaries,key=lambda x:(x['success_rate'],x['source'])):
   if h['last_status']=='failed' or h['failed_checks']>=2 or h['empty_checks']>=3:
    print('[SOURCE-HEALTH]',h['source'],'checks=',h['checks'],'failed=',h['failed_checks'],'empty=',h['empty_checks'],'success_rate=',h['success_rate'],'last=',h['last_status'],'error=',h['last_error'])
- all_events=[]; report={'generated_at':now.isoformat(),'generated_beijing':now.astimezone(dt.timezone(dt.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M'),'window_hours':24,'version':'V22.0','source_mode':'multi-source-event-first-direct-rss','source_total':len(FEEDS)+len(AI_FEEDS)+1,'source_ok':ok,'source_health_path':'data/source_health.json','source_health_window_runs':len(health_runs),'ai_news_target':30,'ai_news_window_days':7,'failures':failures,'tiers':{},'global_top':[],'supplement':[]}
+ all_events=[]; report={'generated_at':now.isoformat(),'generated_beijing':now.astimezone(dt.timezone(dt.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M'),'window_hours':hours,'window_start_utc':cutoff.isoformat(),'version':'V22.0','source_mode':'multi-source-event-first-direct-rss','source_total':len(FEEDS)+len(AI_FEEDS)+1,'source_ok':ok,'source_health_path':'data/source_health.json','source_health_window_runs':len(health_runs),'ai_news_target':30,'ai_news_window_days':hours/24,'ai_news_window_hours':hours,'failures':failures,'tiers':{},'global_top':[],'supplement':[]}
  for tier,arr in CONFIG['tiers'].items():
   report['tiers'][tier]={}
   for c in arr:
