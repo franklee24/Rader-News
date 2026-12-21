@@ -13,7 +13,29 @@ source_ai = (ROOT / "scripts" / "ai_news_enhance.py").read_text(encoding="utf-8"
 source_client = (ROOT / "scripts" / "ai_client.py").read_text(encoding="utf-8")
 workflow = (ROOT / ".github" / "workflows" / "daily.yml").read_text(encoding="utf-8")
 assert ai_editorial["BATCH"] >= 30, "AI batch cap must avoid hundreds of tiny requests for the full candidate pool"
-assert "process_batch([item for item, _ in missing], depth + 1)" in source_ai, "retry only missing/invalid items, not successful items"
+def verify_retry_order():
+    import tempfile, json, contextlib, io
+    from unittest.mock import patch
+    import ai_news_enhance as editor
+    calls = []
+    def respond(system, payload, **kwargs):
+        ids = [r["id"] for r in payload["items"]]
+        calls.append(ids)
+        return {"items": [dict(id=k, accepted=True, score=85, confidence=.9,
+            reason_zh="重大经济数据", screening_reason_zh="官方发布", event_key=k,
+            translation_zh="经济数据发布") for k in ids if k != "b" or len(calls)>2]}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        daily = root / "daily.json"
+        rows = [dict(id=k, title="经济数据发布"+k, published_at="2026-12-18T09:00:00Z") for k in "abcd"]
+        daily.write_text(json.dumps(dict(generated_beijing="2026-12-18 18:00",
+            tiers={"tier1":{"中国":{"events":rows}}}, supplement=[], global_top=[], _ai_candidates=[])))
+        with patch.multiple(editor, ROOT=root, DAILY=daily, BATCH=2, configured=lambda:True, chat_json=respond), patch.object(editor.time,"sleep"), contextlib.redirect_stdout(io.StringIO()):
+            editor.main()
+        assert calls == [["a","b"],["c","d"],["b"]], calls
+        audit=json.loads((root/"data/ai_review/a_results.json").read_text())
+        assert audit["screened_count"]==4 and not audit["unprocessed_candidate_ids"]
+verify_retry_order()
 assert "AI_PIPELINE_CIRCUIT_BREAKER" in source_ai, "persistent provider failures must stop early with diagnostics"
 assert "'10.0'" in source_client, "Gemini requests must be paced below free-tier RPM and with TPM margin"
 assert "AI_MAX_REQUESTS_PER_RUN" in source_client and "AIQuotaExhausted" in source_client, "client must cap requests and stop immediately when daily quota is exhausted"
