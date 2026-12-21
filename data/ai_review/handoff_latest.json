@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
-  "batch_id": "1667074579cbb174f1a0",
-  "candidate_count": 1831,
-  "generated_beijing": "2026-12-21 17:00",
-  "source_run_id": 50767863643,
-  "source_run_url": "https://github.com/franklee24/Rader-News/actions/runs/50767863643",
-  "handoff_artifact_url": "https://github.com/franklee24/Rader-News/actions/runs/50767863643/artifacts",
-  "a_status": "active",
-  "a_note": "1210 original API decisions plus 621 verified recoveries from run 50809646810",
-  "a_recovery_run_id": 50809646810
+  "batch_id": "e4548fc13746f54b62c1",
+  "candidate_count": 2572,
+  "generated_beijing": "2026-12-22 06:00",
+  "source_run_id": 50912256200,
+  "source_run_url": "https://github.com/franklee24/Rader-News/actions/runs/50912256200",
+  "handoff_artifact_url": "https://github.com/franklee24/Rader-News/actions/runs/50912256200/artifacts",
+  "a_status": "unavailable",
+  "a_note": "No complete published A review for this batch"
 }
