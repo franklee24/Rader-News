@@ -10,5 +10,12 @@
     "us-senate-chip-export-restrictions-nvidia": "us-senate-chip-export-bill",
     "ua-kerch-bridge-attack": "ukraine-crimean-bridge-attack",
     "wb-mine-42": "india-chinakuri-coal-mine-blast"
+  },
+  "1667074579cbb174f1a0": {
+    "openai-agents-autonomous-goals-halt": "openai-eim1-agent-experiment-halted",
+    "my-bn-withdraws-support-pm": "my-bn-quits-anwar-govt",
+    "my-bn-exit-unity-govt": "my-bn-quits-anwar-govt",
+    "china-mers-alert-who-probe": "china-mers-cases-2026",
+    "spacex-starship-flight-16-abort": "spacex-starship-flight16-delay"
   }
 }
