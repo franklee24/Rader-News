@@ -25,7 +25,7 @@ jobs:
           path: input
       - name: Complete only failed decisions using Groq
         env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ }}
           AI_MIN_REQUEST_INTERVAL: '7'
           AI_MAX_REQUESTS_PER_RUN: '58'
           PYTHONPATH: scripts
