@@ -154,6 +154,10 @@ def make_daily(response, items):
         if item["decision"] != "keep":
             continue
         event = make_event(item)
+        # The homepage also ranks across country lists. Preserve the raw review separately.
+        key = event["ai_assessment"]["event_key"].strip().casefold()
+        if key in aliases:
+            event["ai_assessment"]["event_key"] = aliases[key]
         tier = clean(item.get("tier"))
         country = clean(item.get("country") or "GLOBAL")
         section = clean(item.get("section"))
@@ -195,7 +199,11 @@ def make_daily(response, items):
     global_top = distinct_events(general, 10, aliases)
     ai_news = distinct_events([e for e in ai_news if e["importance"]>=AI_FLOOR], 30, aliases)
     prior = ""
-    if stamp and DEFAULT_OUTPUT.exists():
+    hours = meta.get("window_hours")
+    if stamp and hours in (11, 13):
+        # Use the production slot even if the previous deployment was delayed.
+        prior = (end - timedelta(hours=hours)).strftime("%Y-%m-%d %H:%M")
+    elif stamp and DEFAULT_OUTPUT.exists():
         previous = json.loads(DEFAULT_OUTPUT.read_text(encoding="utf8"))
         prev_stamp = previous.get("generated_beijing") or ""
         prior = prev_stamp if prev_stamp < stamp else previous.get("previous_generated_beijing","")
