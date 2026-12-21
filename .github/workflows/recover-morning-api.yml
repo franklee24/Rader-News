@@ -27,9 +27,10 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ }}
           AI_MIN_REQUEST_INTERVAL: '7'
-          AI_MAX_REQUESTS_PER_RUN: '58'
+          AI_MAX_REQUESTS_PER_RUN: '70'
           PYTHONPATH: scripts
         run: |
+          sed -i '/"temperature": 0,/a\        "reasoning_effort": "low",' scripts/ai_client.py
           python -u - <<'PY'
           import json,pathlib,os,re
           from ai_client import chat_json,_model
@@ -44,14 +45,15 @@ jobs:
           todo.sort(key=lambda i:not ('2026-12-20T09:00:00+00:00'<a['items'][i-1]['published_at']<='2026-12-20T22:00:00+00:00'))
           done={}
           print('Outstanding',len(todo),_model())
-          for j in range(0,len(todo),25):
-              ids=todo[j:j+25]
+          for j in range(0,len(todo),18):
+              ids=todo[j:j+18]
               payload=[[i,x['title'],x['source'],x['country'],x['published_at'],x['summary'][:100]] for i in ids for x in [a['items'][i-1]]]
               try:
-                  out=chat_json(prompt,payload,max_tokens=4200,timeout=55)
+                  out=chat_json(prompt,payload,max_tokens=5000,timeout=55)
               except Exception as exc:
+                  print('error codes',re.findall(r'"code"\s*:\s*"([a-z_]+)"',str(exc)), 'tokens',re.findall(r'\b\d+\b',str(exc)[:185])[:6])
                   print(type(exc).__name__,re.findall(r'HTTP [0-9]+',str(exc)))
-                  if 'HTTP 413' in str(exc) or 'HTTP 40' in str(exc) or 'Quota' in type(exc).__name__: break
+                  if 'HTTP 413' in str(exc) or ('HTTP 40' in str(exc) and 'json_validate_failed' not in str(exc)) or 'Quota' in type(exc).__name__: break
                   continue
               for r in out.get('rows',[]):
                   if isinstance(r,list) and len(r)==10 and r[0] in ids and r[1] in ('keep','reject'):
