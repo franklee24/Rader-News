@@ -146,6 +146,7 @@ jobs:
           KEY: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE || secrets.CF_API_TOKEN }}
         run: python scripts/reader_rules.py
       - name: Prepare B Gemini web-review package from the exact same candidate batch
+        id: prepare_b
         run: |
           python scripts/prepare_chatgpt_review.py
           python - <<'PY'
@@ -504,6 +505,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
       - name: Upload A results and B Gemini web-review package for audit/handoff
+        id: review_upload
         if: always()
         uses: actions/upload-artifact@v5
         with:
@@ -517,3 +519,42 @@ jobs:
             data/source_health.json
           if-no-files-found: warn
           retention-days: 7
+      - name: Persist matching handoff and candidate manifest even when A is incomplete
+        if: always() && steps.prepare_b.outcome == 'success' && steps.review_upload.outputs.artifact-id != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git worktree add --detach "$RUNNER_TEMP/handoff-main" origin/main
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          src = Path('data/ai_review')
+          out = Path(os.environ['RUNNER_TEMP'])/'handoff-main/data/ai_review'
+          pack = json.loads((src/'gemini_review_input.json').read_text())
+          ids = [row['id'] for row in pack['items']]
+          assert ids and len(ids) == len(set(ids)) == pack['candidate_count']
+          assert hashlib.sha256('\n'.join(sorted(ids)).encode()).hexdigest()[:20] == pack['batch_id']
+          pointer = out/'handoff_latest.json'
+          prev = json.loads(pointer.read_text()) if pointer.exists() else {}
+          if prev.get('generated_beijing','') >= pack['generated_beijing']:
+              raise SystemExit('Refusing to overwrite same or newer handoff')
+          run = int(os.environ['GITHUB_RUN_ID'])
+          url = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + str(run)
+          a_path = out/'a_results.json'
+          a = json.loads(a_path.read_text()) if a_path.exists() else {}
+          ok = (a.get('batch_id') == pack['batch_id'] and a.get('status') == 'active'
+                and a.get('screened_count') == len(ids) and not a.get('failed_count')
+                and {r['id'] for r in a['items']} == set(ids))
+          meta = dict(schema_version=1,batch_id=pack['batch_id'],candidate_count=len(ids),
+                      generated_beijing=pack['generated_beijing'],source_run_id=run,
+                      source_run_url=url,handoff_artifact_url=url+'/artifacts',
+                      a_status='active' if ok else 'unavailable',
+                      a_note='' if ok else 'No complete published A review for this batch')
+          pointer.write_text(json.dumps(meta,indent=2)+'\n')
+          (out/'chatgpt_review_manifest.json').write_text(json.dumps(dict(meta,candidate_ids=ids),indent=2)+'\n')
+          PY
+          cd "$RUNNER_TEMP/handoff-main"
+          git add data/ai_review/{handoff_latest,chatgpt_review_manifest}.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'data: synchronize review artifact and manifest'
+          git push origin HEAD:main
