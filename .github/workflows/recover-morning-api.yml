@@ -1,0 +1,68 @@
+name: Recover morning API decisions
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/recover-morning-api.yml]
+permissions:
+  actions: read
+  contents: read
+concurrency: recover-morning-api
+jobs:
+  recover:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50687261677
+          artifact-ids: 17391851735
+          merge-multiple: true
+          path: input
+      - name: Complete only failed decisions using Groq
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          AI_MIN_REQUEST_INTERVAL: '7'
+          AI_MAX_REQUESTS_PER_RUN: '58'
+          PYTHONPATH: scripts
+        run: |
+          python -u - <<'PY'
+          import json,pathlib,os,re
+          from ai_client import chat_json,_model
+          from pathlib import Path
+          assert os.getenv('GROQ_API_KEY'), 'Missing Groq configuration'
+          base=next(Path('input').rglob('a_results.json')).parent
+          a=json.loads((base/'a_results.json').read_text())
+          assert a['batch_id']=='e91e5d0c70e32476da74' and len(a['items'])==3063
+          prompt=(base/'gemini_review_prompt.md').read_text().split('交付一个可下载')[0]
+          prompt+='\n仅处理本次传入的行。输出JSON {"rows":[[原行号整数,"keep或reject",整数分,置信度0至1,"中文分类","完整中文标题","中文筛选理由","中文评分理由","event_key",[]]]}。理由各不超15字。每行均须完整输出。'
+          todo=[i for i,x in enumerate(a['items'],1) if x['decision']=='failed']
+          todo.sort(key=lambda i:not ('2026-12-20T09:00:00+00:00'<a['items'][i-1]['published_at']<='2026-12-20T22:00:00+00:00'))
+          done={}
+          print('Outstanding',len(todo),_model())
+          for j in range(0,len(todo),25):
+              ids=todo[j:j+25]
+              payload=[[i,x['title'],x['source'],x['country'],x['published_at'],x['summary'][:100]] for i in ids for x in [a['items'][i-1]]]
+              try:
+                  out=chat_json(prompt,payload,max_tokens=4200,timeout=55)
+              except Exception as exc:
+                  print(type(exc).__name__,re.findall(r'HTTP [0-9]+',str(exc)))
+                  if 'HTTP 413' in str(exc) or 'HTTP 40' in str(exc) or 'Quota' in type(exc).__name__: break
+                  continue
+              for r in out.get('rows',[]):
+                  if isinstance(r,list) and len(r)==10 and r[0] in ids and r[1] in ('keep','reject'):
+                      done[r[0]]=r
+              Path('recovery.json').write_text(json.dumps(dict(batch_id=a['batch_id'],provider='Groq',model=_model(),rows=list(done.values())),ensure_ascii=False))
+              print('Received',len(done))
+          assert len(done)==len(todo)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: morning-api-recovery
+          path: recovery.json
+          retention-days: 3
