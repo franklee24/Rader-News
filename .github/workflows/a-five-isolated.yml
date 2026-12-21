@@ -69,7 +69,7 @@ jobs:
           if P=='OpenRouter':
               available=[x['id'] for x in request(url+'/models')['data'] if x['id'].endswith(':free') and 'text' in x['architecture']['output_modalities'] and all(float(x['pricing'][k])==0 for k in ('prompt','completion'))]
               print('CHECK available',available[:18])
-              model=next((x for x in available if any(k in x for k in ['llama-3.3','gemma-3-27b','gpt-oss-120b','nvidia/nemotron-3.5-super','prime-intellect/intellect-4'])), None)
+              model=next((x for x in ['nvidia/nemotron-3.5-super-vl:free','liquid/lfm-3-1.7b:free'] if x in available),None)
               if not model:raise SystemExit('CHECK no approved free model')
           import hashlib,collections
           from pathlib import Path
@@ -102,7 +102,7 @@ jobs:
                           keys='id keep score confidence title screen reason event'.split()
                           schema={'type':'object','properties':{'rows':{'type':'array','minItems':len(nums),'maxItems':len(nums),'items':{'type':'object','properties':{k:{'type':v} for k,v in zip(keys,['integer','integer','integer','number']+['string']*4)},'required':keys,'additionalProperties':False}}},'required':['rows'],'additionalProperties':False}
                           payload.update(response_format={'type':'json_schema','json_schema':{'name':'news','schema':schema,'strict':True}},chat_template_kwargs={'enable_thinking':False})
-                      else:payload.update(reasoning={'effort':'low'},max_tokens=7500)
+                      else:payload.update(reasoning={'enabled':False},max_tokens=3500,response_format={'type':'json_object'})
                   g=request(url+'/chat/completions',payload)
                   s=g['choices'][0]['message']['content'] or ''
                   model=g.get('model') or model
@@ -139,7 +139,7 @@ jobs:
           assert a['batch_id']=='e91e5d0c70e32476da74'
           rows=a['items']
           cache={i+1:x for i,x in enumerate(rows) if x['decision'] in ('keep','reject')}
-          todo=[i for i in range(1,3064) if i not in cache][180:200]
+          todo=[i for i in range(1,3064) if i not in cache][210:230]
           caps={'Google':6,'NVIDIA':4,'Groq':4,'OpenRouter':2,'Cloudflare':4}
           def call(arg):
            p,ids=arg
