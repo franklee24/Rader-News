@@ -21,6 +21,7 @@ jobs:
           path: archive
       - name: Disjoint batches and failover
         env:
+          Google: ${{ secrets.GEMINI_API_KEY }}
           NVIDIA: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
           Groq: ${{ secrets.GROQ }}
           OpenRouter: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
@@ -91,13 +92,13 @@ jobs:
                   if P=='Groq':
                       payload.update(reasoning_effort='low',response_format={'type':'json_object'})
                       payload['messages'][0]['content']='改为返回单个JSON对象，只有rows键，值是下面要求的对象数组。\n'+q
-                  if P=='OpenRouter':payload.update(provider={'max_price':{'prompt':0,'completion':0}})
-                  if P=='NVIDIA':payload.update(chat_template_kwargs={'enable_thinking':False})
+                  if P=='OpenRouter':assert model.endswith(':free')
+                  if P=='NVIDIA':payload.update(chat_template_kwargs={'enable_thinking':False},response_format={'type':'json_object'});payload['messages'][0]['content']+=' 最终请用JSON对象封装：{"rows":[各条对象]}，不要返回空对象。'
                   g=request(url+'/chat/completions',payload)
                   s=g['choices'][0]['message']['content'] or ''
                   u1=g.get('usage',{})
                   tokens=[u1.get('prompt_tokens'),u1.get('total_tokens'),u1.get('cost')]
-              print('BUDGET',P,tokens)
+              print('BUDGET',P,model,tokens)
               rows=[[v.get(k) for k in 'id keep score confidence title screen reason event'.split()] for v in (lambda z:z.get('rows',[]) if isinstance(z,dict) else z)(json.loads(s.strip().removeprefix('```json').removesuffix('```')))]
               counts=collections.Counter(int(x[0]) for x in rows if type(x)==list and x and str(x[0]).isdigit())
               print('CHECK format',len(rows),dict(collections.Counter(len(r) for r in rows if isinstance(r,list))))
@@ -128,8 +129,8 @@ jobs:
           assert a['batch_id']=='e91e5d0c70e32476da74'
           rows=a['items']
           cache={i+1:x for i,x in enumerate(rows) if x['decision'] in ('keep','reject')}
-          todo=[i for i in range(1,3064) if i not in cache][:40]
-          caps={'NVIDIA':16,'Groq':8,'OpenRouter':8,'Cloudflare':8}
+          todo=[i for i in range(1,3064) if i not in cache][60:108]
+          caps={'Google':16,'NVIDIA':12,'Groq':6,'OpenRouter':6,'Cloudflare':8}
           def call(arg):
            p,ids=arg
            env=dict(PATH=os.environ['PATH'],PYTHONPATH='scripts',PROVIDER=p,KEY=os.getenv(p,''),IDS=json.dumps(ids),ACCOUNT=os.getenv('ACCOUNT','') if p=='Cloudflare' else '')
@@ -140,12 +141,12 @@ jobs:
            assert set(data)<=set(ids) and all(v['id']==rows[k-1]['id'] for k,v in data.items())
            print(p,'input',len(ids),'valid',len(data),[l[:260] for l in (run.stdout+run.stderr).splitlines() if l.startswith(('BUDGET','CHECK'))])
            return p,data
-          print('Google: reused verified API decisions',len(cache),'new calls 0, quota reserved')
+          print('Google: reused verified API decisions',len(cache),'separate live validation follows')
           done={}
           for turn in range(3):
            pending=[i for i in todo if i not in done]
            tasks=[]
-           for p,n in caps.items():
+           for p,n in sorted(caps.items(),key=lambda e:-e[1]):
             if pending:tasks.append((p,pending[:n]));pending=pending[n:]
            if not tasks:break
            with cf.ThreadPoolExecutor(4) as pool:
@@ -153,9 +154,10 @@ jobs:
              assert not done.keys()&data.keys()
              done.update(data)
              if not data:caps.pop(p)
+             else:caps[p]=len(data)
            (out/'merged.json').write_text(json.dumps(done,ensure_ascii=False))
           print('UNIQUE',len(done),'of',len(todo),'TOTAL',len(cache)+len(done),'of',len(rows))
-          assert len(done)==len(todo) and len(caps)==4
+          assert len(done)==len(todo) and len(caps)==5
           
           PY
       - uses: actions/upload-artifact@v4
