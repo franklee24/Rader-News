@@ -251,40 +251,50 @@ def main():
         pending = [e for e in retry_rows if event_key(e) not in decisions]
 
     # Never spend more of the exhausted primary reservation. Complete only
-    # missing rows with the separately configured free Groq provider, bounded
+    # missing rows with separately configured alternative providers, bounded
     # by its own per-run request counter. Existing decisions are immutable.
     pending = [e for e in events if event_key(e) not in decisions]
-    fallback_key = os.getenv("RADAR_GROQ_FALLBACK_KEY")
-    if pending and fallback_key:
+    alternatives = [
+        ("NVIDIA", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"), "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b", 36, 24),
+        ("OpenRouter", os.getenv("RADAR_OPENROUTER_FALLBACK_KEY"), "https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free", 22, 16),
+        ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY"), "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", 60, 18),
+    ]
+    if pending and any(p[1] for p in alternatives):
         primary_errors = errors[:]
         errors = []
-        fatal_provider_error = None
         saved_env = {k:os.environ.get(k) for k in ("AI_API_KEY","AI_API_BASE_URL","AI_MODEL","GROQ_API_KEY","GEMINI_API_KEY","GEMINI_MODEL","AI_REQUEST_BUDGET_FILE","AI_MAX_REQUESTS_PER_RUN")}
         try:
-            for k in ("AI_API_KEY","AI_API_BASE_URL","GEMINI_API_KEY","GEMINI_MODEL"):
-                os.environ.pop(k,None)
-            os.environ["GROQ_API_KEY"] = fallback_key
-            os.environ["AI_MODEL"] = "openai/gpt-oss-120b"
-            os.environ["AI_MAX_REQUESTS_PER_RUN"] = "60"
-            budget_path = Path("/tmp/radar-groq-recovery-budget.json")
-            budget_path.write_text(json.dumps({"count":0}))
-            os.environ["AI_REQUEST_BUDGET_FILE"] = str(budget_path)
-            provider_name,provider_model = "Groq",_model()
-            print("AI_FALLBACK_START",len(pending),"provider",provider_name)
-            for depth,width in enumerate((18,9,4)):
+            for provider, key, url, model, cap, batch_width in alternatives:
                 pending = [e for e in events if event_key(e) not in decisions]
-                if not pending or fatal_provider_error: break
-                retry_rows = []
-                provider_failures = 0
-                for start in range(0,len(pending),width):
-                    before=len(errors)
-                    process_batch(pending[start:start+width],depth)
-                    if fatal_provider_error: break
-                    if any("AI provider HTTP " in m or "AI provider network error:" in m for m in errors[before:]):
-                        provider_failures+=1
-                        if provider_failures>=3: break
-                    else: provider_failures=0
-                if provider_failures>=3: break
+                if not pending: break
+                if not key: continue
+                if provider=="OpenRouter" and not model.endswith(":free"): continue
+                fatal_provider_error = None
+                for k in ("GROQ_API_KEY","GEMINI_API_KEY","GEMINI_MODEL"):
+                    os.environ.pop(k,None)
+                os.environ["AI_API_KEY"] = key
+                os.environ["AI_API_BASE_URL"] = url
+                os.environ["AI_MODEL"] = model
+                os.environ["AI_MAX_REQUESTS_PER_RUN"] = str(cap)
+                budget_path = Path("/tmp/radar-"+provider.lower()+"-recovery-budget.json")
+                budget_path.write_text(json.dumps({"count":0}))
+                os.environ["AI_REQUEST_BUDGET_FILE"] = str(budget_path)
+                provider_name,provider_model = provider,_model()
+                print("AI_FALLBACK_START",len(pending),"provider",provider_name)
+                for depth,width in enumerate((batch_width,max(4,batch_width//2))):
+                    pending = [e for e in events if event_key(e) not in decisions]
+                    if not pending or fatal_provider_error: break
+                    retry_rows = []
+                    provider_failures = 0
+                    for start in range(0,len(pending),width):
+                        before=len(errors)
+                        process_batch(pending[start:start+width],depth)
+                        if fatal_provider_error: break
+                        if any("AI provider HTTP " in m or "AI provider network error:" in m for m in errors[before:]):
+                            provider_failures+=1
+                            if provider_failures>=3: break
+                        else: provider_failures=0
+                    if provider_failures>=3: break
         finally:
             for k,v in saved_env.items():
                 if v is None: os.environ.pop(k,None)
