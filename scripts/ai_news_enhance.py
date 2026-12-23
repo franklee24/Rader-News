@@ -7,7 +7,7 @@ import time
 import re
 import unicodedata
 from pathlib import Path
-from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetExceeded
+from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetExceeded, _model
 
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
@@ -127,9 +127,12 @@ def main():
         DAILY.write_text(json.dumps(d, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
         raise SystemExit("AI PIPELINE BLOCKED: configure GEMINI_API_KEY or AI_API_KEY and model; no AI success claimed")
 
-    system = shared + "\n" + OUTPUT
+    system = shared + "\n" + OUTPUT + "\nKeep both specific Chinese reasons concise (up to 25 Chinese characters each); return every complete row and full translated headline."
     decisions = {}
     errors = []
+    provider_name = "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API"
+    provider_model = _model()
+    primary_errors = []
     fatal_provider_error = None
 
     previous = Path('/tmp/previous_edition.json')
@@ -172,7 +175,8 @@ def main():
                         raise ValueError("confidence below configured minimum")
                     decisions[key] = {"accepted":x["accepted"], "score":score, "confidence":round(confidence,2),
                         "reason_zh":reason[:120], "screening_reason_zh":screen_reason[:120],
-                        "event_key":str(x.get("event_key") or key)[:100], "translation_zh":translation}
+                        "event_key":str(x.get("event_key") or key)[:100], "translation_zh":translation,
+                        "provider":provider_name,"model":provider_model}
                 except (ValueError, TypeError) as exc:
                     missing.append((e, str(exc)))
             if missing:
@@ -245,6 +249,50 @@ def main():
                 break
 
         pending = [e for e in retry_rows if event_key(e) not in decisions]
+
+    # Never spend more of the exhausted primary reservation. Complete only
+    # missing rows with the separately configured free Groq provider, bounded
+    # by its own per-run request counter. Existing decisions are immutable.
+    pending = [e for e in events if event_key(e) not in decisions]
+    fallback_key = os.getenv("RADAR_GROQ_FALLBACK_KEY")
+    if pending and fallback_key:
+        primary_errors = errors[:]
+        errors = []
+        fatal_provider_error = None
+        saved_env = {k:os.environ.get(k) for k in ("AI_API_KEY","AI_API_BASE_URL","AI_MODEL","GROQ_API_KEY","GEMINI_API_KEY","GEMINI_MODEL","AI_REQUEST_BUDGET_FILE","AI_MAX_REQUESTS_PER_RUN")}
+        try:
+            for k in ("AI_API_KEY","AI_API_BASE_URL","GEMINI_API_KEY","GEMINI_MODEL"):
+                os.environ.pop(k,None)
+            os.environ["GROQ_API_KEY"] = fallback_key
+            os.environ["AI_MODEL"] = "openai/gpt-oss-120b"
+            os.environ["AI_MAX_REQUESTS_PER_RUN"] = "60"
+            budget_path = Path("/tmp/radar-groq-recovery-budget.json")
+            budget_path.write_text(json.dumps({"count":0}))
+            os.environ["AI_REQUEST_BUDGET_FILE"] = str(budget_path)
+            provider_name,provider_model = "Groq",_model()
+            print("AI_FALLBACK_START",len(pending),"provider",provider_name)
+            for depth,width in enumerate((18,9,4)):
+                pending = [e for e in events if event_key(e) not in decisions]
+                if not pending or fatal_provider_error: break
+                retry_rows = []
+                provider_failures = 0
+                for start in range(0,len(pending),width):
+                    before=len(errors)
+                    process_batch(pending[start:start+width],depth)
+                    if fatal_provider_error: break
+                    if any("AI provider HTTP " in m or "AI provider network error:" in m for m in errors[before:]):
+                        provider_failures+=1
+                        if provider_failures>=3: break
+                    else: provider_failures=0
+                if provider_failures>=3: break
+        finally:
+            for k,v in saved_env.items():
+                if v is None: os.environ.pop(k,None)
+                else: os.environ[k]=v
+        if all(event_key(e) in decisions for e in events):
+            errors = []
+        else:
+            errors = primary_errors + errors
 
     # Keep all original candidates for the audit, not for display. A partial run stays blocked.
     scored = screened = translated = 0
@@ -349,8 +397,8 @@ def main():
     missing = [event_key(e) for e in final_events if event_key(e) not in decisions or
         (decisions[event_key(e)]["accepted"] and not isinstance(e.get("ai_assessment"),dict))]
     status = "active" if not errors and not missing and not unprocessed_ids and screened == len(events) else "partial"
-    d["ai_editorial"] = {"status":status, "provider":"configured AI client",
-        "model":os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
+    d["ai_editorial"] = {"status":status, "provider":" / ".join(sorted({x["provider"] for x in decisions.values()})),
+        "model":"per-item",
         "rule_pool":rules.get("name"), "candidate_count":len(events), "screened_count":screened,
         "scored_count":scored, "translated_count":translated, "rejected_count":removed,
         "failed_items":max(len(errors), len(unprocessed_ids)), "unprocessed_items":len(unprocessed_ids), "errors":errors[:20],
@@ -381,8 +429,8 @@ def main():
             "reason_zh": decision.get("reason_zh", "") if decision else "",
             "event_key": decision.get("event_key", key) if decision else key,
             "provenance": {
-                "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
-                "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
+                "provider": (decision or {}).get("provider", "not_completed"),
+                "model": (decision or {}).get("model", "not_completed"),
                 "rule_pool": rules.get("name"),
                 "screening": bool(decision),
                 "scoring": bool(decision and decision.get("accepted")),
@@ -399,8 +447,10 @@ def main():
         "status": status, "generated_beijing": d.get("generated_beijing") or d.get("generated_at") or "",
         "candidate_count": len(events), "screened_count": screened, "scored_count": scored,
         "translated_count": translated, "failed_count": len(unprocessed_ids),
-        "provider": "Gemini API" if os.getenv("GEMINI_API_KEY") and not os.getenv("AI_API_KEY") else "configured AI API",
-        "model": os.getenv("AI_MODEL") or os.getenv("GEMINI_MODEL") or "provider-default",
+        "provider": " / ".join(sorted({x["provider"] for x in decisions.values()})),
+        "model": "per-item",
+        "primary_errors": primary_errors[:20],
+        "provider_counts": {p:sum(x["provider"]==p for x in decisions.values()) for p in {x["provider"] for x in decisions.values()}},
         "items": result_items,
         "errors": errors[:20],
         "unprocessed_items": len(unprocessed_ids),
