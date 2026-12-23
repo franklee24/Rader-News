@@ -1,0 +1,150 @@
+name: Recover incomplete 23 Dec A edition
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/recover-dec23-a.yml]
+permissions:
+  contents: write
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: radar-dec23-a-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51184043389
+          artifact-ids: 17602346022
+          merge-multiple: true
+          path: input
+      - name: Recover only missing API decisions
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ }}
+          AI_MODEL: openai/gpt-oss-120b
+          AI_MIN_REQUEST_INTERVAL: '12'
+          AI_MAX_REQUESTS_PER_RUN: '60'
+          PYTHONPATH: scripts
+        run: |
+          set -e
+          test -n "$GROQ_API_KEY"
+          # Low reasoning and concise item-specific reasons limit free-tier token use.
+          sed -i '/"temperature": 0,/a\        "reasoning_effort": "low",' scripts/ai_client.py
+          python -u - <<'PY'
+          import json, pathlib, hashlib, os
+          from ai_client import chat_json, _model, AIQuotaExhausted, AIRequestBudgetExceeded
+          from ai_news_enhance import usable_translation, is_foreign_title
+          from editorial_policy import policy, fingerprint, MIN_CONFIDENCE
+          from gemini_sheet import freshness
+          import apply_chatgpt_review as renderer
+          P=pathlib.Path
+          root=next(P('input').rglob('a_results.json')).parent
+          a=json.loads((root/'a_results.json').read_text())
+          inp=json.loads((root/'gemini_review_input.json').read_text())
+          rows={x['id']:x for x in inp['items']}
+          assert a['batch_id']==inp['batch_id']=='048e19e2fd4ef548399e'
+          assert len(rows)==len(a['items'])==2599 and set(rows)=={x['id'] for x in a['items']}
+          original={x['id']:x for x in a['items']}
+          todo=[x['id'] for x in a['items'] if x['decision']=='failed']
+          assert len(todo)==753
+          shared=policy(inp['meta'].get('reader_guidance'))
+          prompt=shared+'\n只处理本次传入的新闻。返回 JSON 对象 {"rows":[[id,accepted布尔值,score整数,confidence数值,screening_reason_zh,reason_zh,event_key,translation_zh]]}。每行保留精确id。两项理由各不超过20中文字，但必须具体，标题完整翻译。'
+          recovered={}
+          def save():
+              P('recovery.json').write_text(json.dumps({'batch_id':a['batch_id'],'provider':'Groq','model':_model(),'rows':list(recovered.values())},ensure_ascii=False))
+          for width in (22,12,6):
+              pending=[k for k in todo if k not in recovered]
+              for j in range(0,len(pending),width):
+                  ids=pending[j:j+width]
+                  payload=[{**{f:rows[k][f] for f in ('id','title','summary','source','country','published_at','section')},'time_check':freshness(rows[k],inp['generated_beijing'])} for k in ids]
+                  try:
+                      out=chat_json(prompt,payload,max_tokens=6500,timeout=60)
+                  except (AIQuotaExhausted,AIRequestBudgetExceeded):
+                      save()
+                      raise SystemExit('Free provider budget reached; incomplete audit preserved, no publish')
+                  except Exception as exc:
+                      print('Provider batch failure:',type(exc).__name__)
+                      continue
+                  for r in out.get('rows',[]):
+                      if not isinstance(r,list) or len(r)!=8 or r[0] not in ids: continue
+                      k,accepted,score,conf,sreason,reason,key,tr=r
+                      if not isinstance(accepted,bool) or not isinstance(score,int) or not 0<=score<=100 or not isinstance(conf,(int,float)) or not 0<=conf<=1: continue
+                      if not all(isinstance(v,str) and v.strip() for v in (sreason,reason,key,tr)): continue
+                      if is_foreign_title(rows[k]['title']) and not usable_translation(rows[k]['title'],tr): continue
+                      if accepted and (conf<MIN_CONFIDENCE or freshness(rows[k],inp['generated_beijing'])!='eligible'): continue
+                      recovered[k]=dict(original[k],decision='keep' if accepted else 'reject',score=score,confidence=conf,screening_reason_zh=sreason,reason_zh=reason,event_key=key,title_zh=tr,provenance={'provider':'Groq','model':_model(),'screening':True,'scoring':True,'translation':True,'method':'live_api_response'})
+                  save()
+                  print('Recovered',len(recovered),'of',len(todo),flush=True)
+              if len(recovered)==len(todo): break
+          assert len(recovered)==len(todo),'Incomplete recovery: no publication'
+          combined=[recovered.get(x['id'],x) for x in a['items']]
+          assert set(x['id'] for x in combined)==set(rows)
+          assert all(x['decision'] in ('keep','reject') and x['score'] is not None for x in combined)
+          for x in combined:
+              raw=rows[x['id']]
+              for key in ('tier','section','country','category','source','url','title','published_at','summary'):
+                  x[key]=raw.get(key,x.get(key,''))
+              x['category_zh']=x.get('category') or '新闻'
+              x['facts_to_verify']=[]
+          counts={}
+          for x in combined:
+              p=x['provenance']['provider'];counts[p]=counts.get(p,0)+1
+          a.update(items=combined,status='active',screened_count=len(combined),scored_count=len(combined),accepted_count=sum(x['decision']=='keep' for x in combined),rejected_count=sum(x['decision']=='reject' for x in combined),translated_count=sum(is_foreign_title(x['title']) and usable_translation(x['title'],x['title_zh']) for x in combined),failed_count=0,failed_items=0,unprocessed_items=0,unprocessed_candidate_ids=[],errors=[],provider='Gemini API / Groq',model='per-item',provider_counts=counts,source_run_id=51184043389,recovery_run_ids=[int(os.environ['GITHUB_RUN_ID'])],policy_sha256=fingerprint(shared))
+          # Reuse shared edition ranking and deduplication, while retaining API provenance.
+          orig=renderer.make_event
+          def make_api_event(x):
+              e=orig(x)
+              e.pop('manual_review_provenance',None)
+              e['ai_assessment']['proposed_score']=x['score']
+              e['ai_screening']['rule_pool']='Radar-News Rule Pool'
+              e['importance_model']='Rule-pool AI scoring'
+              e['translation_model']='AI rule-pool translation' if is_foreign_title(x['title']) else 'not_required'
+              e['api_review_provenance']=x['provenance']
+              return e
+          renderer.make_event=make_api_event
+          edition=renderer.make_daily(inp,combined)
+          partial=json.loads(next(P('input').rglob('daily.json')).read_text())
+          partial.update(edition)
+          partial.update(version='A-API',source_mode='API',ai_editorial={k:v for k,v in a.items() if k!='items'},importance_model={'version':'Rule-pool AI','principle':'Independent API screening, scoring and translation'},policy_sha256=fingerprint(shared))
+          daily=P('data/daily.json')
+          assert json.loads(daily.read_text())['generated_beijing']<a['generated_beijing'],'A newer or same edition is already published'
+          def write(path,obj): P(path).write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
+          write('data/ai_review/a_results.json',a)
+          write(daily,partial)
+          b=json.loads(P('data/ai_review/b_results.json').read_text())
+          write('data/ab_comparison.json',renderer.make_comparison(P('data/ai_review/a_results.json'),b))
+          print('Recovered complete API batch',len(combined),counts)
+          PY
+          python scripts/validate_ai_pipeline.py
+      - name: Preserve recovery audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dec23-api-recovery
+          path: recovery.json
+          if-no-files-found: ignore
+      - name: Commit verified edition
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily.json data/ai_review/a_results.json data/ab_comparison.json
+          git commit -m "Recover December 23 API edition from original complete batch"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - run: sleep 15
+      - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
