@@ -123,6 +123,12 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
     }
     if _base_url().startswith("https://api.groq.com/") and _model().startswith("openai/gpt-oss-"):
         body["reasoning_effort"] = "low"
+    if _base_url().startswith("https://integrate.api.nvidia.com/"):
+        body["chat_template_kwargs"] = {"enable_thinking": False}
+    if _base_url().startswith("https://openrouter.ai/"):
+        if not _model().endswith(":free"):
+            raise AIRequestBudgetExceeded("Only explicitly free OpenRouter models are allowed")
+        body["reasoning"] = {"enabled": False}
     req = urllib.request.Request(
         _base_url() + "/chat/completions",
         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
