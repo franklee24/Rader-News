@@ -25,18 +25,22 @@ jobs:
           artifact-ids: 17602346022
           merge-multiple: true
           path: input
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51249492588
+          artifact-ids: 17627617197
+          merge-multiple: true
+          path: recovered-prior
       - name: Recover only missing API decisions
         env:
-          GROQ_API_KEY: ${{ secrets.GROQ }}
-          AI_MODEL: openai/gpt-oss-120b
-          AI_MIN_REQUEST_INTERVAL: '12'
-          AI_MAX_REQUESTS_PER_RUN: '60'
+          NVIDIA_KEY: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
+          OPENROUTER_KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_KEY: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE || secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID || secrets.CLOUDFLARE_ID || secrets.ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNTID || vars.CLOUDFLARE_ACCOUNT_ID }}
           PYTHONPATH: scripts
         run: |
           set -e
-          test -n "$GROQ_API_KEY"
-          # Low reasoning and concise item-specific reasons limit free-tier token use.
-          sed -i '/"temperature": 0,/a\        "reasoning_effort": "low",' scripts/ai_client.py
           python -u - <<'PY'
           import json, pathlib, hashlib, os
           from ai_client import chat_json, _model, AIQuotaExhausted, AIRequestBudgetExceeded
@@ -56,33 +60,87 @@ jobs:
           assert len(todo)==753
           shared=policy(inp['meta'].get('reader_guidance'))
           prompt=shared+'\n只处理本次传入的新闻。返回 JSON 对象 {"rows":[[id,accepted布尔值,score整数,confidence数值,screening_reason_zh,reason_zh,event_key,translation_zh]]}。每行保留精确id。两项理由各不超过20中文字，但必须具体，标题完整翻译。'
-          recovered={}
+          from concurrent.futures import ThreadPoolExecutor
+          import urllib.request as req, urllib.error, re, time
+          prior=json.loads(next(P('recovered-prior').rglob('recovery.json')).read_text())
+          assert prior['batch_id']==a['batch_id']
+          recovered={x['id']:x for x in prior['rows']}
+          assert set(recovered)<=set(todo)
           def save():
-              P('recovery.json').write_text(json.dumps({'batch_id':a['batch_id'],'provider':'Groq','model':_model(),'rows':list(recovered.values())},ensure_ascii=False))
-          for width in (22,12,6):
-              pending=[k for k in todo if k not in recovered]
-              for j in range(0,len(pending),width):
-                  ids=pending[j:j+width]
-                  payload=[{**{f:rows[k][f] for f in ('id','title','summary','source','country','published_at','section')},'time_check':freshness(rows[k],inp['generated_beijing'])} for k in ids]
+              P('recovery.json').write_text(json.dumps({'batch_id':a['batch_id'],'rows':list(recovered.values())},ensure_ascii=False))
+          providers={
+            'NVIDIA': ('https://integrate.api.nvidia.com/v1','nvidia/nemotron-3.5-super-vl-120b-a12b',os.getenv('NVIDIA_KEY',''),24,36),
+            'OpenRouter': ('https://openrouter.ai/api/v1','nvidia/nemotron-3-ultra-550b-a55b:free',os.getenv('OPENROUTER_KEY',''),16,22),
+            'Cloudflare': ('https://api.cloudflare.com/client/v4/accounts/'+os.getenv('CLOUDFLARE_ACCOUNT','')+'/ai/v1','@cf/openai/gpt-oss-20b',os.getenv('CLOUDFLARE_KEY',''),12,20)
+          }
+          if not re.fullmatch('[0-9a-fA-F]{32}',os.getenv('CLOUDFLARE_ACCOUNT','')): providers.pop('Cloudflare')
+          providers={p:v for p,v in providers.items() if v[2]}
+          # Verify the chosen OpenRouter model is currently free before sending content.
+          if 'OpenRouter' in providers:
+              try:
+                  url,model,key,width,cap=providers['OpenRouter']
+                  q=req.Request(url+'/models',headers={'Authorization':'Bearer '+key})
+                  with req.urlopen(q,timeout=15) as res: models=json.load(res)['data']
+                  free={v['id'] for v in models if v['id'].endswith(':free') and all(float(v['pricing'][k])==0 for k in ('prompt','completion'))}
+                  model=next((v for v in (model,'nvidia/nemotron-3.5-super-vl:free','liquid/lfm-3-1.7b:free') if v in free),None)
+                  if model: providers['OpenRouter']=(url,model,key,width,cap)
+                  else: providers.pop('OpenRouter')
+              except Exception: providers.pop('OpenRouter')
+          attempts={p:0 for p in providers}
+          def infer(p,ids):
+              url,model,key,width,cap=providers[p]
+              # Numeric row identifiers are validated against the original stable IDs.
+              payload=[{**{f:rows[k][f] for f in ('title','summary','source','country','published_at','section')},'id':i,'time_check':freshness(rows[k],inp['generated_beijing'])} for i,k in enumerate(ids,1)]
+              fields={'id':{'type':'integer'},'keep':{'type':'integer'},'score':{'type':'integer'},'confidence':{'type':'number'},**{k:{'type':'string'} for k in ('title','screen','reason','event')}}
+              schema={'type':'object','properties':{'rows':{'type':'array','minItems':len(ids),'maxItems':len(ids),'items':{'type':'object','properties':fields,'required':list(fields),'additionalProperties':False}}},'required':['rows'],'additionalProperties':False}
+              message=shared+'\n只处理本批条目。输出 JSON 对象，rows数组中每条包含 id原行号整数,keep整数1或0,score整数0至100,confidence数值,title完整中文译题,screen中文筛选理由,reason中文评分理由,event事件键。两项理由各不超过20中文字。拒绝也需评分翻译。'
+              body={'model':model,'messages':[{'role':'system','content':message},{'role':'user','content':json.dumps(payload,ensure_ascii=False)}],'max_tokens':6000,'temperature':0.2,'response_format':{'type':'json_object'}}
+              if p=='NVIDIA':body.update(response_format={'type':'json_schema','json_schema':{'name':'news','schema':schema,'strict':True}},chat_template_kwargs={'enable_thinking':False})
+              if p=='OpenRouter':body.update(reasoning={'enabled':False})
+              try:
+                  q=req.Request(url+'/chat/completions',data=json.dumps(body).encode(),headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'})
+                  with req.urlopen(q,timeout=85) as res: data=json.load(res)
+                  msg=data['choices'][0]['message']['content'].strip()
+                  if msg.startswith('```'):msg=msg.removeprefix('```json').removeprefix('```').removesuffix('```').strip()
+                  result=json.loads(msg).get('rows',[])
+              except urllib.error.HTTPError as exc:
+                  print(p,'HTTP',exc.code,flush=True)
+                  return p,{},exc.code in (400,401,402,403,404,429)
+              except Exception as exc:
+                  print(p,type(exc).__name__,flush=True)
+                  return p,{},False
+              got={}
+              for r in result:
                   try:
-                      out=chat_json(prompt,payload,max_tokens=6500,timeout=60)
-                  except (AIQuotaExhausted,AIRequestBudgetExceeded):
-                      save()
-                      raise SystemExit('Free provider budget reached; incomplete audit preserved, no publish')
-                  except Exception as exc:
-                      print('Provider batch failure:',type(exc).__name__)
-                      continue
-                  for r in out.get('rows',[]):
-                      if not isinstance(r,list) or len(r)!=8 or r[0] not in ids: continue
-                      k,accepted,score,conf,sreason,reason,key,tr=r
-                      if not isinstance(accepted,bool) or not isinstance(score,int) or not 0<=score<=100 or not isinstance(conf,(int,float)) or not 0<=conf<=1: continue
-                      if not all(isinstance(v,str) and v.strip() for v in (sreason,reason,key,tr)): continue
-                      if is_foreign_title(rows[k]['title']) and not usable_translation(rows[k]['title'],tr): continue
-                      if accepted and (conf<MIN_CONFIDENCE or freshness(rows[k],inp['generated_beijing'])!='eligible'): continue
-                      recovered[k]=dict(original[k],decision='keep' if accepted else 'reject',score=score,confidence=conf,screening_reason_zh=sreason,reason_zh=reason,event_key=key,title_zh=tr,provenance={'provider':'Groq','model':_model(),'screening':True,'scoring':True,'translation':True,'method':'live_api_response'})
+                      i=r['id']; assert type(i)==int and 1<=i<=len(ids)
+                      k=ids[i-1]; accepted=r['keep']; score=r['score']; conf=r['confidence']
+                      assert accepted in (0,1) and type(score)==int and 0<=score<=100 and isinstance(conf,(int,float)) and 0<=conf<=1
+                      sr,reason,event,tr=(r[f] for f in ('screen','reason','event','title'))
+                      assert all(isinstance(v,str) and v.strip() for v in (sr,reason,event,tr))
+                      assert not is_foreign_title(rows[k]['title']) or usable_translation(rows[k]['title'],tr)
+                      assert not accepted or (conf>=MIN_CONFIDENCE and freshness(rows[k],inp['generated_beijing'])=='eligible')
+                      got[k]=dict(original[k],decision='keep' if accepted else 'reject',score=score,confidence=conf,screening_reason_zh=sr,reason_zh=reason,event_key=event,title_zh=tr,provenance={'provider':p,'model':data.get('model') or model,'screening':True,'scoring':True,'translation':True,'method':'live_api_response'})
+                  except (AssertionError,KeyError,TypeError,ValueError):continue
+              return p,got,False
+          fail={p:0 for p in providers}
+          with ThreadPoolExecutor(3) as pool:
+              while providers:
+                  pending=[k for k in todo if k not in recovered]
+                  if not pending:break
+                  tasks=[]
+                  for p,(url,model,key,width,cap) in list(providers.items()):
+                      if attempts[p]>=cap:providers.pop(p);continue
+                      if pending:
+                          ids=pending[:width];pending=pending[width:]
+                          tasks.append((p,ids));attempts[p]+=1
+                  if not tasks:break
+                  for p,got,stop in pool.map(lambda t:infer(*t),tasks):
+                      recovered.update(got)
+                      fail[p]=0 if got else fail[p]+1
+                      print(p,'valid',len(got),'total',len(recovered),'of',len(todo),flush=True)
+                      if stop or fail[p]>=3:providers.pop(p,None)
                   save()
-                  print('Recovered',len(recovered),'of',len(todo),flush=True)
-              if len(recovered)==len(todo): break
+                  time.sleep(3)
           assert len(recovered)==len(todo),'Incomplete recovery: no publication'
           combined=[recovered.get(x['id'],x) for x in a['items']]
           assert set(x['id'] for x in combined)==set(rows)
@@ -96,7 +154,7 @@ jobs:
           counts={}
           for x in combined:
               p=x['provenance']['provider'];counts[p]=counts.get(p,0)+1
-          a.update(items=combined,status='active',screened_count=len(combined),scored_count=len(combined),accepted_count=sum(x['decision']=='keep' for x in combined),rejected_count=sum(x['decision']=='reject' for x in combined),translated_count=sum(is_foreign_title(x['title']) and usable_translation(x['title'],x['title_zh']) for x in combined),failed_count=0,failed_items=0,unprocessed_items=0,unprocessed_candidate_ids=[],errors=[],provider='Gemini API / Groq',model='per-item',provider_counts=counts,source_run_id=51184043389,recovery_run_ids=[int(os.environ['GITHUB_RUN_ID'])],policy_sha256=fingerprint(shared))
+          a.update(items=combined,status='active',screened_count=len(combined),scored_count=len(combined),accepted_count=sum(x['decision']=='keep' for x in combined),rejected_count=sum(x['decision']=='reject' for x in combined),translated_count=sum(is_foreign_title(x['title']) and usable_translation(x['title'],x['title_zh']) for x in combined),failed_count=0,failed_items=0,unprocessed_items=0,unprocessed_candidate_ids=[],errors=[],provider=' / '.join(sorted(counts)),model='per-item',provider_counts=counts,source_run_id=51184043389,recovery_run_ids=[int(os.environ['GITHUB_RUN_ID'])],policy_sha256=fingerprint(shared))
           # Reuse shared edition ranking and deduplication, while retaining API provenance.
           orig=renderer.make_event
           def make_api_event(x):
