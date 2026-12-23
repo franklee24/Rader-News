@@ -121,6 +121,8 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
             {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)}
         ]
     }
+    if _base_url().startswith("https://api.groq.com/") and _model().startswith("openai/gpt-oss-"):
+        body["reasoning_effort"] = "low"
     req = urllib.request.Request(
         _base_url() + "/chat/completions",
         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
