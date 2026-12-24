@@ -1,27 +1,19 @@
 {
   "schema_version": 1,
   "quota_timezone": "America/Los_Angeles",
-  "quota_date": "2026-12-23",
+  "quota_date": "2026-12-24",
   "max_attempts_per_quota_day": 120,
-  "reserved_attempts": 120,
+  "reserved_attempts": 60,
   "hard_quota_exhausted": false,
   "blocked_reason": "",
   "reservations": [
     {
-      "reservation_id": "51295604737:1",
-      "run_id": "51295604737",
+      "reservation_id": "51553523490:1",
+      "run_id": "51553523490",
       "run_attempt": 1,
       "event": "workflow_dispatch",
       "reserved_attempts": 60,
-      "reserved_at_utc": "2026-12-23T09:16:33.782562+00:00"
-    },
-    {
-      "reservation_id": "51451006362:1",
-      "run_id": "51451006362",
-      "run_attempt": 1,
-      "event": "workflow_dispatch",
-      "reserved_attempts": 60,
-      "reserved_at_utc": "2026-12-23T22:16:13.562661+00:00"
+      "reserved_at_utc": "2026-12-24T09:16:30.499732+00:00"
     }
   ]
 }
