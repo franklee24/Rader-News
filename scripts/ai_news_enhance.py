@@ -153,7 +153,8 @@ def main():
              "time_check": freshness(source_rows[event_key(e)],d["generated_beijing"])
             } for e in batch]}
         try:
-            result = chat_json(system, payload, max_tokens=min(18000, 1600 + 250 * len(batch)), timeout=60)
+            retry_system = system if depth == 0 else system + "\nRetry: return every requested ID. Translate every foreign headline into natural simplified Chinese, including rejected items. Preserve names and numbers; do not copy the original foreign headline as the translation."
+            result = chat_json(retry_system, payload, max_tokens=min(18000, 1600 + 250 * len(batch)), timeout=60)
             returned = {str(x.get("id")):x for x in result.get("items",[]) if isinstance(x,dict)}
             missing = []
             for e in batch:
@@ -281,7 +282,7 @@ def main():
                 os.environ["AI_REQUEST_BUDGET_FILE"] = str(budget_path)
                 provider_name,provider_model = provider,_model()
                 print("AI_FALLBACK_START",len(pending),"provider",provider_name)
-                for depth,width in enumerate((batch_width,max(4,batch_width//2))):
+                for depth,width in enumerate((batch_width,max(4,batch_width//2),1)):
                     pending = [e for e in events if event_key(e) not in decisions]
                     if not pending or fatal_provider_error: break
                     retry_rows = []
