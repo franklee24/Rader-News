@@ -10,20 +10,25 @@ import html
 import json
 import os
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
-from urllib.parse import urljoin, quote
+from urllib.parse import urljoin, urlparse, quote
 
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG=json.load(open(os.path.join(ROOT,'config/country_tiers.json'),encoding='utf-8'))
+with open(os.path.join(ROOT,'config/country_tiers.json'),encoding='utf-8') as _cfg_file:
+ CONFIG=json.load(_cfg_file)
 OUT=os.path.join(ROOT,'data'); HISTORY=os.path.join(OUT,'history')
 os.makedirs(HISTORY,exist_ok=True)
 DAILY=os.path.join(OUT,'daily.json')
 SOURCE_HEALTH=os.path.join(OUT,'source_health.json')
-UA='LeidaNews/18.0 (+https://github.com/franklee24/Rader-News)'
+UA='Mozilla/5.0 (compatible; LeidaNews/18.0; +https://github.com/franklee24/Rader-News)'
 TIMEOUT=18; WORKERS=8; MIN_TOTAL_EVENTS=40; MIN_TIER1_EVENTS=20
+_GOOGLE_NEWS_LOCK=threading.Lock()
+_GOOGLE_NEWS_LAST_AT=0.0
 
 # 多源直连 RSS：中文媒体与国际媒体一视同仁，由事件覆盖度、媒体权威度和时效共同决定主来源。
 FEEDS=[
@@ -204,10 +209,34 @@ def dateval(s):
   except Exception:return None
 
 def fetch(url):
- try:
-  req=Request(url,headers={'User-Agent':UA,'Accept':'application/rss+xml,application/xml,text/xml,*/*;q=0.8'})
-  with urlopen(req,timeout=TIMEOUT) as r:return r.read(),None
- except Exception as e:return None,str(e)[:160]
+ global _GOOGLE_NEWS_LAST_AT
+ host=(urlparse(url).hostname or '').lower()
+ is_gnews=host.endswith('news.google.com')
+ last_err='fetch failed'
+ for attempt in range(3):
+  if is_gnews:
+   with _GOOGLE_NEWS_LOCK:
+    now_mono=time.monotonic()
+    wait=0.35-(now_mono-_GOOGLE_NEWS_LAST_AT)
+    if wait>0: time.sleep(wait)
+    _GOOGLE_NEWS_LAST_AT=time.monotonic()
+  try:
+   req=Request(url,headers={'User-Agent':UA,'Accept':'application/rss+xml,application/xml,text/xml,*/*;q=0.8'})
+   with urlopen(req,timeout=TIMEOUT) as r:
+    return r.read(),None
+  except HTTPError as e:
+   last_err=f'HTTP Error {e.code}: {e.reason}'[:160]
+   if e.code in (429,500,502,503,504) and attempt<2:
+    time.sleep(1.2*(attempt+1))
+    continue
+   return None,last_err
+  except Exception as e:
+   last_err=str(e)[:160]
+   if attempt<1:
+    time.sleep(0.8)
+    continue
+   return None,last_err
+ return None,last_err
 
 def parse_feed(body,source,feed_country,lang):
  root=ET.fromstring(body); rows=[]

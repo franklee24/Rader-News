@@ -35,9 +35,17 @@ jobs:
             run_id=$(gh run list --repo franklee24/Rader-News --workflow daily.yml --status completed --limit 1 --json databaseId --jq '.[0].databaseId')
           fi
           test -n "$run_id" && test "$run_id" != "null"
+          count=$(gh api "repos/franklee24/Rader-News/actions/runs/$run_id/artifacts" --jq "[.artifacts[] | select(.name == \"radar-ab-review-$run_id\" and .expired == false)] | length" || echo "0")
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
-          echo "Publishing handoff for production run $run_id"
+          if [ "${count:-0}" -gt 0 ]; then
+            echo "has_artifact=true" >> "$GITHUB_OUTPUT"
+            echo "Publishing handoff for production run $run_id"
+          else
+            echo "has_artifact=false" >> "$GITHUB_OUTPUT"
+            echo "Run $run_id produced no radar-ab-review artifact (likely skipped duplicate slot); exiting cleanly."
+          fi
       - name: Download exact production-run artifact
+        if: steps.source.outputs.has_artifact == 'true'
         uses: actions/download-artifact@v4
         with:
           name: radar-ab-review-${{ steps.source.outputs.run_id }}
@@ -45,6 +53,7 @@ jobs:
           github-token: ${{ github.token }}
           path: handoff
       - name: Validate and persist compact manifest plus A results
+        if: steps.source.outputs.has_artifact == 'true'
         env:
           SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
         run: |
@@ -141,6 +150,7 @@ jobs:
             batch_id,len(ids),a_status,manifest["source_run_id"]))
           PY
       - name: Commit current batch manifest and auditable A output
+        if: steps.source.outputs.has_artifact == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

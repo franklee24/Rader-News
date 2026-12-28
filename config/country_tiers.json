@@ -101,56 +101,56 @@
         "en": "Ukraine",
         "code": "UA",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "意大利",
         "en": "Italy",
         "code": "IT",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "印度尼西亚",
         "en": "Indonesia",
         "code": "ID",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "土耳其",
         "en": "Turkey",
         "code": "TR",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "阿联酋",
         "en": "United Arab Emirates",
         "code": "AE",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "墨西哥",
         "en": "Mexico",
         "code": "MX",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "伊朗",
         "en": "Iran",
         "code": "IR",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "瑞士",
         "en": "Switzerland",
         "code": "CH",
         "min": 0,
-        "max": 15
+        "max": 30
       }
     ],
     "tier4": [
@@ -159,91 +159,91 @@
         "en": "Singapore",
         "code": "SG",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "南非",
         "en": "South Africa",
         "code": "ZA",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "荷兰",
         "en": "Netherlands",
         "code": "NL",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "以色列",
         "en": "Israel",
         "code": "IL",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "西班牙",
         "en": "Spain",
         "code": "ES",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "埃及",
         "en": "Egypt",
         "code": "EG",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "尼日利亚",
         "en": "Nigeria",
         "code": "NG",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "阿根廷",
         "en": "Argentina",
         "code": "AR",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "波兰",
         "en": "Poland",
         "code": "PL",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "越南",
         "en": "Vietnam",
         "code": "VN",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "巴基斯坦",
         "en": "Pakistan",
         "code": "PK",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "菲律宾",
         "en": "Philippines",
         "code": "PH",
         "min": 0,
-        "max": 15
+        "max": 30
       },
       {
         "name": "马来西亚",
         "en": "Malaysia",
         "code": "MY",
         "min": 0,
-        "max": 15
+        "max": 30
       }
     ]
   },
