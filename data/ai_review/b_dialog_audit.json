@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "batch_id": "06bebb19d512f931cbb8",
+  "sheet": "56d7a87a60721956c7a1",
+  "generated_beijing": "2026-12-28 17:00",
+  "review_mode": "automated_gemini_dialog",
+  "policy_sha256": "204be57428e06e637f7b1c465451e2eadf3ab37d9721d1474b8d62f8fa0a8f2c",
+  "candidate_count": 357,
+  "kept_count": 306,
+  "rejected_count": 51,
+  "dialog_sheets": 6,
+  "dialog_turns": 26,
+  "http_requests": 36,
+  "providers": {
+    "Gemini Dialog (gemini-3.5-flash-lite)": 36
+  },
+  "primary_model": "gemini-3.5-flash-lite",
+  "exhausted_providers": [],
+  "usage": {
+    "prompt_tokens": 401726,
+    "completion_tokens": 42474,
+    "total_tokens": 444200
+  },
+  "elapsed_seconds": 306.36
+}
