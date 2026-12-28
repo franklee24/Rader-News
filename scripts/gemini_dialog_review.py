@@ -90,27 +90,31 @@ def _is_hard_quota(code, detail):
 
 
 def resolve_providers():
-    """Return ordered list of multi-turn dialog endpoints (Gemini primary, optional fallbacks)."""
+    """Return ordered list of multi-turn dialog endpoints (Gemini model cascade primary, optional fallbacks)."""
     providers = []
     gemini_key = os.getenv("GEMINI_API_KEY")
-    gemini_model = (
+    primary_gemini = (
         os.getenv("GEMINI_DIALOG_MODEL")
         or os.getenv("GEMINI_MODEL")
         or "gemini-3.5-flash-lite"
     )
     if gemini_key:
-        providers.append({
-            "name": "Gemini Dialog API",
-            "api_key": gemini_key,
-            "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
-            "model": gemini_model,
-        })
+        seen_models = []
+        for candidate_model in (primary_gemini, "gemini-2.5-flash", "gemini-2.5-flash-lite"):
+            if candidate_model and candidate_model not in seen_models:
+                seen_models.append(candidate_model)
+                providers.append({
+                    "name": f"Gemini Dialog ({candidate_model})",
+                    "api_key": gemini_key,
+                    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+                    "model": candidate_model,
+                })
     ai_key = os.getenv("AI_API_KEY")
     ai_model = os.getenv("AI_MODEL")
     ai_url = (os.getenv("AI_API_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
     if ai_key and ai_model and (not gemini_key or ai_key != gemini_key):
         providers.append({
-            "name": "Configured Dialog API",
+            "name": f"Configured Dialog ({ai_model})",
             "api_key": ai_key,
             "base_url": ai_url,
             "model": ai_model,
@@ -167,7 +171,7 @@ class GeminiDialogSession:
             raise SystemExit(
                 "B Gemini dialog review blocked: configure GEMINI_API_KEY (or AI_API_KEY + AI_MODEL)."
             )
-        self.provider_index = 0
+        self.permanently_disabled = set()
         self.max_requests = int(max_requests or os.getenv("B_MAX_DIALOG_REQUESTS", "160"))
         self.min_interval = float(
             min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "7.5")
@@ -183,10 +187,13 @@ class GeminiDialogSession:
     def current_provider(self):
         if not self.providers:
             return {"name": "mock", "model": "mock-gemini-dialog", "base_url": "", "api_key": ""}
-        return self.providers[self.provider_index]
+        for idx, p in enumerate(self.providers):
+            if idx not in self.permanently_disabled:
+                return p
+        return self.providers[0]
 
     def send_turn(self, messages, max_tokens=18000, timeout=120):
-        """Send full multi-turn conversation messages and return parsed JSON object."""
+        """Send full multi-turn conversation messages with per-turn 503/timeout failover across models."""
         if self.transport is not None:
             if self.request_count >= self.max_requests:
                 raise DialogBudgetExceeded(
@@ -199,22 +206,35 @@ class GeminiDialogSession:
                 self.usage[k] += int((usage or {}).get(k, 0) or 0)
             return reply_obj, json.dumps(reply_obj, ensure_ascii=False, separators=(",", ":"))
 
-        while self.provider_index < len(self.providers):
-            provider = self.providers[self.provider_index]
+        active_indices = [i for i in range(len(self.providers)) if i not in self.permanently_disabled]
+        if not active_indices:
+            raise DialogQuotaExhausted("All configured dialog providers exhausted quota.")
+
+        last_err = None
+        for idx in active_indices:
+            provider = self.providers[idx]
             try:
                 return self._call_provider(provider, messages, max_tokens=max_tokens, timeout=timeout)
             except DialogQuotaExhausted as exc:
+                self.permanently_disabled.add(idx)
                 self.exhausted_providers.append(f"{provider['name']}: {str(exc)[:200]}")
-                if self.provider_index + 1 < len(self.providers):
-                    self.provider_index += 1
-                    nxt = self.providers[self.provider_index]
-                    print(
-                        f"B_DIALOG_PROVIDER_SWITCH from={provider['name']} to={nxt['name']} reason=hard_quota",
-                        flush=True,
-                    )
-                    continue
+                last_err = exc
+                print(f"B_DIALOG_PROVIDER_DISABLED provider={provider['name']} reason=hard_quota", flush=True)
+                continue
+            except DialogBudgetExceeded:
                 raise
-        raise DialogQuotaExhausted("All configured dialog providers exhausted quota.")
+            except Exception as exc:
+                last_err = exc
+                msg = str(exc)
+                if "HTTP 404" in msg or "HTTP 401" in msg or "HTTP 403" in msg:
+                    self.permanently_disabled.add(idx)
+                    self.exhausted_providers.append(f"{provider['name']}: {msg[:180]}")
+                print(
+                    f"B_DIALOG_TURN_FAILOVER from={provider['name']} reason={msg[:160]}",
+                    flush=True,
+                )
+                continue
+        raise last_err or DialogQuotaExhausted("All configured dialog models failed on this turn.")
 
     def _call_provider(self, provider, messages, max_tokens=18000, timeout=120):
         base_url = provider["base_url"].rstrip("/")
@@ -237,7 +257,7 @@ class GeminiDialogSession:
 
         encoded = json.dumps(body, ensure_ascii=False).encode("utf-8")
         last_error = None
-        for attempt in range(5):
+        for attempt in range(3):
             if self.request_count >= self.max_requests:
                 raise DialogBudgetExceeded(
                     f"B dialog request budget reached ({self.request_count}/{self.max_requests})"
@@ -292,24 +312,24 @@ class GeminiDialogSession:
                 last_error = RuntimeError(f"Dialog HTTP {exc.code}: {detail[:300]}")
                 if _is_hard_quota(exc.code, detail):
                     raise DialogQuotaExhausted(detail[:400]) from exc
-                if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 4:
+                if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
                     raise last_error from exc
                 retry_after = exc.headers.get("Retry-After")
                 try:
-                    delay = min(60.0, max(2.0, float(retry_after))) if retry_after else min(60.0, 2.0 ** attempt * 3)
+                    delay = min(45.0, max(3.0, float(retry_after))) if retry_after else min(45.0, 5.0 * (attempt + 1))
                 except (TypeError, ValueError):
-                    delay = min(60.0, 2.0 ** attempt * 3)
+                    delay = min(45.0, 5.0 * (attempt + 1))
                 time.sleep(delay)
             except (json.JSONDecodeError, ValueError, RuntimeError) as exc:
                 last_error = exc
-                if attempt == 4:
+                if attempt == 2:
                     raise
-                time.sleep(min(15.0, 2.0 * (attempt + 1)))
+                time.sleep(min(10.0, 2.0 * (attempt + 1)))
             except (TimeoutError, urllib.error.URLError, OSError) as exc:
                 last_error = RuntimeError(f"Dialog network error: {str(exc)[:240]}")
-                if attempt == 4:
+                if attempt == 2:
                     raise last_error from exc
-                time.sleep(min(30.0, 2.0 ** attempt * 2))
+                time.sleep(min(20.0, 4.0 * (attempt + 1)))
         raise last_error or RuntimeError("Dialog request failed")
 
 

@@ -130,17 +130,19 @@ jobs:
             A_FILE="data/ai_review/a_results.json"
           fi
           LOG_FILE="$RUNNER_TEMP/b_dialog_run.log"
+          OUT_RESP="$RUNNER_TEMP/new_gemini_response.json"
           if ! (
             python scripts/gemini_dialog_review.py \
               --input-pack "$PACK" \
-              --output data/ai_review/gemini_response.json \
-              --audit data/ai_review/b_dialog_audit.json
+              --output "$OUT_RESP" \
+              --audit data/ai_review/b_dialog_audit.json && \
+            cp "$OUT_RESP" data/ai_review/gemini_response.json && \
             python scripts/apply_chatgpt_review.py \
               --input-pack "$PACK" \
               --response data/ai_review/gemini_response.json \
               --manifest data/ai_review/chatgpt_review_manifest.json \
               --a-results "$A_FILE" \
-              --dry-run
+              --dry-run && \
             python scripts/apply_chatgpt_review.py \
               --input-pack "$PACK" \
               --response data/ai_review/gemini_response.json \
