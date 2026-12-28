@@ -114,37 +114,45 @@ jobs:
           RADAR_NVIDIA_FALLBACK_KEY: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
           RADAR_OPENROUTER_FALLBACK_KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
           RADAR_GROQ_FALLBACK_KEY: ${{ secrets.GROQ }}
-          B_DIALOG_SHEET_SIZE: '120'
-          B_MAX_DIALOG_REQUESTS: '100'
-          B_MIN_REQUEST_INTERVAL: '6.0'
+          B_DIALOG_SHEET_SIZE: '60'
+          B_MAX_DIALOG_REQUESTS: '160'
+          B_MIN_REQUEST_INTERVAL: '7.5'
         run: |
           set -euo pipefail
           python -m py_compile scripts/gemini_dialog_review.py scripts/apply_chatgpt_review.py scripts/gemini_sheet.py
-          PACK="$RUNNER_TEMP/candidate_pack/ai_review/gemini_review_input.json"
-          if [ ! -f "$PACK" ] && [ -f "$RUNNER_TEMP/candidate_pack/data/ai_review/gemini_review_input.json" ]; then
-            PACK="$RUNNER_TEMP/candidate_pack/data/ai_review/gemini_review_input.json"
+          PACK=$(find "$RUNNER_TEMP/candidate_pack" -name gemini_review_input.json | head -n 1)
+          if [ -z "$PACK" ] || [ ! -f "$PACK" ]; then
+            echo "::error::Candidate pack gemini_review_input.json not found in downloaded artifact"
+            exit 1
           fi
-          A_FILE="data/ai_review/a_results.json"
-          if [ -f "$RUNNER_TEMP/candidate_pack/ai_review/a_results.json" ]; then
-            A_FILE="$RUNNER_TEMP/candidate_pack/ai_review/a_results.json"
-          elif [ -f "$RUNNER_TEMP/candidate_pack/data/ai_review/a_results.json" ]; then
-            A_FILE="$RUNNER_TEMP/candidate_pack/data/ai_review/a_results.json"
+          A_FILE=$(find "$RUNNER_TEMP/candidate_pack" -name a_results.json | head -n 1)
+          if [ -z "$A_FILE" ] || [ ! -f "$A_FILE" ]; then
+            A_FILE="data/ai_review/a_results.json"
           fi
-          python scripts/gemini_dialog_review.py \
-            --input-pack "$PACK" \
-            --output data/ai_review/gemini_response.json \
-            --audit data/ai_review/b_dialog_audit.json
-          python scripts/apply_chatgpt_review.py \
-            --input-pack "$PACK" \
-            --response data/ai_review/gemini_response.json \
-            --manifest data/ai_review/chatgpt_review_manifest.json \
-            --a-results "$A_FILE" \
-            --dry-run
-          python scripts/apply_chatgpt_review.py \
-            --input-pack "$PACK" \
-            --response data/ai_review/gemini_response.json \
-            --manifest data/ai_review/chatgpt_review_manifest.json \
-            --a-results "$A_FILE"
+          LOG_FILE="$RUNNER_TEMP/b_dialog_run.log"
+          if ! (
+            python scripts/gemini_dialog_review.py \
+              --input-pack "$PACK" \
+              --output data/ai_review/gemini_response.json \
+              --audit data/ai_review/b_dialog_audit.json
+            python scripts/apply_chatgpt_review.py \
+              --input-pack "$PACK" \
+              --response data/ai_review/gemini_response.json \
+              --manifest data/ai_review/chatgpt_review_manifest.json \
+              --a-results "$A_FILE" \
+              --dry-run
+            python scripts/apply_chatgpt_review.py \
+              --input-pack "$PACK" \
+              --response data/ai_review/gemini_response.json \
+              --manifest data/ai_review/chatgpt_review_manifest.json \
+              --a-results "$A_FILE"
+          ) 2>&1 | tee "$LOG_FILE"; then
+            tail -n 15 "$LOG_FILE" | tr '\n' ' ' | sed 's/::/_/g' | awk '{print "::error::B_DIALOG_FAILED: " substr($0,1,900)}'
+            exit 1
+          fi
+          grep -E 'B_GEMINI_DIALOG_COMPLETE|B_IMPORT_RESULT|AB_COMPARE' "$LOG_FILE" | while IFS= read -r line; do
+            echo "::notice::$line"
+          done
 
       - name: Commit B edition and A/B comparison to main
         if: steps.check.outputs.should_run == 'true'
