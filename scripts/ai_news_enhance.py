@@ -19,23 +19,27 @@ def batch_id_from_ids(ids):
     """Stable candidate-batch ID shared by A and B."""
     return hashlib.sha256("\n".join(sorted(str(value) for value in ids)).encode("utf-8")).hexdigest()[:20]
 
-from editorial_policy import EDITORIAL, policy, fingerprint, COUNTRY_FLOOR, AI_FLOOR, MIN_CONFIDENCE
+from editorial_policy import (
+    EDITORIAL, policy, fingerprint, COUNTRY_FLOOR, COUNTRY_MAJOR_FLOOR,
+    COUNTRY_COVERAGE_FLOOR, COUNTRY_NORMAL_TARGET, COUNTRY_HARD_CAP,
+    AI_FLOOR, MIN_CONFIDENCE,
+)
 from gemini_sheet import freshness
 from prepare_chatgpt_review import collect
 from apply_chatgpt_review import distinct_events
-COUNTRY_MINIMUM = 15
-COUNTRY_COVERAGE_FLOOR = 50
+COUNTRY_MINIMUM = COUNTRY_NORMAL_TARGET
 
 
-def select_country_events(events, ceiling):
-    """Fill coverage gaps with current, AI-approved independent events."""
+def select_country_events(events, ceiling=COUNTRY_HARD_CAP, aliases=None):
+    """Show up to 10-15 qualifying stories normally, scaling up to 30 when major news (>=70) warrants it."""
+    hard_limit = min(COUNTRY_HARD_CAP, max(1, int(ceiling or COUNTRY_HARD_CAP)))
     ranked = distinct_events(
         [event for event in events if event.get("published_at") and event["importance"] >= COUNTRY_COVERAGE_FLOOR],
-        ceiling,
-        {},
+        hard_limit,
+        aliases or {},
     )
-    preferred = [event for event in ranked if event["importance"] >= COUNTRY_FLOOR]
-    return ranked[:max(COUNTRY_MINIMUM, len(preferred))]
+    major = [event for event in ranked if event["importance"] >= COUNTRY_MAJOR_FLOOR]
+    return ranked[:min(hard_limit, max(COUNTRY_MINIMUM, len(major)))]
 
 
 BASE_SYSTEM = EDITORIAL
@@ -389,7 +393,7 @@ def main():
     # Re-rank visible sections using AI scores, never the pre-AI deterministic baseline.
     for name,tier in d.get("tiers", {}).items():
         for country in tier.values():
-            ceiling=30 if name in ("tier1","tier2") else 15
+            ceiling=COUNTRY_HARD_CAP
             country.update(target_min=COUNTRY_MINIMUM, target_max=ceiling, selection_score_threshold=COUNTRY_COVERAGE_FLOOR)
             country["events"] = select_country_events(country["events"], ceiling)
             country["count"] = len(country["events"])

@@ -98,7 +98,11 @@ def restore(response, pack):
         n = result[0]
         require(type(n) is int and 1 <= n <= len(rows) and n not in by_index, 'duplicate or invalid row index')
         by_index[n] = {**{k:rows[n-1][k] for k in SOURCE}, **dict(zip(FIELDS,result[1:]))}
-    return {**pack,'schema_version':2,'items':[by_index[n] for n in range(1,len(rows)+1)]}
+    restored = {**pack,'schema_version':2,'items':[by_index[n] for n in range(1,len(rows)+1)]}
+    for extra_key in ('review_mode', 'provider_summary', 'dialog_audit'):
+        if extra_key in response:
+            restored[extra_key] = response[extra_key]
+    return restored
 
 
 def check_quality(items, generated, pack=None):
@@ -109,26 +113,40 @@ def check_quality(items, generated, pack=None):
         key = x['id']
         if pack:
             require(all(x.get(k)==sources[key][k] for k in SOURCE), 'altered source '+key)
-        require(type(x.get('score')) is int and 0 <= x['score'] <= 100 and
-                type(x.get('confidence')) in (float,int) and 0 <= x['confidence'] <= 1, 'invalid numbers '+key)
-        for k in FIELDS[3:8]:
-            val = x.get(k)
-            require(isinstance(val,str) and val.strip(), 'missing '+k+' '+key)
-            if k != 'event_key':
-                require(re.search(r'[\u3400-\u9fff]',val), 'not Chinese '+k+' '+key)
-            if 'reason' in k:
-                require(len(val)<=60, 'overlong rationale '+key)
+        decision = x.get('decision')
+        require(decision in ('keep', 'reject'), 'invalid decision '+key)
         facts = x.get('facts_to_verify')
         require(isinstance(facts,list) and len(facts)<=2 and all(isinstance(v,str) for v in facts),'invalid facts '+key)
-        zh = x['title_zh']
-        require(not re.search(r'(?:\b[a-z]{2,}\s+){3}[a-z]{2,}\b',zh), 'residual English clause '+key)
-        if x['decision']=='keep':
+        screen_reason = x.get('screening_reason_zh')
+        require(isinstance(screen_reason,str) and screen_reason.strip() and re.search(r'[\u3400-\u9fff]',screen_reason)
+                and len(screen_reason)<=60, 'invalid screening_reason_zh '+key)
+        ev_key = x.get('event_key')
+        require(isinstance(ev_key,str) and ev_key.strip(), 'missing event_key '+key)
+
+        # Kept items—and any legacy rejected items that supply explicit scores—must pass full score & translation checks.
+        if decision == 'keep' or x.get('score') is not None or x.get('confidence') is not None:
+            require(type(x.get('score')) is int and 0 <= x['score'] <= 100 and
+                    type(x.get('confidence')) in (float,int) and type(x.get('confidence')) is not bool and
+                    0 <= x['confidence'] <= 1, 'invalid numbers '+key)
+            for k in FIELDS[3:8]:
+                val = x.get(k)
+                require(isinstance(val,str) and val.strip(), 'missing '+k+' '+key)
+                if k != 'event_key':
+                    require(re.search(r'[\u3400-\u9fff]',val), 'not Chinese '+k+' '+key)
+                if 'reason' in k:
+                    require(len(val)<=60, 'overlong rationale '+key)
+            zh = x['title_zh']
+            require(not re.search(r'(?:\b[a-z]{2,}\s+){3}[a-z]{2,}\b',zh), 'residual English clause '+key)
+        if decision == 'keep':
             require(x['confidence']>=MIN_CONFIDENCE,'low confidence '+key)
             require(freshness(x,generated)=='eligible','time check failed '+key)
     if len(items)>=20:
-        for field in ['screening_reason_zh','reason_zh']:
-            freq = Counter(re.sub(r'\s+','',x[field]) for x in items)
-            require(max(freq.values()) * 2 < len(items),'majority identical rationale: '+field)
+        freq_screen = Counter(re.sub(r'\s+','',x['screening_reason_zh']) for x in items)
+        require(max(freq_screen.values()) * 2 < len(items),'majority identical rationale: screening_reason_zh')
+    scored_items = [x for x in items if x.get('decision')=='keep' or x.get('score') is not None]
+    if len(scored_items)>=20:
+        freq_score = Counter(re.sub(r'\s+','',x['reason_zh']) for x in scored_items)
+        require(max(freq_score.values()) * 2 < len(scored_items),'majority identical rationale: reason_zh')
 
 
 if __name__=='__main__':

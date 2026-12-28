@@ -583,8 +583,8 @@ function updateEditorialStatus(){
   aText='纯AI：本轮未通过生产门禁（'+a.status+'），候选 '+(a.candidate_count??'—')+' 条，已筛选 '+(a.screened_count??0)+'、评分 '+(a.scored_count??0)+'、翻译 '+(a.translated_count??0)+'。正式新闻页保留上一版成功数据，未把失败批次当作新结果发布。';
  }
  const bText=b.ai_editorial&&b.ai_editorial.status==='manual_gemini_web_review'
-  ?'人工AI：'+(b.ai_editorial.batch_id===pointer.batch_id?'本轮已导入':'当前展示历史批次')+' 整表审核结果（'+b.generated_beijing+'），候选 '+(b.ai_editorial.candidate_count??'—')+' 条，保留 '+b.ai_editorial.accepted_count+' 条，按事件去重后分栏展示。'
-  :'人工AI：等待 整表对话审核结果；审核包可从右侧获取，未回传前不会显示假结果。';
+  ?'人工AI：'+(b.ai_editorial.batch_id===pointer.batch_id?'本轮已完成':'当前展示历史批次')+(b.ai_editorial.review_mode==='automated_gemini_dialog'?' Gemini 对话框自动筛选、评分与翻译（':' 整表审核结果（')+b.generated_beijing+'），候选 '+(b.ai_editorial.candidate_count??'—')+' 条，保留 '+b.ai_editorial.accepted_count+' 条，按事件去重后分栏展示。'
+  :'人工AI：等待 Gemini 对话框整表审核结果；未完成校验前不会显示假结果。';
  if(body)body.textContent=aText+' '+bText;
  if(meta)meta.textContent='候选批次 '+(pointer.batch_id||a.batch_id||'—')+' · '+(pointer.candidate_count??a.candidate_count??'—')+' 条 · A 状态 '+(a.status||pointer.a_status||'未知')+' · B 状态 '+(b.ai_editorial?.status||'待回传');
 }

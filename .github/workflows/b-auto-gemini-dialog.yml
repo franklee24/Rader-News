@@ -1,0 +1,180 @@
+name: Automated B Gemini multi-turn dialog editorial review
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Re-run B dialog review even if current batch is already published'
+        required: false
+        default: 'false'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/b-auto-gemini-dialog.yml'
+      - 'scripts/gemini_dialog_review.py'
+  workflow_run:
+    workflows: ["雷达新闻每日更新"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: radar-b-auto-dialog
+  cancel-in-progress: false
+
+jobs:
+  b-dialog-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check whether B edition needs update for current candidate batch
+        id: check
+        env:
+          FORCE_RUN: ${{ github.event.inputs.force || 'false' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+
+          force = os.environ.get("FORCE_RUN", "false").lower() == "true"
+          pointer_path = Path("data/ai_review/handoff_latest.json")
+          b_path = Path("data/b_daily.json")
+          if not pointer_path.exists():
+              print("should_run=false")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+                  print("should_run=false", file=out)
+              raise SystemExit(0)
+
+          pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
+          target_batch = str(pointer.get("batch_id") or "")
+          run_id = int(pointer.get("source_run_id") or 0)
+          current_b_batch = ""
+          if b_path.exists():
+              try:
+                  b = json.loads(b_path.read_text(encoding="utf-8"))
+                  current_b_batch = str((b.get("ai_editorial") or {}).get("batch_id") or "")
+              except Exception:
+                  current_b_batch = ""
+
+          if not target_batch or not run_id:
+              should_run = False
+          elif not force and current_b_batch == target_batch:
+              print(f"B edition already up to date for batch {target_batch} ({pointer.get('generated_beijing')})")
+              should_run = False
+          else:
+              res = subprocess.run(
+                  ["gh", "api", f"repos/franklee24/Rader-News/actions/runs/{run_id}/artifacts",
+                   "--jq", f"[.artifacts[] | select(.name == \"radar-ab-review-{run_id}\" and .expired == false)] | length"],
+                  capture_output=True, text=True, check=False
+              )
+              has_artifact = res.returncode == 0 and int((res.stdout or "0").strip() or "0") > 0
+              print(f"Target batch={target_batch} current_b={current_b_batch} run_id={run_id} artifact_ok={has_artifact}")
+              should_run = has_artifact
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"should_run={'true' if should_run else 'false'}", file=out)
+              print(f"run_id={run_id}", file=out)
+              print(f"batch_id={target_batch}", file=out)
+          PY
+
+      - name: Download candidate archive for current batch
+        if: steps.check.outputs.should_run == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: radar-ab-review-${{ steps.check.outputs.run_id }}
+          run-id: ${{ steps.check.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate_pack
+
+      - name: Run multi-turn Gemini dialog screening, scoring, translation, and B build
+        if: steps.check.outputs.should_run == 'true'
+        env:
+          PYTHONPATH: scripts
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_API_BASE_URL: ${{ secrets.AI_API_KEY && secrets.AI_API_BASE_URL || '' }}
+          AI_MODEL: ${{ (secrets.AI_API_KEY && secrets.AI_MODEL) || secrets.GEMINI_MODEL }}
+          RADAR_NVIDIA_FALLBACK_KEY: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
+          RADAR_OPENROUTER_FALLBACK_KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
+          RADAR_GROQ_FALLBACK_KEY: ${{ secrets.GROQ }}
+          B_DIALOG_SHEET_SIZE: '120'
+          B_MAX_DIALOG_REQUESTS: '100'
+          B_MIN_REQUEST_INTERVAL: '6.0'
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/gemini_dialog_review.py scripts/apply_chatgpt_review.py scripts/gemini_sheet.py
+          PACK="$RUNNER_TEMP/candidate_pack/ai_review/gemini_review_input.json"
+          if [ ! -f "$PACK" ] && [ -f "$RUNNER_TEMP/candidate_pack/data/ai_review/gemini_review_input.json" ]; then
+            PACK="$RUNNER_TEMP/candidate_pack/data/ai_review/gemini_review_input.json"
+          fi
+          A_FILE="data/ai_review/a_results.json"
+          if [ -f "$RUNNER_TEMP/candidate_pack/ai_review/a_results.json" ]; then
+            A_FILE="$RUNNER_TEMP/candidate_pack/ai_review/a_results.json"
+          elif [ -f "$RUNNER_TEMP/candidate_pack/data/ai_review/a_results.json" ]; then
+            A_FILE="$RUNNER_TEMP/candidate_pack/data/ai_review/a_results.json"
+          fi
+          python scripts/gemini_dialog_review.py \
+            --input-pack "$PACK" \
+            --output data/ai_review/gemini_response.json \
+            --audit data/ai_review/b_dialog_audit.json
+          python scripts/apply_chatgpt_review.py \
+            --input-pack "$PACK" \
+            --response data/ai_review/gemini_response.json \
+            --manifest data/ai_review/chatgpt_review_manifest.json \
+            --a-results "$A_FILE" \
+            --dry-run
+          python scripts/apply_chatgpt_review.py \
+            --input-pack "$PACK" \
+            --response data/ai_review/gemini_response.json \
+            --manifest data/ai_review/chatgpt_review_manifest.json \
+            --a-results "$A_FILE"
+
+      - name: Commit B edition and A/B comparison to main
+        if: steps.check.outputs.should_run == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/b_daily.json data/ai_review/b_results.json data/ai_review/gemini_response.json data/ai_review/b_dialog_audit.json data/ab_comparison.json
+          if git diff --cached --quiet; then
+            echo "No B edition changes to commit."
+          else
+            git commit -m "data: publish automated B Gemini dialog editorial edition (${{ steps.check.outputs.batch_id }})"
+            git fetch origin main
+            GIT_EDITOR=true git rebase -X ours origin/main
+            git push origin HEAD:main
+          fi
+
+      - name: Configure Pages
+        if: steps.check.outputs.should_run == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.check.outputs.should_run == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+          name: github-pages-b-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Deploy Pages
+        if: steps.check.outputs.should_run == 'true'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-b-${{ github.run_id }}-${{ github.run_attempt }}

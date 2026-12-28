@@ -1,6 +1,9 @@
-from editorial_policy import COUNTRY_FLOOR, AI_FLOOR
+from editorial_policy import (
+    COUNTRY_FLOOR, COUNTRY_MAJOR_FLOOR, COUNTRY_COVERAGE_FLOOR,
+    COUNTRY_NORMAL_TARGET, COUNTRY_HARD_CAP, AI_FLOOR,
+)
 #!/usr/bin/env python3
-"""Validate a full user-operated Gemini web review and build a separate B dataset without overwriting A."""
+"""Validate a full Gemini dialog/web review and build a separate B dataset without overwriting A."""
 import argparse
 from datetime import datetime, timedelta, timezone
 from gemini_sheet import restore, check_quality
@@ -57,30 +60,42 @@ def validate(response):
     for row in items:
         key = str(row["id"])
         decision = row.get("decision")
-        try:
-            score = int(round(float(row.get("score"))))
-            confidence = float(row.get("confidence"))
-        except (TypeError, ValueError):
-            raise SystemExit(f"B import blocked: invalid score/confidence for {key}.")
-        if decision not in ("keep", "reject") or not 0 <= score <= 100 or not 0 <= confidence <= 1:
-            raise SystemExit(f"B import blocked: invalid decision, score, or confidence for {key}.")
+        if decision not in ("keep", "reject"):
+            raise SystemExit(f"B import blocked: invalid decision for {key}.")
+        has_score = row.get("score") is not None or row.get("confidence") is not None
+        if decision == "keep" or has_score:
+            try:
+                if isinstance(row.get("score"), bool) or isinstance(row.get("confidence"), bool):
+                    raise TypeError("boolean score/confidence")
+                score = int(round(float(row.get("score"))))
+                confidence = float(row.get("confidence"))
+            except (TypeError, ValueError):
+                raise SystemExit(f"B import blocked: invalid score/confidence for {key}.")
+            if not 0 <= score <= 100 or not 0 <= confidence <= 1:
+                raise SystemExit(f"B import blocked: invalid decision, score, or confidence for {key}.")
+        else:
+            score = None
+            confidence = None
         if not clean(row.get("title")):
             raise SystemExit(f"B import blocked: original title missing for {key}.")
         for field in ("summary", "source", "url", "published_at", "country", "tier", "section", "category"):
             if field not in row:
                 raise SystemExit(f"B import blocked: original metadata field {field} missing for {key}; preserve blank values instead of guessing.")
-        if not clean(row.get("screening_reason_zh")) or not clean(row.get("reason_zh")) or not clean(row.get("category_zh")):
-            raise SystemExit(f"B import blocked: missing screening/score rationale or category for {key}.")
+        if not clean(row.get("screening_reason_zh")):
+            raise SystemExit(f"B import blocked: missing screening rationale for {key}.")
         translated = clean(row.get("title_zh"))
-        if is_foreign(row.get("title")) and not usable_zh(translated):
-            raise SystemExit(f"B import blocked: foreign-language headline lacks usable Chinese translation: {key}.")
+        if decision == "keep" or has_score:
+            if not clean(row.get("reason_zh")) or not clean(row.get("category_zh")):
+                raise SystemExit(f"B import blocked: missing score rationale or category for {key}.")
+            if is_foreign(row.get("title")) and not usable_zh(translated):
+                raise SystemExit(f"B import blocked: foreign-language headline lacks usable Chinese translation: {key}.")
         row = dict(row)
         row["score"] = score
         row["confidence"] = confidence
         row["title_zh"] = translated or clean(row.get("title"))
-        row["category_zh"] = clean(row.get("category_zh"))
+        row["category_zh"] = clean(row.get("category_zh") or "未入选")
         row["screening_reason_zh"] = clean(row.get("screening_reason_zh"), 240)
-        row["reason_zh"] = clean(row.get("reason_zh"), 240)
+        row["reason_zh"] = clean(row.get("reason_zh") or "筛选阶段已剔除", 240)
         row["event_key"] = clean(row.get("event_key") or key, 120)
         row["facts_to_verify"] = [clean(x, 200) for x in (row.get("facts_to_verify") or [])[:2]]
         clean_items.append(row)
@@ -132,6 +147,26 @@ def distinct_events(events, limit, aliases):
     return output
 
 
+def select_b_country_events(events, ceiling=COUNTRY_HARD_CAP, aliases=None):
+    """Display 10-15 qualifying stories normally, scaling up to 30 when major stories (>=70) exceed 15."""
+    hard_limit = min(COUNTRY_HARD_CAP, max(1, int(ceiling or COUNTRY_HARD_CAP)))
+    ranked = distinct_events(
+        [e for e in events if e["importance"] >= COUNTRY_COVERAGE_FLOOR],
+        hard_limit,
+        aliases or {},
+    )
+    major = [e for e in ranked if e["importance"] >= COUNTRY_MAJOR_FLOOR]
+    return ranked[:min(hard_limit, max(COUNTRY_NORMAL_TARGET, len(major)))]
+
+
+def _ordinary_local_investigation(event):
+    text = f"{event.get('title', '')} {event.get('title_zh', '')} {event.get('summary', '')}"
+    low = text.lower()
+    inv_terms = ("接受审查调查", "纪律审查", "监察调查", "涉嫌严重违纪违法", "under investigation", "corruption investigation")
+    top_terms = ("政治局", "中央政治局", "中央委员", "中央候补委员", "中共中央", "中央军委", "国家主席", "国务院总理", "systemic corruption", "politburo", "prime minister", "president of china")
+    return any(k in low for k in inv_terms) and not any(k in low for k in top_terms)
+
+
 def make_daily(response, items):
     meta = response.get("meta") or {}
     source_total = int(meta.get("source_total") or 0)
@@ -167,20 +202,24 @@ def make_daily(response, items):
         elif tier in ("tier1", "tier2", "tier3", "tier4"):
             tiers.setdefault(tier, {})
             if country not in tiers[tier]:
-                tiers[tier][country] = {"country": country, "events": [], "count": 0, "target_max": 30}
+                tiers[tier][country] = {"country": country, "events": [], "count": 0, "target_max": COUNTRY_HARD_CAP}
             tiers[tier][country]["events"].append(event)
         else:
             supplement.append(event)
         accepted.append(event)
     for name, tier in tiers.items():
         for bucket in tier.values():
-            limit = 30 if name in ("tier1", "tier2") else 15
-            bucket.update(target_min=0,target_max=limit,selection_score_threshold=COUNTRY_FLOOR)
-            bucket["events"] = distinct_events([e for e in bucket["events"] if e["importance"]>=COUNTRY_FLOOR], limit, aliases)
+            limit = COUNTRY_HARD_CAP
+            bucket.update(
+                target_min=COUNTRY_NORMAL_TARGET,
+                target_max=limit,
+                selection_score_threshold=COUNTRY_COVERAGE_FLOOR,
+            )
+            bucket["events"] = select_b_country_events(bucket["events"], limit, aliases)
             bucket["count"] = len(bucket["events"])
     for name in tiers:
         tiers[name] = {country: bucket for country, bucket in tiers[name].items() if bucket.get("events")}
-    general = [e for e in accepted if e not in ai_news]
+    general = [e for e in accepted if e not in ai_news and not _ordinary_local_investigation(e)]
     supplement = distinct_events(supplement, 30, aliases)
     # Keep the full review for audit, but never fill today's list with older AI stories.
     stamp = response.get("generated_beijing") or meta.get("generated_beijing")
@@ -220,25 +259,48 @@ def make_daily(response, items):
             ai_news = distinct_events(ai_news+extra[:5],30,aliases)
     stats = dict(meta.get("stats") or {})
     stats["events"] = sum(bucket.get("count", 0) for tier in tiers.values() for bucket in tier.values())
+    stats["tier1_events"] = sum(bucket.get("count", 0) for bucket in tiers.get("tier1", {}).values())
+    stats["supplement_events"] = len(supplement)
+    is_auto_dialog = response.get("review_mode") == "automated_gemini_dialog"
+    provider_label = (
+        response.get("provider_summary") or "Gemini multi-turn dialog (automated table workflow)"
+        if is_auto_dialog
+        else "Gemini web conversation UI (manual file handoff)"
+    )
+    editorial_block = {
+        "status": "manual_gemini_web_review",
+        "review_mode": "automated_gemini_dialog" if is_auto_dialog else "manual_cloud_chat_handoff",
+        "provider": provider_label,
+        "batch_id": response["batch_id"],
+        "candidate_count": len(items),
+        "screened_count": len(items),
+        "scored_count": sum(1 for x in items if x.get("score") is not None),
+        "accepted_count": sum(1 for x in items if x["decision"] == "keep"),
+        "rejected_count": sum(1 for x in items if x["decision"] == "reject"),
+        "translated_count": sum(1 for x in items if is_foreign(x.get("title")) and usable_zh(x.get("title_zh"))),
+        "provenance": "automated_gemini_dialog" if is_auto_dialog else "manual_cloud_chat_handoff",
+    }
+    if response.get("dialog_audit"):
+        editorial_block["dialog_audit"] = response["dialog_audit"]
     return {
         "generated_beijing": response.get("generated_beijing") or meta.get("generated_beijing") or "",
         "previous_generated_beijing": prior,
-        "window_hours": meta.get("window_hours", 24), "version": "B-manual-cloud-chat",
-        "source_mode": "same production candidate batch; manually reviewed in a cloud chat UI",
+        "window_hours": meta.get("window_hours", 24),
+        "version": "B-gemini-dialog-auto" if is_auto_dialog else "B-manual-cloud-chat",
+        "source_mode": (
+            "same production candidate batch; reviewed via stateful multi-turn Gemini dialog"
+            if is_auto_dialog
+            else "same production candidate batch; manually reviewed in a cloud chat UI"
+        ),
         "source_total": source_total, "source_ok": source_ok, "stats": stats,
         "tiers": tiers, "global_top": global_top, "supplement": supplement,
         "ai_news": ai_news[:30], "ai_news_count": len(ai_news[:30]),
         "ai_news_status": "ready" if ai_news else "empty",
-        "ai_editorial": {
-            "status": "manual_gemini_web_review", "provider": "Gemini web conversation UI (manual file handoff)",
-            "batch_id": response["batch_id"], "candidate_count": len(items),
-            "screened_count": len(items), "scored_count": len(items),
-            "accepted_count": sum(1 for x in items if x["decision"] == "keep"),
-            "rejected_count": sum(1 for x in items if x["decision"] == "reject"),
-            "translated_count": sum(1 for x in items if is_foreign(x.get("title")) and usable_zh(x.get("title_zh"))),
-            "provenance": "manual_cloud_chat_handoff",
+        "ai_editorial": editorial_block,
+        "importance_model": {
+            "version": "Gemini multi-turn dialog review" if is_auto_dialog else "Gemini web manual review",
+            "batch_id": response["batch_id"],
         },
-        "importance_model": {"version": "Gemini web manual review", "batch_id": response["batch_id"]},
     }
 
 def make_comparison(a_path, b_result):
@@ -276,7 +338,7 @@ def make_comparison(a_path, b_result):
     matched = []
     for key in a_map.keys() & b_map.keys():
         aa, bb = a_map[key], b_map[key]
-        if aa.get("score") is None:
+        if aa.get("score") is None or bb.get("score") is None:
             delta = None
         else:
             delta = int(bb.get("score", 0)) - int(aa.get("score", 0))
@@ -362,12 +424,19 @@ def main():
     check_quality(response["items"], response["generated_beijing"], pack)
     if not any(x["decision"] == "keep" for x in items):
         raise SystemExit("B import blocked: no accepted items, review before replacing a live edition.")
+    is_auto_dialog = response.get("review_mode") == "automated_gemini_dialog"
     b_result = {
         "schema_version": 1, "variant": "B", "batch_id": response["batch_id"],
-        "status": "active", "provider": "Gemini web conversation UI (manual file handoff)",
-        "method": "manual_cloud_chat_handoff",
+        "status": "active",
+        "provider": (
+            response.get("provider_summary") or "Gemini multi-turn dialog (automated table workflow)"
+            if is_auto_dialog
+            else "Gemini web conversation UI (manual file handoff)"
+        ),
+        "method": "automated_gemini_dialog" if is_auto_dialog else "manual_cloud_chat_handoff",
         "generated_beijing": response.get("generated_beijing") or "",
         "candidate_count": len(items), "screened_count": len(items),
+        "scored_count": sum(1 for x in items if x.get("score") is not None),
         "accepted_count": sum(1 for x in items if x["decision"] == "keep"),
         "rejected_count": sum(1 for x in items if x["decision"] == "reject"),
         "items": items,

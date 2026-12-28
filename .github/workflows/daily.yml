@@ -235,11 +235,13 @@ jobs:
                       if not e.get('published_at'): undated+=1; continue
                       keep.append(e)
                   keep.sort(key=lambda e:(int(e.get('importance',0)),e.get('published_at') or ''),reverse=True)
-                  maximum=max(0,int(c.get('target_max') or 30))
+                  maximum=min(30,max(15,int(c.get('target_max') or 30)))
                   qualifying=sum(1 for e in keep if int(e.get('importance',0))>=score_threshold)
-                  desired=min(maximum,qualifying)
+                  major=sum(1 for e in keep if int(e.get('importance',0))>=70)
+                  desired=min(maximum,qualifying,max(15,major))
                   c['events']=keep[:desired]
                   c['count']=len(c['events'])
+                  c['target_max']=maximum
                   c['selection_score_threshold']=score_threshold
                   if c.get('target_min') and c['count'] < c['target_min']:
                       print(f"COUNTRY COVERAGE SHORTFALL: {c['country']} {c['count']}/{c['target_min']}")
@@ -554,10 +556,79 @@ jobs:
                       source_run_url=url,handoff_artifact_url=url+'/artifacts',
                       a_status='active' if ok else 'unavailable',
                       a_note='' if ok else 'No complete published A review for this batch')
+          full_manifest = dict(meta,candidate_ids=ids)
           pointer.write_text(json.dumps(meta,indent=2)+'\n')
-          (out/'chatgpt_review_manifest.json').write_text(json.dumps(dict(meta,candidate_ids=ids),indent=2)+'\n')
+          (out/'chatgpt_review_manifest.json').write_text(json.dumps(full_manifest,indent=2)+'\n')
+          (out/'manifests').mkdir(parents=True,exist_ok=True)
+          (out/'manifests'/f"{pack['batch_id']}.json").write_text(json.dumps(full_manifest,indent=2)+'\n')
           PY
           cd "$RUNNER_TEMP/handoff-main"
-          git add data/ai_review/{handoff_latest,chatgpt_review_manifest}.json
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'data: synchronize review artifact and manifest'
-          git push origin HEAD:main
+          git add data/ai_review/handoff_latest.json data/ai_review/chatgpt_review_manifest.json data/ai_review/manifests/
+          git diff --cached --quiet || {
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'data: synchronize review artifact and manifest'
+            git push origin HEAD:main
+          }
+      - name: Run automated B Gemini multi-turn dialog review and publish independently
+        id: b_auto_dialog
+        if: always() && steps.prepare_b.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 45
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/scripts
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_API_BASE_URL: ${{ secrets.AI_API_KEY && secrets.AI_API_BASE_URL || '' }}
+          AI_MODEL: ${{ (secrets.AI_API_KEY && secrets.AI_MODEL) || secrets.GEMINI_MODEL }}
+          RADAR_NVIDIA_FALLBACK_KEY: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
+          RADAR_OPENROUTER_FALLBACK_KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
+          RADAR_GROQ_FALLBACK_KEY: ${{ secrets.GROQ }}
+          B_DIALOG_SHEET_SIZE: '120'
+          B_MAX_DIALOG_REQUESTS: '100'
+          B_MIN_REQUEST_INTERVAL: '6.0'
+        run: |
+          set -euo pipefail
+          PACK="$GITHUB_WORKSPACE/data/ai_review/gemini_review_input.json"
+          git fetch origin main
+          git worktree add --detach "$RUNNER_TEMP/b-dialog-main" origin/main
+          python "$GITHUB_WORKSPACE/scripts/gemini_dialog_review.py" \
+            --input-pack "$PACK" \
+            --output "$RUNNER_TEMP/b-dialog-main/data/ai_review/gemini_response.json" \
+            --audit "$RUNNER_TEMP/b-dialog-main/data/ai_review/b_dialog_audit.json"
+          python "$GITHUB_WORKSPACE/scripts/apply_chatgpt_review.py" \
+            --input-pack "$PACK" \
+            --response "$RUNNER_TEMP/b-dialog-main/data/ai_review/gemini_response.json" \
+            --manifest "$RUNNER_TEMP/b-dialog-main/data/ai_review/chatgpt_review_manifest.json" \
+            --a-results "$RUNNER_TEMP/b-dialog-main/data/ai_review/a_results.json" \
+            --output "$RUNNER_TEMP/b-dialog-main/data/b_daily.json" \
+            --b-results "$RUNNER_TEMP/b-dialog-main/data/ai_review/b_results.json" \
+            --comparison "$RUNNER_TEMP/b-dialog-main/data/ab_comparison.json" \
+            --dry-run
+          python "$GITHUB_WORKSPACE/scripts/apply_chatgpt_review.py" \
+            --input-pack "$PACK" \
+            --response "$RUNNER_TEMP/b-dialog-main/data/ai_review/gemini_response.json" \
+            --manifest "$RUNNER_TEMP/b-dialog-main/data/ai_review/chatgpt_review_manifest.json" \
+            --a-results "$RUNNER_TEMP/b-dialog-main/data/ai_review/a_results.json" \
+            --output "$RUNNER_TEMP/b-dialog-main/data/b_daily.json" \
+            --b-results "$RUNNER_TEMP/b-dialog-main/data/ai_review/b_results.json" \
+            --comparison "$RUNNER_TEMP/b-dialog-main/data/ab_comparison.json"
+          cd "$RUNNER_TEMP/b-dialog-main"
+          git add data/b_daily.json data/ai_review/b_results.json data/ai_review/gemini_response.json data/ai_review/b_dialog_audit.json data/ab_comparison.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'data: publish automated B Gemini dialog edition'
+            git fetch origin main
+            GIT_EDITOR=true git rebase -X ours origin/main
+            git push origin HEAD:main
+          fi
+      - name: Upload Pages artifact with latest A and B editions
+        if: always() && steps.b_auto_dialog.outcome == 'success'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/b-dialog-main
+          name: github-pages-ab-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy Pages with latest A and B editions
+        if: always() && steps.b_auto_dialog.outcome == 'success'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-ab-${{ github.run_id }}-${{ github.run_attempt }}

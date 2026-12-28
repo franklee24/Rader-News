@@ -79,6 +79,8 @@ jobs:
 
                   raw, data_status, data_url = get(f"{base}/data/daily.json?live_verify={cache_bust}")
                   data = json.loads(raw.decode("utf-8"))
+                  b_raw, b_status, _ = get(f"{base}/data/b_daily.json?live_verify={cache_bust}")
+                  b_data = json.loads(b_raw.decode("utf-8"))
                   rows = data.get("ai_news") or []
                   candidates = [
                       item for item in rows
@@ -86,37 +88,25 @@ jobs:
                       and str(item.get("title") or "").strip()
                       and str(item.get("url") or "").strip()
                   ]
-                  if not candidates:
-                      raise RuntimeError(
-                          f"Live daily.json has no valid XiaoHu AI item; generated_beijing={data.get('generated_beijing')!r}, "
-                          f"ai_news={len(rows)}"
-                      )
-
                   valid = []
                   for item in candidates:
                       url = item["url"].strip()
                       parsed = urlparse(url)
-                      if parsed.scheme != "https" or parsed.hostname not in ("xiaohu.ai", "www.xiaohu.ai") or not parsed.path.startswith("/article/"):
-                          continue
-                      valid.append(item)
-                  if not valid:
+                      if parsed.scheme == "https" and parsed.hostname in ("xiaohu.ai", "www.xiaohu.ai") and parsed.path.startswith("/article/"):
+                          valid.append(item)
+                  if candidates and not valid:
                       raise RuntimeError("XiaoHu items exist but none has a valid https://xiaohu.ai/article/ URL")
 
-                  item = valid[0]
-                  print("LIVE LLM VERIFICATION PASSED")
+                  print("LIVE PAGES VERIFICATION PASSED")
                   print(f"homepage_http={page_status} url={page_url}")
-                  print(f"daily_json_http={data_status} url={data_url}")
-                  print(f"generated_beijing={data.get('generated_beijing')}")
-                  print(f"ai_news_count={len(rows)}")
+                  print(f"daily_json_http={data_status} generated_beijing={data.get('generated_beijing')} ai_news={len(rows)}")
+                  print(f"b_daily_json_http={b_status} b_generated_beijing={b_data.get('generated_beijing')}")
                   print(f"xiaohu_items_in_live_ai_news={len(valid)}")
-                  print(f"source={item.get('source')}")
-                  print(f"title={item.get('title')}")
-                  print(f"article_url={item.get('url')}")
                   break
               except Exception as exc:
                   last_error = str(exc)
                   print(f"Live Pages content not ready yet: {last_error}")
                   time.sleep(10)
           else:
-              raise SystemExit(f"LIVE LLM VERIFICATION FAILED after 5 minutes: {last_error}")
+              raise SystemExit(f"LIVE PAGES VERIFICATION FAILED after 5 minutes: {last_error}")
           PY

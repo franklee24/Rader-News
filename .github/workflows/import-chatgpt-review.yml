@@ -29,15 +29,27 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Resolve latest candidate archive
+      - name: Resolve matching candidate archive for response batch
         id: archive
         run: |
           python - <<'PYARCH'
-          import json, os
+          import glob, json, os
           from pathlib import Path
-          handoff=json.loads(Path("data/ai_review/handoff_latest.json").read_text())
-          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
-              print("run_id="+str(int(handoff["source_run_id"])),file=f)
+          batch_id = ""
+          parts = sorted(glob.glob("data/ai_review/response_parts/*.json"))
+          if parts:
+              batch_id = str(json.loads(Path(parts[0]).read_text(encoding="utf-8-sig")).get("batch_id") or "")
+          elif Path("data/ai_review/gemini_response.json").exists():
+              batch_id = str(json.loads(Path("data/ai_review/gemini_response.json").read_text(encoding="utf-8-sig")).get("batch_id") or "")
+          manifest_path = Path(f"data/ai_review/manifests/{batch_id}.json") if batch_id else Path("")
+          if not (batch_id and manifest_path.is_file()):
+              manifest_path = Path("data/ai_review/chatgpt_review_manifest.json")
+          handoff = json.loads(manifest_path.read_text(encoding="utf-8"))
+          if not handoff.get("source_run_id"):
+              handoff = json.loads(Path("data/ai_review/handoff_latest.json").read_text(encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print("run_id=" + str(int(handoff["source_run_id"])), file=f)
+              print("manifest_path=" + str(manifest_path), file=f)
           PYARCH
       - uses: actions/download-artifact@v4
         with:
@@ -46,18 +58,35 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/original
       - name: Validate B results, candidate integrity, and generate B edition + comparison
+        env:
+          PYTHONPATH: scripts
+          MANIFEST_PATH: ${{ steps.archive.outputs.manifest_path }}
         run: |
-          python -m py_compile scripts/apply_chatgpt_review.py scripts/merge_chatgpt_review_parts.py
+          python -m py_compile scripts/apply_chatgpt_review.py scripts/merge_chatgpt_review_parts.py scripts/gemini_checkpoint.py
+          PACK="$RUNNER_TEMP/original/ai_review/gemini_review_input.json"
+          if [ ! -f "$PACK" ] && [ -f "$RUNNER_TEMP/original/data/ai_review/gemini_review_input.json" ]; then
+            PACK="$RUNNER_TEMP/original/data/ai_review/gemini_review_input.json"
+          fi
+          A_FILE="$RUNNER_TEMP/original/ai_review/a_results.json"
+          if [ ! -f "$A_FILE" ] && [ -f "$RUNNER_TEMP/original/data/ai_review/a_results.json" ]; then
+            A_FILE="$RUNNER_TEMP/original/data/ai_review/a_results.json"
+          fi
           if compgen -G 'data/ai_review/response_parts/*.json' > /dev/null; then
-            python scripts/merge_chatgpt_review_parts.py --dry-run
-            python scripts/merge_chatgpt_review_parts.py
+            schema=$(python -c 'import glob,json,pathlib; p=sorted(glob.glob("data/ai_review/response_parts/*.json"))[0]; print(json.loads(pathlib.Path(p).read_text(encoding="utf-8-sig")).get("schema_version"))')
+            if [ "$schema" = "3" ]; then
+              python scripts/gemini_checkpoint.py "$PACK" data/ai_review/response_parts/*.json --directory "$RUNNER_TEMP/checkpoint_merged"
+              cp "$RUNNER_TEMP/checkpoint_merged/gemini_response.json" data/ai_review/gemini_response.json
+            else
+              python scripts/merge_chatgpt_review_parts.py --input "$MANIFEST_PATH" --dry-run
+              python scripts/merge_chatgpt_review_parts.py --input "$MANIFEST_PATH"
+            fi
           elif [ -f data/ai_review/gemini_response.json ]; then
             echo 'Using supplied full B response JSON.'
           else
             echo 'B import blocked: upload gemini_response.json or all response_parts/*.json files.' >&2
             exit 1
           fi
-          args=(--a-results "$RUNNER_TEMP/original/ai_review/a_results.json" --input-pack "$RUNNER_TEMP/original/ai_review/gemini_review_input.json" --manifest data/ai_review/chatgpt_review_manifest.json)
+          args=(--a-results "$A_FILE" --input-pack "$PACK" --manifest "$MANIFEST_PATH")
           python scripts/apply_chatgpt_review.py "${args[@]}" --dry-run
           python scripts/apply_chatgpt_review.py "${args[@]}"
           python - <<'PY'
