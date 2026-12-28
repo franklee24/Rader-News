@@ -222,8 +222,7 @@ jobs:
               if title: prev_top_titles.add(title)
           for edition in (previous_edition, prev):
               for e in edition.get('global_top',[]): add_prev_top(e)
-          # Keep all dated country stories from the 24-hour collection window, including stories
-          # that appeared in the prior edition. Repetition is controlled in GLOBAL TOP instead.
+          # Country stories are selected from the current edition window before this pass.
           undated=0
           # Use one country-neutral threshold. Minimums are coverage goals, not filler quotas;
           # only dated stories that meet the same value threshold are shown. Per-country maxima
@@ -242,7 +241,8 @@ jobs:
                   c['events']=keep[:desired]
                   c['count']=len(c['events'])
                   c['selection_score_threshold']=score_threshold
-                  c['selection_strategy']='country-neutral importance threshold; minimum is a goal, never a filler quota'
+                  if c.get('target_min') and c['count'] < c['target_min']:
+                      print(f"COUNTRY COVERAGE SHORTFALL: {c['country']} {c['count']}/{c['target_min']}")
           removed=0
           # Drop the duplicate description field after scoring; the UI uses summary.
           for tier in d.get('tiers',{}).values():

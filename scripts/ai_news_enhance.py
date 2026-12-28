@@ -23,6 +23,21 @@ from editorial_policy import EDITORIAL, policy, fingerprint, COUNTRY_FLOOR, AI_F
 from gemini_sheet import freshness
 from prepare_chatgpt_review import collect
 from apply_chatgpt_review import distinct_events
+COUNTRY_MINIMUM = 15
+COUNTRY_COVERAGE_FLOOR = 50
+
+
+def select_country_events(events, ceiling):
+    """Fill coverage gaps with current, AI-approved independent events."""
+    ranked = distinct_events(
+        [event for event in events if event.get("published_at") and event["importance"] >= COUNTRY_COVERAGE_FLOOR],
+        ceiling,
+        {},
+    )
+    preferred = [event for event in ranked if event["importance"] >= COUNTRY_FLOOR]
+    return ranked[:max(COUNTRY_MINIMUM, len(preferred))]
+
+
 BASE_SYSTEM = EDITORIAL
 OUTPUT = """Return ONLY valid JSON: {"items":[{"id":"exact input id","accepted":true,"screening_reason_zh":"简体中文理由",
 "score":0,"confidence":0.0,"reason_zh":"简体中文评分理由","event_key":"normalized event key",
@@ -375,8 +390,8 @@ def main():
     for name,tier in d.get("tiers", {}).items():
         for country in tier.values():
             ceiling=30 if name in ("tier1","tier2") else 15
-            country.update(target_min=0,target_max=ceiling,selection_score_threshold=COUNTRY_FLOOR)
-            country["events"]=distinct_events([e for e in country["events"] if e["importance"]>=COUNTRY_FLOOR],ceiling,{})
+            country.update(target_min=COUNTRY_MINIMUM, target_max=ceiling, selection_score_threshold=COUNTRY_COVERAGE_FLOOR)
+            country["events"] = select_country_events(country["events"], ceiling)
             country["count"] = len(country["events"])
     d["supplement"].sort(key=lambda e: (int(e.get("importance", 0) or 0), e.get("published_at") or ""), reverse=True)
     visible_pool = []

@@ -86,6 +86,19 @@ for _tier_name,_countries in CONFIG['tiers'].items():
   _query=quote(f'"{_en}" news when:1d')
   _url=f'https://news.google.com/rss/search?q={_query}&hl=en-US&gl=US&ceid=US:en'
   _COUNTRY_DISCOVERY_FEEDS.append((f'Google News {_name} discovery',_code,_url,'en'))
+# Local editions surface domestic stories that the US English search misses.
+_COUNTRY_LOCAL_DISCOVERY = {
+ 'BR': ('pt-BR', 'pt', 'Brasil'),
+ 'AU': ('en-AU', 'en', 'Australia'),
+ 'AE': ('ar-AE', 'ar', 'الإمارات'),
+ 'CH': ('de-CH', 'de', 'Schweiz'),
+ 'ZA': ('en-ZA', 'en', 'South Africa'),
+ 'AR': ('es-419', 'es-419', 'Argentina'),
+}
+for _code, (_locale, _language, _local_name) in _COUNTRY_LOCAL_DISCOVERY.items():
+ _query=quote(f'"{_local_name}" when:1d')
+ _url=f'https://news.google.com/rss/search?q={_query}&hl={_locale}&gl={_code}&ceid={_code}:{_language}'
+ _COUNTRY_DISCOVERY_FEEDS.append((f'Google News {_local_name} local discovery',_code,_url,_language))
 FEEDS.extend(_COUNTRY_DISCOVERY_FEEDS)
 print('[SOURCE-COVERAGE] added free country discovery feeds:',len(_COUNTRY_DISCOVERY_FEEDS))
 
