@@ -134,6 +134,30 @@ def resolve_providers():
     return providers
 
 
+def _salvage_partial_json(raw_text):
+    """If a model output truncates near max_tokens, recover complete top-level row arrays so follow-up turns finish only the remainder."""
+    key_match = re.search(r'"(screened|evaluated|decisions|scored|rows)"\s*:\s*\[', raw_text)
+    if not key_match:
+        return None
+    field = key_match.group(1)
+    pos = key_match.end()
+    recovered = []
+    decoder = json.JSONDecoder()
+    length = len(raw_text)
+    while pos < length:
+        while pos < length and raw_text[pos] in " \t\r\n,":
+            pos += 1
+        if pos >= length or raw_text[pos] == "]":
+            break
+        try:
+            item, next_pos = decoder.raw_decode(raw_text, pos)
+            recovered.append(item)
+            pos = next_pos
+        except json.JSONDecodeError:
+            break
+    return {field: recovered} if recovered else None
+
+
 class GeminiDialogSession:
     """Stateful multi-turn chat client with request budget, pacing, and usage tracking."""
 
@@ -144,9 +168,9 @@ class GeminiDialogSession:
                 "B Gemini dialog review blocked: configure GEMINI_API_KEY (or AI_API_KEY + AI_MODEL)."
             )
         self.provider_index = 0
-        self.max_requests = int(max_requests or os.getenv("B_MAX_DIALOG_REQUESTS", "100"))
+        self.max_requests = int(max_requests or os.getenv("B_MAX_DIALOG_REQUESTS", "160"))
         self.min_interval = float(
-            min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "6.0")
+            min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "7.5")
         )
         self.transport = transport
         self.request_count = 0
@@ -161,7 +185,7 @@ class GeminiDialogSession:
             return {"name": "mock", "model": "mock-gemini-dialog", "base_url": "", "api_key": ""}
         return self.providers[self.provider_index]
 
-    def send_turn(self, messages, max_tokens=8192, timeout=90):
+    def send_turn(self, messages, max_tokens=18000, timeout=120):
         """Send full multi-turn conversation messages and return parsed JSON object."""
         if self.transport is not None:
             if self.request_count >= self.max_requests:
@@ -192,7 +216,7 @@ class GeminiDialogSession:
                 raise
         raise DialogQuotaExhausted("All configured dialog providers exhausted quota.")
 
-    def _call_provider(self, provider, messages, max_tokens=8192, timeout=90):
+    def _call_provider(self, provider, messages, max_tokens=18000, timeout=120):
         base_url = provider["base_url"].rstrip("/")
         model = provider["model"]
         body = {
@@ -251,7 +275,15 @@ class GeminiDialogSession:
                 cleaned = raw_text
                 if cleaned.startswith("```"):
                     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.I | re.S).strip()
-                parsed = json.loads(cleaned)
+                try:
+                    parsed = json.loads(cleaned)
+                except json.JSONDecodeError:
+                    salvaged = _salvage_partial_json(cleaned)
+                    if salvaged:
+                        print(f"B_DIALOG_SALVAGED_PARTIAL_JSON keys={list(salvaged.keys())}", flush=True)
+                        parsed = salvaged
+                    else:
+                        raise
                 if not isinstance(parsed, dict):
                     raise RuntimeError("Dialog JSON response must be an object")
                 return parsed, json.dumps(parsed, ensure_ascii=False, separators=(",", ":"))
@@ -367,7 +399,7 @@ def _ensure_distinct_rationales(items, field, label):
             x[field] = (base + suffix)[:58]
 
 
-def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, score_chunk_size=55):
+def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, score_chunk_size=30):
     """Run a stateful multi-turn Gemini dialog (Turn 1 screen -> Turn 2+ score & translate) for one table sheet."""
     by_n = {r["n"]: r for r in sheet_rows}
     prior_events_hint = ""
@@ -391,8 +423,8 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
     messages.append({"role": "user", "content": turn1_prompt})
 
     screened_map = {}
-    for attempt in range(3):
-        reply, raw_reply = session.send_turn(messages, max_tokens=8192)
+    for attempt in range(4):
+        reply, raw_reply = session.send_turn(messages, max_tokens=18000)
         messages.append({"role": "assistant", "content": raw_reply})
         rows_returned = reply.get("screened") or reply.get("decisions") or reply.get("rows") or []
         if isinstance(rows_returned, list):
@@ -453,8 +485,8 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
         messages.append({"role": "user", "content": turn2_prompt})
 
         pending_ns = list(target_ns)
-        for attempt in range(3):
-            reply, raw_reply = session.send_turn(messages, max_tokens=8192)
+        for attempt in range(4):
+            reply, raw_reply = session.send_turn(messages, max_tokens=18000)
             messages.append({"role": "assistant", "content": raw_reply})
             eval_rows = reply.get("evaluated") or reply.get("scored") or reply.get("rows") or []
             invalid_details = []
@@ -570,11 +602,11 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
     return sheet_results, len(messages) // 2
 
 
-def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=55):
+def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=30):
     """Execute automated multi-turn Gemini dialog review across the full candidate pack."""
     started = time.monotonic()
     rows = verify_pack(pack)
-    sheet_size = max(20, min(200, int(sheet_size or os.getenv("B_DIALOG_SHEET_SIZE", "120"))))
+    sheet_size = max(20, min(200, int(sheet_size or os.getenv("B_DIALOG_SHEET_SIZE", "60"))))
     guidance = (pack.get("meta") or {}).get("reader_guidance")
     shared_policy = policy(guidance)
     policy_sha = fingerprint(shared_policy)
