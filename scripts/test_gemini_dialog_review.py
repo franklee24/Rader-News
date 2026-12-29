@@ -68,17 +68,17 @@ class TestGeminiDialogAndElasticCaps(unittest.TestCase):
         self.assertEqual(len(importer.select_b_country_events(few)), 3)
         self.assertEqual(len(select_country_events(few)), 3)
 
-        # 24 items, only 8 major (>=70) and 16 routine (55..68) -> capped at normal target 15
-        routine_day = [make_ev(i, 75 if i < 8 else 62) for i in range(24)]
+        # 24 items, only 8 national-major (>=80) and 16 routine/important (62..78) -> capped at normal target 15
+        routine_day = [make_ev(i, 83 if i < 8 else 75) for i in range(24)]
         self.assertEqual(len(importer.select_b_country_events(routine_day)), 15)
         self.assertEqual(len(select_country_events(routine_day)), 15)
 
-        # 26 items, 22 major (>=70) -> scales dynamically above 15 to 22!
-        busy_major_day = [make_ev(i, 82 if i < 22 else 60) for i in range(26)]
+        # 26 items, 22 national-major (>=80) -> scales dynamically above 15 to 22!
+        busy_major_day = [make_ev(i, 85 if i < 22 else 68) for i in range(26)]
         self.assertEqual(len(importer.select_b_country_events(busy_major_day)), 22)
         self.assertEqual(len(select_country_events(busy_major_day)), 22)
 
-        # 45 items, 38 major (>=70) -> hard capped at 30!
+        # 45 items, 38 national-major (>=80) -> hard capped at 30!
         extreme_day = [make_ev(i, 88) for i in range(45)]
         self.assertEqual(len(importer.select_b_country_events(extreme_day)), 30)
         self.assertEqual(len(select_country_events(extreme_day)), 30)
