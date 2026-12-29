@@ -245,9 +245,13 @@ class GeminiDialogSession:
                 with self._lock:
                     self.provider_fail_streak[idx] += 1
                     streak = self.provider_fail_streak[idx]
-                    if "HTTP 404" in msg or "HTTP 401" in msg or "HTTP 403" in msg:
+                    if "HTTP 404" in msg or "HTTP 401" in msg or "HTTP 403" in msg or "HTTP 413" in msg:
                         self.permanently_disabled.add(idx)
                         self.exhausted_providers.append(f"{provider['name']}: {msg[:180]}")
+                        print(
+                            f"B_DIALOG_PROVIDER_DISABLED provider={provider['name']} reason={msg[:120]}",
+                            flush=True,
+                        )
                     elif streak >= 2:
                         self.provider_cooldown_until[idx] = turn_seq + 5
                         print(
