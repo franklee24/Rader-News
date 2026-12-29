@@ -477,9 +477,22 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
     messages.append({"role": "user", "content": turn1_prompt})
 
     screened_map = {}
-    for attempt in range(4):
-        reply, raw_reply = session.send_turn(messages, max_tokens=18000)
-        messages.append({"role": "assistant", "content": raw_reply})
+    for attempt in range(8):
+        if attempt >= 3:
+            missing_n = sorted(set(by_n) - set(screened_map))
+            compact_rows = [by_n[n] for n in missing_n[:20]]
+            turn_msgs = [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": (
+                    f"【筛选缺行补齐】请仅对以下 {len(compact_rows)} 条新闻完成筛选与事件归并，返回严格 JSON：\n"
+                    + json.dumps(compact_rows, ensure_ascii=False, separators=(",", ":"))
+                    + '\n返回格式：{"screened":[[原行号n,"keep或reject","规范event_key","针对该条具体事实的中文筛选理由(<=50字)"]]}'
+                )},
+            ]
+            reply, raw_reply = session.send_turn(turn_msgs, max_tokens=18000)
+        else:
+            reply, raw_reply = session.send_turn(messages, max_tokens=18000)
+            messages.append({"role": "assistant", "content": raw_reply})
         rows_returned = reply.get("screened") or reply.get("decisions") or reply.get("rows") or []
         if isinstance(rows_returned, list):
             for entry in rows_returned:
@@ -512,12 +525,13 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
         missing_n = sorted(set(by_n) - set(screened_map))
         if not missing_n:
             break
-        followup = (
-            f"刚才的筛选结果还缺少以下 {len(missing_n)} 个原行号：{missing_n}。\n"
-            "请在同一对话上下文中仅补齐这些行号的筛选 JSON："
-            '{"screened":[[原行号n,"keep或reject","规范event_key","具体中文筛选理由(<=50字)"]]}'
-        )
-        messages.append({"role": "user", "content": followup})
+        if attempt < 2:
+            followup = (
+                f"刚才的筛选结果还缺少以下 {len(missing_n)} 个原行号：{missing_n}。\n"
+                "请在同一对话上下文中仅补齐这些行号的筛选 JSON："
+                '{"screened":[[原行号n,"keep或reject","规范event_key","具体中文筛选理由(<=50字)"]]}'
+            )
+            messages.append({"role": "user", "content": followup})
 
     still_missing = sorted(set(by_n) - set(screened_map))
     if still_missing:
@@ -539,9 +553,21 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
         messages.append({"role": "user", "content": turn2_prompt})
 
         pending_ns = list(target_ns)
-        for attempt in range(4):
-            reply, raw_reply = session.send_turn(messages, max_tokens=18000)
-            messages.append({"role": "assistant", "content": raw_reply})
+        for attempt in range(8):
+            if attempt >= 3:
+                compact_rows = [by_n[n] for n in pending_ns[:15]]
+                turn_msgs = [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": (
+                        f"【评分翻译缺行补齐】请对以下 {len(compact_rows)} 条已保留新闻完成 0-100 整数评分、置信度(0.55-1.0)、中文分类、完整自然简体中文标题 title_zh（禁止残留连续4个以上小写英文单词）、具体中文评分理由(<=55字)和待核实事实数组：\n"
+                        + json.dumps(compact_rows, ensure_ascii=False, separators=(",", ":"))
+                        + '\n返回严格 JSON：{"evaluated":[[原行号n,0至100整数分,0.55至1置信度,"中文分类","完整简体中文标题title_zh","具体中文评分理由(<=55字)",[]]]}'
+                    )},
+                ]
+                reply, raw_reply = session.send_turn(turn_msgs, max_tokens=18000)
+            else:
+                reply, raw_reply = session.send_turn(messages, max_tokens=18000)
+                messages.append({"role": "assistant", "content": raw_reply})
             eval_rows = reply.get("evaluated") or reply.get("scored") or reply.get("rows") or []
             invalid_details = []
             if isinstance(eval_rows, list):
@@ -606,14 +632,15 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
             ]
             if not pending_ns:
                 break
-            hint = "; ".join(f"行{n}:{why}" for n, why in invalid_details[:10])
-            repair_prompt = (
-                f"以下保留行号仍缺有效评分或合规简体中文标题：{pending_ns}。"
-                + (f"（原因：{hint}）" if hint else "")
-                + "\n请对上述行号重新输出严格合法的 evaluated JSON（确保 title_zh 为完整通顺简体中文且不含连续4个以上小写英文词）：\n"
-                '{"evaluated":[[原行号n,0至100整数分,0.55至1置信度,"中文分类","完整简体中文标题title_zh","具体中文评分理由(<=55字)",[]]]}'
-            )
-            messages.append({"role": "user", "content": repair_prompt})
+            if attempt < 2:
+                hint = "; ".join(f"行{n}:{why}" for n, why in invalid_details[:10])
+                repair_prompt = (
+                    f"以下保留行号仍缺有效评分或合规简体中文标题：{pending_ns}。"
+                    + (f"（原因：{hint}）" if hint else "")
+                    + "\n请对上述行号重新输出严格合法的 evaluated JSON（确保 title_zh 为完整通顺简体中文且不含连续4个以上小写英文词）：\n"
+                    '{"evaluated":[[原行号n,0至100整数分,0.55至1置信度,"中文分类","完整简体中文标题title_zh","具体中文评分理由(<=55字)",[]]]}'
+                )
+                messages.append({"role": "user", "content": repair_prompt})
 
         unresolved = [
             n for n in target_ns
