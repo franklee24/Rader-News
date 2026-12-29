@@ -16,10 +16,12 @@ import hashlib
 import json
 import os
 import re
+import threading
 import time
 import urllib.error
 import urllib.request
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from editorial_policy import MIN_CONFIDENCE, fingerprint, policy
@@ -175,9 +177,10 @@ class GeminiDialogSession:
         self.provider_fail_streak = Counter()
         self.provider_cooldown_until = {}
         self._turn_seq = 0
+        self._lock = threading.Lock()
         self.max_requests = int(max_requests or os.getenv("B_MAX_DIALOG_REQUESTS", "320"))
         self.min_interval = float(
-            min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "6.0")
+            min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "2.5")
         )
         self.transport = transport
         self.request_count = 0
@@ -209,26 +212,28 @@ class GeminiDialogSession:
                 self.usage[k] += int((usage or {}).get(k, 0) or 0)
             return reply_obj, json.dumps(reply_obj, ensure_ascii=False, separators=(",", ":"))
 
-        self._turn_seq += 1
-        available = [i for i in range(len(self.providers)) if i not in self.permanently_disabled]
-        if not available:
-            raise DialogQuotaExhausted("All configured dialog providers exhausted quota.")
-
-        # Prefer providers not currently in cooldown; if all are cooling down, try them all in order.
-        active_indices = [i for i in available if self.provider_cooldown_until.get(i, 0) <= self._turn_seq]
-        if not active_indices:
-            active_indices = available
+        with self._lock:
+            self._turn_seq += 1
+            turn_seq = self._turn_seq
+            available = [i for i in range(len(self.providers)) if i not in self.permanently_disabled]
+            if not available:
+                raise DialogQuotaExhausted("All configured dialog providers exhausted quota.")
+            active_indices = [i for i in available if self.provider_cooldown_until.get(i, 0) <= turn_seq]
+            if not active_indices:
+                active_indices = available
 
         last_err = None
         for idx in active_indices:
             provider = self.providers[idx]
             try:
                 result = self._call_provider(provider, messages, max_tokens=max_tokens, timeout=timeout)
-                self.provider_fail_streak[idx] = 0
+                with self._lock:
+                    self.provider_fail_streak[idx] = 0
                 return result
             except DialogQuotaExhausted as exc:
-                self.permanently_disabled.add(idx)
-                self.exhausted_providers.append(f"{provider['name']}: {str(exc)[:200]}")
+                with self._lock:
+                    self.permanently_disabled.add(idx)
+                    self.exhausted_providers.append(f"{provider['name']}: {str(exc)[:200]}")
                 last_err = exc
                 print(f"B_DIALOG_PROVIDER_DISABLED provider={provider['name']} reason=hard_quota", flush=True)
                 continue
@@ -237,17 +242,18 @@ class GeminiDialogSession:
             except Exception as exc:
                 last_err = exc
                 msg = str(exc)
-                self.provider_fail_streak[idx] += 1
-                if "HTTP 404" in msg or "HTTP 401" in msg or "HTTP 403" in msg:
-                    self.permanently_disabled.add(idx)
-                    self.exhausted_providers.append(f"{provider['name']}: {msg[:180]}")
-                elif self.provider_fail_streak[idx] >= 2:
-                    # Skip degraded/503/timeout providers for 5 turns instead of stalling every turn.
-                    self.provider_cooldown_until[idx] = self._turn_seq + 5
-                    print(
-                        f"B_DIALOG_PROVIDER_COOLDOWN provider={provider['name']} turns=5 streak={self.provider_fail_streak[idx]}",
-                        flush=True,
-                    )
+                with self._lock:
+                    self.provider_fail_streak[idx] += 1
+                    streak = self.provider_fail_streak[idx]
+                    if "HTTP 404" in msg or "HTTP 401" in msg or "HTTP 403" in msg:
+                        self.permanently_disabled.add(idx)
+                        self.exhausted_providers.append(f"{provider['name']}: {msg[:180]}")
+                    elif streak >= 2:
+                        self.provider_cooldown_until[idx] = turn_seq + 5
+                        print(
+                            f"B_DIALOG_PROVIDER_COOLDOWN provider={provider['name']} turns=5 streak={streak}",
+                            flush=True,
+                        )
                 print(
                     f"B_DIALOG_TURN_FAILOVER from={provider['name']} reason={msg[:160]}",
                     flush=True,
@@ -277,16 +283,19 @@ class GeminiDialogSession:
         encoded = json.dumps(body, ensure_ascii=False).encode("utf-8")
         last_error = None
         for attempt in range(2):
-            if self.request_count >= self.max_requests:
-                raise DialogBudgetExceeded(
-                    f"B dialog request budget reached ({self.request_count}/{self.max_requests})"
-                )
-            wait = self.min_interval - (time.monotonic() - self.last_request_at)
+            with self._lock:
+                if self.request_count >= self.max_requests:
+                    raise DialogBudgetExceeded(
+                        f"B dialog request budget reached ({self.request_count}/{self.max_requests})"
+                    )
+                now = time.monotonic()
+                target_time = max(now, self.last_request_at + self.min_interval)
+                wait = target_time - now
+                self.last_request_at = target_time
+                self.request_count += 1
+                self.provider_calls[provider["name"]] += 1
             if wait > 0:
                 time.sleep(wait)
-            self.last_request_at = time.monotonic()
-            self.request_count += 1
-            self.provider_calls[provider["name"]] += 1
 
             req = urllib.request.Request(
                 base_url + "/chat/completions",
@@ -302,8 +311,9 @@ class GeminiDialogSession:
                 with urllib.request.urlopen(req, timeout=timeout) as resp:
                     payload = json.loads(resp.read().decode("utf-8"))
                 usage = payload.get("usage") or {}
-                for k in ("prompt_tokens", "completion_tokens", "total_tokens"):
-                    self.usage[k] += int(usage.get(k, 0) or 0)
+                with self._lock:
+                    for k in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                        self.usage[k] += int(usage.get(k, 0) or 0)
                 choices = payload.get("choices") or []
                 if not choices:
                     raise RuntimeError("Dialog endpoint returned empty choices")
@@ -642,7 +652,7 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
     return sheet_results, len(messages) // 2
 
 
-def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=30):
+def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=30, workers=None):
     """Execute automated multi-turn Gemini dialog review across the full candidate pack."""
     started = time.monotonic()
     rows = verify_pack(pack)
@@ -652,10 +662,13 @@ def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=30):
     policy_sha = fingerprint(shared_policy)
 
     session = session or GeminiDialogSession()
+    if workers is None:
+        workers = 1 if session.transport is not None else max(1, min(6, int(os.getenv("B_DIALOG_WORKERS", "3"))))
     # Scale safety budget proportionally on very large morning batches (>2,500 candidates).
     session.max_requests = max(session.max_requests, len(rows) // 8)
     print(
-        f"B_DIALOG_POLICY {policy_sha} candidates={len(rows)} sheet_size={sheet_size} max_requests={session.max_requests}",
+        f"B_DIALOG_POLICY {policy_sha} candidates={len(rows)} sheet_size={sheet_size} "
+        f"workers={workers} max_requests={session.max_requests}",
         flush=True,
     )
     sheets = group_rows_for_sheets(rows, pack["generated_beijing"], sheet_size)
@@ -664,19 +677,47 @@ def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=30):
     all_results = {}
     seen_kept_events = {}
     total_turns = 0
+    done_sheets = 0
 
-    for idx, sheet_rows in enumerate(sheets, 1):
-        sheet_out, turns = review_sheet_dialog(
-            session, system_prompt, sheet_rows, seen_kept_events, score_chunk_size=score_chunk_size
-        )
-        all_results.update(sheet_out)
-        total_turns += turns
-        kept_so_far = sum(1 for r in all_results.values() if r[1] == "keep")
-        print(
-            f"B_DIALOG_SHEET {idx}/{len(sheets)} covered={len(all_results)}/{len(rows)} "
-            f"kept={kept_so_far} turns={total_turns} requests={session.request_count}",
-            flush=True,
-        )
+    if workers <= 1 or len(sheets) <= 1:
+        for idx, sheet_rows in enumerate(sheets, 1):
+            sheet_out, turns = review_sheet_dialog(
+                session, system_prompt, sheet_rows, seen_kept_events, score_chunk_size=score_chunk_size
+            )
+            all_results.update(sheet_out)
+            total_turns += turns
+            kept_so_far = sum(1 for r in all_results.values() if r[1] == "keep")
+            elapsed = round(time.monotonic() - started, 1)
+            print(
+                f"B_DIALOG_SHEET {idx}/{len(sheets)} covered={len(all_results)}/{len(rows)} "
+                f"kept={kept_so_far} turns={total_turns} requests={session.request_count} elapsed={elapsed}s",
+                flush=True,
+            )
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            futures = {
+                executor.submit(
+                    review_sheet_dialog,
+                    session,
+                    system_prompt,
+                    sheet_rows,
+                    dict(seen_kept_events),
+                    score_chunk_size,
+                ): idx
+                for idx, sheet_rows in enumerate(sheets, 1)
+            }
+            for future in as_completed(futures):
+                sheet_out, turns = future.result()
+                done_sheets += 1
+                all_results.update(sheet_out)
+                total_turns += turns
+                kept_so_far = sum(1 for r in all_results.values() if r[1] == "keep")
+                elapsed = round(time.monotonic() - started, 1)
+                print(
+                    f"B_DIALOG_SHEET {done_sheets}/{len(sheets)} covered={len(all_results)}/{len(rows)} "
+                    f"kept={kept_so_far} turns={total_turns} requests={session.request_count} elapsed={elapsed}s",
+                    flush=True,
+                )
 
     if set(all_results) != set(range(1, len(rows) + 1)):
         missing = sorted(set(range(1, len(rows) + 1)) - set(all_results))

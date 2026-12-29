@@ -588,8 +588,9 @@ jobs:
           RADAR_OPENROUTER_FALLBACK_KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
           RADAR_GROQ_FALLBACK_KEY: ${{ secrets.GROQ }}
           B_DIALOG_SHEET_SIZE: '60'
+          B_DIALOG_WORKERS: '3'
           B_MAX_DIALOG_REQUESTS: '320'
-          B_MIN_REQUEST_INTERVAL: '6.0'
+          B_MIN_REQUEST_INTERVAL: '2.5'
         run: |
           set -euo pipefail
           PACK="$GITHUB_WORKSPACE/data/ai_review/gemini_review_input.json"
