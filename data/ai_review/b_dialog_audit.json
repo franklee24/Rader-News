@@ -1,25 +1,33 @@
 {
   "schema_version": 1,
-  "batch_id": "66ad486eabc6aa219625",
-  "sheet": "82f4668d722676d41708",
-  "generated_beijing": "2026-12-29 06:00",
+  "batch_id": "1e45a4be265f3df7a1c4",
+  "sheet": "3e9cc79f672691411877",
+  "generated_beijing": "2026-12-29 17:00",
   "review_mode": "automated_gemini_dialog",
-  "policy_sha256": "14a63a02a95fc83130fb39160c6b2aad262cafa902df9ec31eb5392a1f615bce",
-  "candidate_count": 2911,
-  "kept_count": 1765,
-  "rejected_count": 1146,
-  "dialog_sheets": 49,
-  "dialog_turns": 152,
-  "http_requests": 159,
+  "policy_sha256": "4ba0e3b1a6f4d7a8e4b77066989cfc922c76d456f33d7263a6d21b4605399785",
+  "candidate_count": 2078,
+  "kept_count": 1010,
+  "rejected_count": 1068,
+  "dialog_sheets": 35,
+  "dialog_turns": 95,
+  "http_requests": 124,
   "providers": {
-    "Gemini Dialog (gemini-3.5-flash-lite)": 159
+    "Gemini Dialog (gemini-3.5-flash-lite)": 12,
+    "Gemini Dialog (gemini-2.5-flash)": 1,
+    "Gemini Dialog (gemini-2.5-flash-lite)": 1,
+    "NVIDIA NIM": 107,
+    "OpenRouter": 3
   },
-  "primary_model": "gemini-3.5-flash-lite",
-  "exhausted_providers": [],
+  "primary_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "exhausted_providers": [
+    "Gemini Dialog (gemini-2.5-flash): Dialog HTTP 404: [{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemi",
+    "Gemini Dialog (gemini-2.5-flash-lite): Dialog HTTP 404: [{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models",
+    "Gemini Dialog (gemini-3.5-flash-lite): [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d"
+  ],
   "usage": {
-    "prompt_tokens": 2350769,
-    "completion_tokens": 280341,
-    "total_tokens": 2631110
+    "prompt_tokens": 1486238,
+    "completion_tokens": 250465,
+    "total_tokens": 1736703
   },
-  "elapsed_seconds": 1257.39
+  "elapsed_seconds": 1840.27
 }
