@@ -21,6 +21,11 @@ required = [
     'rader-importance-feedback',
     'getImportanceVoterId',
     'shared-database',
+    'flushPendingImportanceFeedback',
+    'id="brandRefreshBtn"',
+    'refreshRadarNews',
+    'brandRadarSpin',
+    'id="refreshToast"',
 ]
 missing = [item for item in required if item not in html]
 if missing:

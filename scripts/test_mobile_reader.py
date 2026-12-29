@@ -39,5 +39,11 @@ with sync_playwright() as p:
         page.click('#settingsButton')
         page.click('#variant'+choice)
         assert page.inner_text('#updated').startswith('纯AI' if choice=='A' else '人工AI')
+    # Verify clicking both the radar icon and '雷达新闻' title triggers refresh animation & toast
+    for selector in ('#brandRefreshBtn .brand-logo', '#brandRefreshBtn .brand-title span'):
+        page.click(selector)
+        assert page.evaluate('document.getElementById("brandRefreshBtn").classList.contains("is-refreshing")')
+        page.wait_for_function('!document.getElementById("brandRefreshBtn").classList.contains("is-refreshing")')
+        assert '雷达信号已刷新' in page.inner_text('#refreshToast')
     assert page.locator('#topgrid article time').count() > 0
     assert not errors, errors
