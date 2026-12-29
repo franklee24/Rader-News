@@ -237,7 +237,7 @@ jobs:
                   keep.sort(key=lambda e:(int(e.get('importance',0)),e.get('published_at') or ''),reverse=True)
                   maximum=min(30,max(15,int(c.get('target_max') or 30)))
                   qualifying=sum(1 for e in keep if int(e.get('importance',0))>=score_threshold)
-                  major=sum(1 for e in keep if int(e.get('importance',0))>=70)
+                  major=sum(1 for e in keep if int(e.get('importance',0))>=80)
                   desired=min(maximum,qualifying,max(15,major))
                   c['events']=keep[:desired]
                   c['count']=len(c['events'])
@@ -572,7 +572,7 @@ jobs:
         id: b_auto_dialog
         if: always() && steps.prepare_b.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 45
+        timeout-minutes: 60
         shell: bash
         env:
           PYTHONPATH: ${{ github.workspace }}/scripts
@@ -584,9 +584,9 @@ jobs:
           RADAR_NVIDIA_FALLBACK_KEY: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
           RADAR_OPENROUTER_FALLBACK_KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
           RADAR_GROQ_FALLBACK_KEY: ${{ secrets.GROQ }}
-          B_DIALOG_SHEET_SIZE: '60'
-          B_MAX_DIALOG_REQUESTS: '160'
-          B_MIN_REQUEST_INTERVAL: '7.5'
+          B_DIALOG_SHEET_SIZE: '75'
+          B_MAX_DIALOG_REQUESTS: '320'
+          B_MIN_REQUEST_INTERVAL: '6.5'
         run: |
           set -euo pipefail
           PACK="$GITHUB_WORKSPACE/data/ai_review/gemini_review_input.json"

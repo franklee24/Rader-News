@@ -172,9 +172,9 @@ class GeminiDialogSession:
                 "B Gemini dialog review blocked: configure GEMINI_API_KEY (or AI_API_KEY + AI_MODEL)."
             )
         self.permanently_disabled = set()
-        self.max_requests = int(max_requests or os.getenv("B_MAX_DIALOG_REQUESTS", "160"))
+        self.max_requests = int(max_requests or os.getenv("B_MAX_DIALOG_REQUESTS", "320"))
         self.min_interval = float(
-            min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "7.5")
+            min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "6.5")
         )
         self.transport = transport
         self.request_count = 0
@@ -622,17 +622,22 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
     return sheet_results, len(messages) // 2
 
 
-def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=30):
+def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=40):
     """Execute automated multi-turn Gemini dialog review across the full candidate pack."""
     started = time.monotonic()
     rows = verify_pack(pack)
-    sheet_size = max(20, min(200, int(sheet_size or os.getenv("B_DIALOG_SHEET_SIZE", "60"))))
+    sheet_size = max(20, min(200, int(sheet_size or os.getenv("B_DIALOG_SHEET_SIZE", "75"))))
     guidance = (pack.get("meta") or {}).get("reader_guidance")
     shared_policy = policy(guidance)
     policy_sha = fingerprint(shared_policy)
-    print(f"B_DIALOG_POLICY {policy_sha} candidates={len(rows)} sheet_size={sheet_size}", flush=True)
 
     session = session or GeminiDialogSession()
+    # Scale safety budget proportionally on very large morning batches (>2,500 candidates).
+    session.max_requests = max(session.max_requests, len(rows) // 8)
+    print(
+        f"B_DIALOG_POLICY {policy_sha} candidates={len(rows)} sheet_size={sheet_size} max_requests={session.max_requests}",
+        flush=True,
+    )
     sheets = group_rows_for_sheets(rows, pack["generated_beijing"], sheet_size)
     system_prompt = build_system_prompt(shared_policy, pack["generated_beijing"], len(rows))
 

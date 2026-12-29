@@ -30,7 +30,7 @@ concurrency:
 jobs:
   b-dialog-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       - name: Checkout latest main
         uses: actions/checkout@v4
@@ -114,9 +114,9 @@ jobs:
           RADAR_NVIDIA_FALLBACK_KEY: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
           RADAR_OPENROUTER_FALLBACK_KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
           RADAR_GROQ_FALLBACK_KEY: ${{ secrets.GROQ }}
-          B_DIALOG_SHEET_SIZE: '60'
-          B_MAX_DIALOG_REQUESTS: '160'
-          B_MIN_REQUEST_INTERVAL: '7.5'
+          B_DIALOG_SHEET_SIZE: '75'
+          B_MAX_DIALOG_REQUESTS: '320'
+          B_MIN_REQUEST_INTERVAL: '6.5'
         run: |
           set -euo pipefail
           python -m py_compile scripts/gemini_dialog_review.py scripts/apply_chatgpt_review.py scripts/gemini_sheet.py
