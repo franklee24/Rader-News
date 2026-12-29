@@ -142,6 +142,8 @@ jobs:
           fi
       - name: Refresh shared advisory rules
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
           KEY: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE || secrets.CF_API_TOKEN }}
         run: python scripts/reader_rules.py
@@ -491,6 +493,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/daily.json data/history/ data/source_health.json data/ai_review/a_results.json
+          if [ -f data/ai_review/reader_preferences.json ]; then git add data/ai_review/reader_preferences.json; fi
           if git diff --cached --quiet; then
             echo "No snapshot changes to commit"
           else
