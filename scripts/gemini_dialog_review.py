@@ -172,9 +172,12 @@ class GeminiDialogSession:
                 "B Gemini dialog review blocked: configure GEMINI_API_KEY (or AI_API_KEY + AI_MODEL)."
             )
         self.permanently_disabled = set()
+        self.provider_fail_streak = Counter()
+        self.provider_cooldown_until = {}
+        self._turn_seq = 0
         self.max_requests = int(max_requests or os.getenv("B_MAX_DIALOG_REQUESTS", "320"))
         self.min_interval = float(
-            min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "6.5")
+            min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "6.0")
         )
         self.transport = transport
         self.request_count = 0
@@ -192,8 +195,8 @@ class GeminiDialogSession:
                 return p
         return self.providers[0]
 
-    def send_turn(self, messages, max_tokens=18000, timeout=120):
-        """Send full multi-turn conversation messages with per-turn 503/timeout failover across models."""
+    def send_turn(self, messages, max_tokens=18000, timeout=75):
+        """Send full multi-turn conversation messages with fast failover and degraded-provider cooldown."""
         if self.transport is not None:
             if self.request_count >= self.max_requests:
                 raise DialogBudgetExceeded(
@@ -206,15 +209,23 @@ class GeminiDialogSession:
                 self.usage[k] += int((usage or {}).get(k, 0) or 0)
             return reply_obj, json.dumps(reply_obj, ensure_ascii=False, separators=(",", ":"))
 
-        active_indices = [i for i in range(len(self.providers)) if i not in self.permanently_disabled]
-        if not active_indices:
+        self._turn_seq += 1
+        available = [i for i in range(len(self.providers)) if i not in self.permanently_disabled]
+        if not available:
             raise DialogQuotaExhausted("All configured dialog providers exhausted quota.")
+
+        # Prefer providers not currently in cooldown; if all are cooling down, try them all in order.
+        active_indices = [i for i in available if self.provider_cooldown_until.get(i, 0) <= self._turn_seq]
+        if not active_indices:
+            active_indices = available
 
         last_err = None
         for idx in active_indices:
             provider = self.providers[idx]
             try:
-                return self._call_provider(provider, messages, max_tokens=max_tokens, timeout=timeout)
+                result = self._call_provider(provider, messages, max_tokens=max_tokens, timeout=timeout)
+                self.provider_fail_streak[idx] = 0
+                return result
             except DialogQuotaExhausted as exc:
                 self.permanently_disabled.add(idx)
                 self.exhausted_providers.append(f"{provider['name']}: {str(exc)[:200]}")
@@ -226,9 +237,17 @@ class GeminiDialogSession:
             except Exception as exc:
                 last_err = exc
                 msg = str(exc)
+                self.provider_fail_streak[idx] += 1
                 if "HTTP 404" in msg or "HTTP 401" in msg or "HTTP 403" in msg:
                     self.permanently_disabled.add(idx)
                     self.exhausted_providers.append(f"{provider['name']}: {msg[:180]}")
+                elif self.provider_fail_streak[idx] >= 2:
+                    # Skip degraded/503/timeout providers for 5 turns instead of stalling every turn.
+                    self.provider_cooldown_until[idx] = self._turn_seq + 5
+                    print(
+                        f"B_DIALOG_PROVIDER_COOLDOWN provider={provider['name']} turns=5 streak={self.provider_fail_streak[idx]}",
+                        flush=True,
+                    )
                 print(
                     f"B_DIALOG_TURN_FAILOVER from={provider['name']} reason={msg[:160]}",
                     flush=True,
@@ -236,7 +255,7 @@ class GeminiDialogSession:
                 continue
         raise last_err or DialogQuotaExhausted("All configured dialog models failed on this turn.")
 
-    def _call_provider(self, provider, messages, max_tokens=18000, timeout=120):
+    def _call_provider(self, provider, messages, max_tokens=18000, timeout=75):
         base_url = provider["base_url"].rstrip("/")
         model = provider["model"]
         body = {
@@ -257,7 +276,7 @@ class GeminiDialogSession:
 
         encoded = json.dumps(body, ensure_ascii=False).encode("utf-8")
         last_error = None
-        for attempt in range(3):
+        for attempt in range(2):
             if self.request_count >= self.max_requests:
                 raise DialogBudgetExceeded(
                     f"B dialog request budget reached ({self.request_count}/{self.max_requests})"
@@ -312,24 +331,24 @@ class GeminiDialogSession:
                 last_error = RuntimeError(f"Dialog HTTP {exc.code}: {detail[:300]}")
                 if _is_hard_quota(exc.code, detail):
                     raise DialogQuotaExhausted(detail[:400]) from exc
-                if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
+                if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 1:
                     raise last_error from exc
                 retry_after = exc.headers.get("Retry-After")
                 try:
-                    delay = min(45.0, max(3.0, float(retry_after))) if retry_after else min(45.0, 5.0 * (attempt + 1))
+                    delay = min(20.0, max(2.0, float(retry_after))) if retry_after else 4.0
                 except (TypeError, ValueError):
-                    delay = min(45.0, 5.0 * (attempt + 1))
+                    delay = 4.0
                 time.sleep(delay)
             except (json.JSONDecodeError, ValueError, RuntimeError) as exc:
                 last_error = exc
-                if attempt == 2:
+                if attempt == 1:
                     raise
-                time.sleep(min(10.0, 2.0 * (attempt + 1)))
+                time.sleep(2.0)
             except (TimeoutError, urllib.error.URLError, OSError) as exc:
                 last_error = RuntimeError(f"Dialog network error: {str(exc)[:240]}")
-                if attempt == 2:
+                if attempt == 1:
                     raise last_error from exc
-                time.sleep(min(20.0, 4.0 * (attempt + 1)))
+                time.sleep(3.0)
         raise last_error or RuntimeError("Dialog request failed")
 
 
@@ -623,11 +642,11 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
     return sheet_results, len(messages) // 2
 
 
-def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=40):
+def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=30):
     """Execute automated multi-turn Gemini dialog review across the full candidate pack."""
     started = time.monotonic()
     rows = verify_pack(pack)
-    sheet_size = max(20, min(200, int(sheet_size or os.getenv("B_DIALOG_SHEET_SIZE", "75"))))
+    sheet_size = max(20, min(200, int(sheet_size or os.getenv("B_DIALOG_SHEET_SIZE", "60"))))
     guidance = (pack.get("meta") or {}).get("reader_guidance")
     shared_policy = policy(guidance)
     policy_sha = fingerprint(shared_policy)
