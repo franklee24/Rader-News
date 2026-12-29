@@ -122,12 +122,12 @@ def resolve_providers():
             "model": ai_model,
         })
     fallbacks = [
-        ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY") or os.getenv("GROQ_API_KEY"),
-         "https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
         ("NVIDIA NIM", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"),
          "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
         ("OpenRouter", os.getenv("RADAR_OPENROUTER_FALLBACK_KEY"),
          "https://openrouter.ai/api/v1", "nvidia/nemotron-3.5-super-vl:free"),
+        ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY") or os.getenv("GROQ_API_KEY"),
+         "https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
     ]
     for name, key, url, model in fallbacks:
         if key:
@@ -664,8 +664,8 @@ def run_dialog_review(pack, session=None, sheet_size=None, score_chunk_size=30, 
     session = session or GeminiDialogSession()
     if workers is None:
         workers = 1 if session.transport is not None else max(1, min(6, int(os.getenv("B_DIALOG_WORKERS", "3"))))
-    # Scale safety budget proportionally on very large morning batches (>2,500 candidates).
-    session.max_requests = max(session.max_requests, len(rows) // 8)
+    # Scale safety budget proportionally on very large morning batches (>2,000 candidates).
+    session.max_requests = max(session.max_requests, 420, len(rows) // 5)
     print(
         f"B_DIALOG_POLICY {policy_sha} candidates={len(rows)} sheet_size={sheet_size} "
         f"workers={workers} max_requests={session.max_requests}",
