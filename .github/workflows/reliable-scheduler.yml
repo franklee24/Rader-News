@@ -19,53 +19,155 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - name: Trigger radar update when due
+      - name: Check edition health and auto-recover missing A/B publications
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/franklee24/Rader-News/contents/data/ai_review/gemini_daily_budget.json?ref=main --jq .content | base64 -d > /tmp/ledger.json
-          gh run list --repo franklee24/Rader-News --workflow daily.yml --limit 30 --json databaseId,createdAt,status,conclusion > /tmp/runs.json
-          decision=$(python - <<'PY'
-          import json
+          REPO="franklee24/Rader-News"
+          gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/data/ai_review/gemini_daily_budget.json?ref=main" > /tmp/ledger.json
+          gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/data/ai_review/handoff_latest.json?ref=main" > /tmp/handoff.json || printf '{}' > /tmp/handoff.json
+          gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/data/daily.json?ref=main" > /tmp/daily_a.json || printf '{}' > /tmp/daily_a.json
+          gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/data/b_daily.json?ref=main" > /tmp/daily_b.json || printf '{}' > /tmp/daily_b.json
+          gh run list --repo "$REPO" --workflow daily.yml --limit 20 --json databaseId,createdAt,status,conclusion > /tmp/runs_daily.json
+          gh run list --repo "$REPO" --workflow a-recover-batch.yml --limit 20 --json databaseId,createdAt,status,conclusion > /tmp/runs_a.json
+          gh run list --repo "$REPO" --workflow b-auto-gemini-dialog.yml --limit 20 --json databaseId,createdAt,status,conclusion > /tmp/runs_b.json
+
+          cat > /tmp/decide.py <<'PY'
+          import json, subprocess, sys
           from datetime import datetime, timedelta
           from zoneinfo import ZoneInfo
 
+          REPO = "franklee24/Rader-News"
           beijing = ZoneInfo("Asia/Shanghai")
           pacific = ZoneInfo("America/Los_Angeles")
           now = datetime.now(beijing)
-          start = now.replace(hour=17 if now.hour >= 17 else 6, minute=0, second=0, microsecond=0)
+          slot_hour = 17 if now.hour >= 17 else 6
+          start = now.replace(hour=slot_hour, minute=0, second=0, microsecond=0)
           if now.hour < 6:
+              slot_hour = 17
               start = start.replace(hour=17) - timedelta(days=1)
+          edition_label = start.strftime("%Y-%m-%d %H:%M")
+
           if now < start + timedelta(minutes=15):
-              print("wait for primary schedule")
-              raise SystemExit
-          ledger = json.load(open("/tmp/ledger.json"))
-          runs = json.load(open("/tmp/runs.json"))
+              print(f"wait: before grace window for {edition_label}")
+              raise SystemExit(0)
+
+          def load(path):
+              try:
+                  return json.load(open(path, encoding="utf-8"))
+              except Exception:
+                  return {}
+
+          def is_active(runs):
+              return any(r.get("status") != "completed" for r in runs)
+
+          def attempts_since(runs, since_dt):
+              total = 0
+              for r in runs:
+                  try:
+                      created = datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
+                      if created >= since_dt:
+                          total += 1
+                  except Exception:
+                      pass
+              return total
+
+          def artifact_exists(run_id):
+              if not run_id:
+                  return False
+              res = subprocess.run(
+                  ["gh", "api", f"repos/{REPO}/actions/runs/{run_id}/artifacts",
+                   "--jq", f'[.artifacts[] | select(.name == "radar-ab-review-{run_id}" and .expired == false)] | length'],
+                  capture_output=True, text=True, check=False
+              )
+              return res.returncode == 0 and int((res.stdout or "0").strip() or "0") > 0
+
+          ledger = load("/tmp/ledger.json")
+          handoff = load("/tmp/handoff.json")
+          daily_a = load("/tmp/daily_a.json")
+          daily_b = load("/tmp/daily_b.json")
+          runs_daily = load("/tmp/runs_daily.json")
+          runs_a = load("/tmp/runs_a.json")
+          runs_b = load("/tmp/runs_b.json")
+
+          if is_active(runs_daily):
+              print(f"wait: daily.yml currently running for {edition_label}")
+              raise SystemExit(0)
+
+          a_gen = str(daily_a.get("generated_beijing") or "")
+          b_gen = str(daily_b.get("generated_beijing") or "")
+          h_gen = str(handoff.get("generated_beijing") or "")
+          h_batch = str(handoff.get("batch_id") or "")
+          h_run_id = int(handoff.get("source_run_id") or 0)
+          a_ok = a_gen >= edition_label
+          b_ok = b_gen >= edition_label
+          h_ok = h_gen >= edition_label and bool(h_batch) and bool(h_run_id)
+
+          if a_ok and b_ok:
+              print(f"healthy: both A ({a_gen}) and B ({b_gen}) published for {edition_label}")
+              raise SystemExit(0)
+
+          # If this edition already has a collected batch, self-heal missing A and/or B independently.
+          if h_ok:
+              if not artifact_exists(h_run_id):
+                  print(f"warn: batch {h_batch} artifact for run {h_run_id} missing/expired; cannot recover")
+                  raise SystemExit(0)
+              actions = []
+              if not a_ok:
+                  if is_active(runs_a):
+                      print(f"wait: A recovery already running (current A={a_gen}, target={edition_label})")
+                  elif attempts_since(runs_a, start) >= 3:
+                      print(f"stop: A recovery reached 3 attempts for {edition_label} (current A={a_gen})")
+                  else:
+                      actions.append(f"RECOVER_A:{h_run_id}")
+              if not b_ok:
+                  if is_active(runs_b):
+                      print(f"wait: B recovery already running (current B={b_gen}, target={edition_label})")
+                  elif attempts_since(runs_b, start) >= 3:
+                      print(f"stop: B recovery reached 3 attempts for {edition_label} (current B={b_gen})")
+                  else:
+                      actions.append("RECOVER_B")
+              for act in actions:
+                  print(act)
+              raise SystemExit(0)
+
+          # Otherwise no batch collected yet for this edition; dispatch daily.yml if quota allows.
           local = now.astimezone(pacific)
           reset = local.replace(hour=0, minute=0, second=0, microsecond=0)
           if reset >= start:
-              print("wait for next edition after quota reset")
-          elif ledger["quota_date"] == local.date().isoformat() and (
-              ledger.get("hard_quota_exhausted") or ledger["reserved_attempts"] + 60 > 120
+              print(f"wait: quota reset boundary for {edition_label}")
+          elif ledger.get("quota_date") == local.date().isoformat() and (
+              ledger.get("hard_quota_exhausted") or ledger.get("reserved_attempts", 0) + 60 > 120
           ):
-              print("quota already reserved")
-          elif any(datetime.fromisoformat(r["reserved_at_utc"]) >= start for r in ledger["reservations"]):
-              print("edition already reserved")
-          elif any(r["status"] != "completed" for r in runs):
-              print("production already active")
-          elif any(datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")) >= start for r in runs):
-              print("edition already attempted")
+              print(f"stop: daily Gemini quota already reserved for {local.date().isoformat()}")
+          elif any(datetime.fromisoformat(r["reserved_at_utc"]) >= start for r in ledger.get("reservations", [])):
+              print(f"wait: reservation exists for {edition_label} without handoff yet")
+          elif attempts_since(runs_daily, start) >= 1:
+              print(f"stop: daily.yml already attempted for {edition_label} without handoff")
           else:
-              print("dispatch")
+              print("DISPATCH_DAILY")
           PY
-          )
-          echo "Recovery decision: $decision"
-          if [ "$decision" = "dispatch" ]; then
-            gh workflow run daily.yml --repo franklee24/Rader-News --ref main
-            echo "Missing edition recovery dispatched."
-          fi
+
+          python /tmp/decide.py | tee /tmp/actions.log
+          while IFS= read -r line; do
+            case "$line" in
+              DISPATCH_DAILY)
+                gh workflow run daily.yml --repo "$REPO" --ref main
+                echo "::notice::Dispatched missing daily.yml edition"
+                ;;
+              RECOVER_A:*)
+                RUN_ID="${line#RECOVER_A:}"
+                gh workflow run a-recover-batch.yml --repo "$REPO" --ref main -f "run_id=$RUN_ID" -f skip_gemini_primary=true
+                echo "::notice::Auto-dispatched A recovery for run $RUN_ID"
+                ;;
+              RECOVER_B)
+                gh workflow run b-auto-gemini-dialog.yml --repo "$REPO" --ref main -f force=true
+                echo "::notice::Auto-dispatched B Gemini dialog recovery"
+                ;;
+            esac
+          done < /tmp/actions.log
 
       - name: Wait for next checkpoint
         if: always()
@@ -76,9 +178,8 @@ jobs:
           hour=$(TZ=Asia/Shanghai date +%H)
           minute=$(TZ=Asia/Shanghai date +%M)
           current_minutes=$((10#$hour * 60 + 10#$minute))
-          # Frequent checkpoints are intentional: they keep the scheduler chain under the 6-hour runner limit.
-          # Recover missed editions shortly after both production schedules.
-          checkpoints=(0 240 360 375 480 720 900 960 1020 1035 1066 1200)
+          # Frequent checkpoints around 06:00 and 17:00 Beijing ensure fast self-healing for BOTH A and B.
+          checkpoints=(0 240 360 375 405 435 480 720 900 960 1020 1035 1066 1095 1125 1200)
           target_minutes=""
           for m in "${checkpoints[@]}"; do
             if [ "$m" -gt "$current_minutes" ]; then
