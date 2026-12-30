@@ -250,110 +250,211 @@ def main():
         time.sleep(0.1)
         return batch_provider_err
 
-    consecutive_provider_failures = 0
-    primary_breaker_threshold = 2
-    # Complete the first pass before pooling invalid rows across batches.
-    pending = events
-    for depth in range(4):
-        if not pending or fatal_provider_error or consecutive_provider_failures >= primary_breaker_threshold:
-            break
-        width = BATCH if depth == 0 else max(1, BATCH // (2 ** depth))
-        retry_rows = []
-        print("AI_REVIEW_PASS", depth, "pending", len(pending), "width", width)
-        for start in range(0, len(pending), width):
-            error_start = len(errors)
-            process_batch(pending[start:start+width], depth)
-            batch_errors = errors[error_start:]
-            if fatal_provider_error:
-                print("AI_PIPELINE_ABORTED_EARLY:", fatal_provider_error[:300])
-                break
-            provider_errors = [message for message in batch_errors
-                               if "AI provider HTTP " in message or "AI provider network error:" in message]
-            if provider_errors:
-                consecutive_provider_failures += 1
-            else:
-                consecutive_provider_failures = 0
-            # If the provider is consistently rejecting requests (e.g. exhausted quota or
-            # invalid credentials/model), stop early instead of spending hours retrying every
-            # remaining batch. The final gate still blocks publication.
-            if consecutive_provider_failures >= primary_breaker_threshold:
-                remaining = len(pending) - min(len(pending), start + width)
-                detail = provider_errors[-1][:220] if provider_errors else "provider/network errors"
-                errors.append(
-                    f"provider circuit breaker opened after {consecutive_provider_failures} consecutive failed batches; "
-                    f"{remaining} candidate items not attempted; last error: {detail}"
-                )
-                print(f"AI_PIPELINE_CIRCUIT_BREAKER opened after {consecutive_provider_failures} consecutive provider failures; remaining candidates:", remaining)
-                break
-
-        pending = [e for e in retry_rows if event_key(e) not in decisions]
-
-    # Never spend more of the exhausted primary reservation. Complete only
-    # missing rows with separately configured free alternative providers, bounded
-    # by each provider's own per-run request counter. Existing decisions are immutable.
-    pending = [e for e in events if event_key(e) not in decisions]
+    # Free-model provider pool. When alternative free providers are configured, every
+    # provider (including the Gemini primary, bounded by its daily reservation) pulls
+    # work from one shared queue concurrently, so a slow/503 provider never blocks the
+    # edition and the full 2,000-3,000 item candidate pool finishes well inside the job.
     cf_account = os.getenv("RADAR_CF_ACCOUNT_ID") or os.getenv("CLOUDFLARE_ACCOUNT_ID") or os.getenv("CF_ACCOUNT_ID")
     cf_token = os.getenv("RADAR_CF_API_TOKEN") or os.getenv("CLOUDFLARE_API_TOKEN") or os.getenv("CF_API_TOKEN")
+    # (name, key, base_url, model, request cap, workers, chunks per request)
     alternatives = [
-        ("NVIDIA", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"), "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b", 180, 24),
-        ("OpenRouter", os.getenv("RADAR_OPENROUTER_FALLBACK_KEY"), "https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free", 140, 20),
-        ("Cloudflare", cf_token if cf_account else None, f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/v1" if cf_account else "", "@cf/openai/gpt-oss-20b", 150, 16),
-        ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY"), "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", 120, 12),
+        ("NVIDIA", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"), "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b", 260, 5, 2),
+        ("OpenRouter", os.getenv("RADAR_OPENROUTER_FALLBACK_KEY"), "https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free", 160, 2, 2),
+        ("Cloudflare", cf_token if cf_account else None, f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/v1" if cf_account else "", "@cf/openai/gpt-oss-20b", 200, 3, 1),
+        ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY"), "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", 120, 1, 1),
     ]
-    if pending and any(p[1] for p in alternatives):
-        primary_errors = errors[:]
-        errors = []
-        fallback_workers = max(1, min(6, int(os.getenv("AI_FALLBACK_WORKERS", "3"))))
-        saved_env = {k:os.environ.get(k) for k in ("AI_API_KEY","AI_API_BASE_URL","AI_MODEL","GROQ_API_KEY","GEMINI_API_KEY","GEMINI_MODEL","AI_REQUEST_BUDGET_FILE","AI_MAX_REQUESTS_PER_RUN","AI_MIN_REQUEST_INTERVAL","AI_MAX_RETRIES")}
-        try:
-            for provider, key, url, model, cap, batch_width in alternatives:
-                pending = [e for e in events if event_key(e) not in decisions]
-                if not pending: break
-                if not key or not url: continue
-                if provider=="OpenRouter" and not model.endswith(":free"): continue
-                fatal_provider_error = None
-                for k in ("GROQ_API_KEY","GEMINI_API_KEY","GEMINI_MODEL"):
-                    os.environ.pop(k,None)
-                os.environ["AI_API_KEY"] = key
-                os.environ["AI_API_BASE_URL"] = url
-                os.environ["AI_MODEL"] = model
-                os.environ["AI_MAX_REQUESTS_PER_RUN"] = str(cap)
-                os.environ["AI_MIN_REQUEST_INTERVAL"] = os.getenv("AI_FALLBACK_MIN_INTERVAL", "1.5")
-                os.environ["AI_MAX_RETRIES"] = "2"
-                budget_path = Path("/tmp/radar-"+provider.lower()+"-recovery-budget.json")
-                budget_path.write_text(json.dumps({"count":0}))
-                os.environ["AI_REQUEST_BUDGET_FILE"] = str(budget_path)
-                provider_name,provider_model = provider,_model()
-                print("AI_FALLBACK_START",len(pending),"provider",provider_name,"workers",fallback_workers,flush=True)
-                for depth,width in enumerate((batch_width,max(4,batch_width//2),1)):
-                    pending = [e for e in events if event_key(e) not in decisions]
-                    if not pending or fatal_provider_error: break
-                    retry_rows = []
-                    chunks = [pending[start:start+width] for start in range(0,len(pending),width)]
-                    provider_failures = 0
-                    with ThreadPoolExecutor(max_workers=fallback_workers) as pool:
-                        futures = [pool.submit(process_batch, chunk, depth) for chunk in chunks]
-                        for fut in as_completed(futures):
-                            err_msg = fut.result()
-                            if err_msg:
-                                provider_failures += 1
-                            else:
-                                provider_failures = 0
-                            if fatal_provider_error or provider_failures >= 5:
-                                for pending_fut in futures:
-                                    pending_fut.cancel()
-                                break
-                    if fatal_provider_error or provider_failures >= 5:
-                        print("AI_FALLBACK_SWITCH_NEXT provider=", provider_name, "failures=", provider_failures, "fatal=", bool(fatal_provider_error), flush=True)
-                        break
-        finally:
-            for k,v in saved_env.items():
-                if v is None: os.environ.pop(k,None)
-                else: os.environ[k]=v
-        if all(event_key(e) in decisions for e in events):
-            errors = []
-        else:
-            errors = primary_errors + errors
+    pool_mode = any(alt[1] and alt[2] for alt in alternatives)
+
+    if not pool_mode:
+        consecutive_provider_failures = 0
+        primary_breaker_threshold = 2
+        # Complete the first pass before pooling invalid rows across batches.
+        pending = events
+        for depth in range(4):
+            if not pending or fatal_provider_error or consecutive_provider_failures >= primary_breaker_threshold:
+                break
+            width = BATCH if depth == 0 else max(1, BATCH // (2 ** depth))
+            retry_rows = []
+            print("AI_REVIEW_PASS", depth, "pending", len(pending), "width", width)
+            for start in range(0, len(pending), width):
+                error_start = len(errors)
+                process_batch(pending[start:start+width], depth)
+                batch_errors = errors[error_start:]
+                if fatal_provider_error:
+                    print("AI_PIPELINE_ABORTED_EARLY:", fatal_provider_error[:300])
+                    break
+                provider_errors = [message for message in batch_errors
+                                   if "AI provider HTTP " in message or "AI provider network error:" in message]
+                if provider_errors:
+                    consecutive_provider_failures += 1
+                else:
+                    consecutive_provider_failures = 0
+                # If the provider is consistently rejecting requests (e.g. exhausted quota or
+                # invalid credentials/model), stop early instead of spending hours retrying every
+                # remaining batch. The final gate still blocks publication.
+                if consecutive_provider_failures >= primary_breaker_threshold:
+                    remaining = len(pending) - min(len(pending), start + width)
+                    detail = provider_errors[-1][:220] if provider_errors else "provider/network errors"
+                    errors.append(
+                        f"provider circuit breaker opened after {consecutive_provider_failures} consecutive failed batches; "
+                        f"{remaining} candidate items not attempted; last error: {detail}"
+                    )
+                    print(f"AI_PIPELINE_CIRCUIT_BREAKER opened after {consecutive_provider_failures} consecutive provider failures; remaining candidates:", remaining)
+                    break
+
+            pending = [e for e in retry_rows if event_key(e) not in decisions]
+
+    else:
+        import collections
+        chunk_size = max(4, int(os.getenv("AI_POOL_CHUNK", "12")))
+        deadline = time.monotonic() + max(120, int(os.getenv("AI_POOL_DEADLINE_SECONDS", "1500")))
+        members = []
+        if configured():
+            try:
+                primary_cap = int(os.getenv("AI_MAX_REQUESTS_PER_RUN", "60"))
+            except ValueError:
+                primary_cap = 60
+            members.append({"name": provider_name, "model": provider_model, "workers": 1,
+                            "chunks": max(1, BATCH // chunk_size),
+                            "endpoint": {"name": provider_name, "api_key": os.getenv("AI_API_KEY") or os.getenv("GROQ_API_KEY") or os.getenv("GEMINI_API_KEY"),
+                                         "base_url": __import__("ai_client")._base_url(), "model": provider_model,
+                                         "budget_file": os.getenv("AI_REQUEST_BUDGET_FILE"), "max_requests": primary_cap,
+                                         "min_interval": float(os.getenv("AI_MIN_REQUEST_INTERVAL", "10.0")), "max_retries": 2}})
+        fallback_interval = float(os.getenv("AI_FALLBACK_MIN_INTERVAL", "1.0"))
+        for name, key, url, model, cap, workers, chunks in alternatives:
+            if not key or not url:
+                continue
+            if name == "OpenRouter" and not model.endswith(":free"):
+                continue
+            budget_path = Path("/tmp/radar-" + name.lower() + "-recovery-budget.json")
+            budget_path.write_text(json.dumps({"count": 0}))
+            members.append({"name": name, "model": model, "workers": workers, "chunks": chunks,
+                            "endpoint": {"name": name, "api_key": key, "base_url": url, "model": model,
+                                         "budget_file": str(budget_path), "max_requests": cap,
+                                         "min_interval": fallback_interval, "max_retries": 2}})
+        for m in members:
+            m.update(disabled=False, streak=0, calls=0, ok=0, reason="")
+        work = collections.deque({"rows": events[i:i + chunk_size], "depth": 0, "tries": 0}
+                                 for i in range(0, len(events), chunk_size))
+        cond = threading.Condition()
+        inflight = [0]
+        pool_errors = []
+        print("AI_POOL_START candidates", len(events), "chunks", len(work), "providers",
+              ",".join(f"{m['name']}x{m['workers']}" for m in members), flush=True)
+
+        def validate(batch, result, pname, pmodel):
+            returned = {str(x.get("id")): x for x in result.get("items", []) if isinstance(x, dict)}
+            good, bad = {}, []
+            for e in batch:
+                key = event_key(e)
+                x = returned.get(key)
+                try:
+                    if not x or not isinstance(x.get("accepted"), bool):
+                        raise ValueError("missing boolean accepted decision")
+                    score = int(round(float(x.get("score"))))
+                    confidence = float(x.get("confidence"))
+                    reason = str(x.get("reason_zh") or "").strip()
+                    screen_reason = str(x.get("screening_reason_zh") or "").strip()
+                    translation = str(x.get("translation_zh") or "").strip()
+                    if not 0 <= score <= 100 or not 0 <= confidence <= 1 or not reason or not screen_reason:
+                        raise ValueError("invalid score/confidence/reason")
+                    if is_foreign_title(e.get("title")) and not usable_translation(e.get("title"), translation):
+                        raise ValueError("foreign headline translation missing/invalid")
+                    if x["accepted"] and (confidence < MIN_CONFIDENCE or freshness(source_rows[key], d["generated_beijing"]) != "eligible"):
+                        raise ValueError("confidence below configured minimum")
+                    good[key] = {"accepted": x["accepted"], "score": score, "confidence": round(confidence, 2),
+                                 "reason_zh": reason[:120], "screening_reason_zh": screen_reason[:120],
+                                 "event_key": str(x.get("event_key") or key)[:100], "translation_zh": translation,
+                                 "provider": pname, "model": pmodel}
+                except (ValueError, TypeError) as exc:
+                    bad.append((e, str(exc)))
+            return good, bad
+
+        def requeue(chunk, failed_rows=None, why=""):
+            rows = [e for e in (failed_rows if failed_rows is not None else chunk["rows"]) if event_key(e) not in decisions]
+            if not rows:
+                return
+            if failed_rows is not None:
+                if chunk["depth"] >= 3:
+                    pool_errors.extend(f"{event_key(e)[:60]}: {why}" for e in rows)
+                    return
+                step = max(1, len(rows) // 2) if chunk["depth"] >= 1 else len(rows)
+                for i in range(0, len(rows), step):
+                    work.append({"rows": rows[i:i + step], "depth": chunk["depth"] + 1, "tries": 0})
+            elif chunk["tries"] >= 6:
+                pool_errors.extend(f"{event_key(e)[:60]}: provider attempts exhausted ({why[:80]})" for e in rows)
+            else:
+                work.appendleft({"rows": rows, "depth": chunk["depth"], "tries": chunk["tries"] + 1})
+
+        def worker(member):
+            while True:
+                with cond:
+                    while not work and inflight[0] > 0 and not member["disabled"]:
+                        cond.wait(2)
+                    if member["disabled"] or not work or time.monotonic() > deadline:
+                        cond.notify_all()
+                        return
+                    taken = [work.popleft() for _ in range(min(member["chunks"], len(work)))]
+                    inflight[0] += 1
+                batch = [e for c in taken for e in c["rows"] if event_key(e) not in decisions]
+                error = None
+                fatal = False
+                good, bad = {}, []
+                if batch:
+                    payload = {"rule_pool_name": rules.get("name"), "items": [
+                        {**{k: source_rows[event_key(e)][k] for k in ("id", "title", "summary", "country", "source", "published_at", "section")},
+                         "time_check": freshness(source_rows[event_key(e)], d["generated_beijing"])} for e in batch]}
+                    depth = max(c["depth"] for c in taken)
+                    retry_system = system if depth == 0 else system + "\nRetry: return every requested ID. Translate every foreign headline into natural simplified Chinese, including rejected items. Preserve names and numbers; do not copy the original foreign headline as the translation."
+                    try:
+                        member["calls"] += 1
+                        result = chat_json(retry_system, payload, max_tokens=min(16000, 1400 + 230 * len(batch)),
+                                           timeout=int(os.getenv("AI_POOL_TIMEOUT", "75")), provider=member["endpoint"])
+                        good, bad = validate(batch, result, member["name"], member["model"])
+                    except (AIQuotaExhausted, AIRequestBudgetExceeded) as exc:
+                        error, fatal = str(exc)[:200], True
+                    except Exception as exc:
+                        error = str(exc)[:200]
+                        fatal = bool(re.match(r"^AI provider HTTP (401|403|404)", error))
+                with cond:
+                    inflight[0] -= 1
+                    if error:
+                        for c in taken:
+                            requeue(c, why=error)
+                        member["streak"] += 1
+                        if fatal or member["streak"] >= 4:
+                            member["disabled"] = True
+                            member["reason"] = error
+                            print("AI_POOL_PROVIDER_DISABLED", member["name"], "fatal" if fatal else "streak", error[:160], flush=True)
+                    else:
+                        member["streak"] = 0
+                        member["ok"] += 1
+                        decisions.update(good)
+                        if bad:
+                            bad_by_depth = {}
+                            for e, why in bad:
+                                bad_by_depth.setdefault(id(e), (e, why))
+                            rows = [e for e, _ in bad_by_depth.values()]
+                            requeue({"rows": rows, "depth": max(c["depth"] for c in taken), "tries": 0},
+                                    failed_rows=rows, why=bad[0][1])
+                    cond.notify_all()
+                if len(decisions) and member["ok"] and member["ok"] % 10 == 0 and not error:
+                    print("AI_POOL_PROGRESS", member["name"], "decided", len(decisions), "/", len(events), flush=True)
+
+        threads = [threading.Thread(target=worker, args=(m,), daemon=True)
+                   for m in members for _ in range(m["workers"])]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        leftover = [e for e in events if event_key(e) not in decisions]
+        print("AI_POOL_DONE decided", len(decisions), "/", len(events), "leftover", len(leftover),
+              "calls", {m["name"]: f"{m['ok']}/{m['calls']}" for m in members}, flush=True)
+        if leftover:
+            errors.extend(pool_errors[:50] or [f"{len(leftover)} candidates unprocessed (pool deadline or all providers disabled)"])
+            for m in members:
+                if m["reason"]:
+                    errors.append(f"{m['name']} disabled: {m['reason'][:160]}")
 
     # Keep all original candidates for the audit, not for display. A partial run stays blocked.
     scored = screened = translated = 0
