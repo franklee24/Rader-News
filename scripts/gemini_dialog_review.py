@@ -117,16 +117,11 @@ def resolve_providers():
             "base_url": ai_url,
             "model": ai_model,
         })
-    cf_account = os.getenv("RADAR_CF_ACCOUNT_ID") or os.getenv("CLOUDFLARE_ACCOUNT_ID") or os.getenv("CF_ACCOUNT_ID")
-    cf_token = os.getenv("RADAR_CF_API_TOKEN") or os.getenv("CLOUDFLARE_API_TOKEN") or os.getenv("CLOUDFLARE") or os.getenv("CF_API_TOKEN")
     fallbacks = [
         ("NVIDIA NIM", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"),
          "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
         ("OpenRouter", os.getenv("RADAR_OPENROUTER_FALLBACK_KEY"),
          "https://openrouter.ai/api/v1", "nvidia/nemotron-3.5-super-vl:free"),
-        ("Cloudflare Workers AI", cf_token if cf_account else None,
-         f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/v1" if cf_account else "",
-         "@cf/openai/gpt-oss-20b"),
         ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY") or os.getenv("GROQ_API_KEY"),
          "https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
     ]
@@ -213,57 +208,74 @@ class GeminiDialogSession:
                 self.usage[k] += int((usage or {}).get(k, 0) or 0)
             return reply_obj, json.dumps(reply_obj, ensure_ascii=False, separators=(",", ":"))
 
-        with self._lock:
-            self._turn_seq += 1
-            turn_seq = self._turn_seq
-            available = [i for i in range(len(self.providers)) if i not in self.permanently_disabled]
-            if not available:
-                raise DialogQuotaExhausted("All configured dialog providers exhausted quota.")
-            active_indices = [i for i in available if self.provider_cooldown_until.get(i, 0) <= turn_seq]
-            if not active_indices:
-                active_indices = available
-
         last_err = None
-        for idx in active_indices:
-            provider = self.providers[idx]
-            try:
-                result = self._call_provider(provider, messages, max_tokens=max_tokens, timeout=timeout)
-                with self._lock:
-                    self.provider_fail_streak[idx] = 0
-                return result
-            except DialogQuotaExhausted as exc:
-                with self._lock:
-                    self.permanently_disabled.add(idx)
-                    self.exhausted_providers.append(f"{provider['name']}: {str(exc)[:200]}")
-                last_err = exc
-                print(f"B_DIALOG_PROVIDER_DISABLED provider={provider['name']} reason=hard_quota", flush=True)
-                continue
-            except DialogBudgetExceeded:
-                raise
-            except Exception as exc:
-                last_err = exc
-                msg = str(exc)
-                with self._lock:
-                    self.provider_fail_streak[idx] += 1
-                    streak = self.provider_fail_streak[idx]
-                    if "HTTP 404" in msg or "HTTP 401" in msg or "HTTP 403" in msg or "HTTP 413" in msg:
+        for outer in range(4):
+            with self._lock:
+                self._turn_seq += 1
+                turn_seq = self._turn_seq
+                available = [i for i in range(len(self.providers)) if i not in self.permanently_disabled]
+                if not available:
+                    raise DialogQuotaExhausted("All configured dialog providers exhausted quota.")
+                active_indices = [i for i in available if self.provider_cooldown_until.get(i, 0) <= turn_seq]
+                if not active_indices:
+                    active_indices = available
+                    cooling_only = True
+                else:
+                    cooling_only = False
+
+            if cooling_only and outer > 0:
+                time.sleep(min(20.0, 8.0 * outer))
+
+            for idx in active_indices:
+                provider = self.providers[idx]
+                try:
+                    result = self._call_provider(provider, messages, max_tokens=max_tokens, timeout=timeout)
+                    with self._lock:
+                        self.provider_fail_streak[idx] = 0
+                        self.provider_cooldown_until.pop(idx, None)
+                    return result
+                except DialogQuotaExhausted as exc:
+                    with self._lock:
                         self.permanently_disabled.add(idx)
-                        self.exhausted_providers.append(f"{provider['name']}: {msg[:180]}")
-                        print(
-                            f"B_DIALOG_PROVIDER_DISABLED provider={provider['name']} reason={msg[:120]}",
-                            flush=True,
-                        )
-                    elif streak >= 2:
-                        self.provider_cooldown_until[idx] = turn_seq + 5
-                        print(
-                            f"B_DIALOG_PROVIDER_COOLDOWN provider={provider['name']} turns=5 streak={streak}",
-                            flush=True,
-                        )
+                        self.exhausted_providers.append(f"{provider['name']}: {str(exc)[:200]}")
+                    last_err = exc
+                    print(f"B_DIALOG_PROVIDER_DISABLED provider={provider['name']} reason=hard_quota", flush=True)
+                    continue
+                except DialogBudgetExceeded:
+                    raise
+                except Exception as exc:
+                    last_err = exc
+                    msg = str(exc)
+                    with self._lock:
+                        self.provider_fail_streak[idx] += 1
+                        streak = self.provider_fail_streak[idx]
+                        if "HTTP 404" in msg or "HTTP 401" in msg or "HTTP 403" in msg or "HTTP 413" in msg:
+                            self.permanently_disabled.add(idx)
+                            self.exhausted_providers.append(f"{provider['name']}: {msg[:180]}")
+                            print(
+                                f"B_DIALOG_PROVIDER_DISABLED provider={provider['name']} reason={msg[:120]}",
+                                flush=True,
+                            )
+                        elif streak >= 2:
+                            self.provider_cooldown_until[idx] = turn_seq + 5
+                            print(
+                                f"B_DIALOG_PROVIDER_COOLDOWN provider={provider['name']} turns=5 streak={streak}",
+                                flush=True,
+                            )
+                    print(
+                        f"B_DIALOG_TURN_FAILOVER from={provider['name']} reason={msg[:160]}",
+                        flush=True,
+                    )
+                    continue
+
+            if outer < 3:
+                wait_s = 10.0 * (outer + 1)
                 print(
-                    f"B_DIALOG_TURN_FAILOVER from={provider['name']} reason={msg[:160]}",
+                    f"B_DIALOG_TURN_RETRY round={outer + 1}/3 sleep={wait_s}s last_err={str(last_err)[:160]}",
                     flush=True,
                 )
-                continue
+                time.sleep(wait_s)
+        print(f"B_DIALOG_TURN_EXHAUSTED last_err={str(last_err)[:300]}", flush=True)
         raise last_err or DialogQuotaExhausted("All configured dialog models failed on this turn.")
 
     def _call_provider(self, provider, messages, max_tokens=18000, timeout=65):
