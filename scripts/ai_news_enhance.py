@@ -375,7 +375,7 @@ def main():
             if not rows:
                 return
             if failed_rows is not None:
-                if chunk["depth"] >= 3:
+                if chunk["depth"] >= 5:
                     pool_errors.extend(f"{event_key(e)[:60]}: {why}" for e in rows)
                     return
                 step = max(1, len(rows) // 2) if chunk["depth"] >= 1 else len(rows)
