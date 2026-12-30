@@ -258,9 +258,9 @@ def main():
     cf_token = os.getenv("RADAR_CF_API_TOKEN") or os.getenv("CLOUDFLARE_API_TOKEN") or os.getenv("CF_API_TOKEN")
     # (name, key, base_url, model, request cap, workers, chunks per request)
     alternatives = [
-        ("NVIDIA", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"), "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b", 260, 5, 2),
+        ("NVIDIA", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"), "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b", 260, 4, 2),
         ("OpenRouter", os.getenv("RADAR_OPENROUTER_FALLBACK_KEY"), "https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free", 160, 2, 2),
-        ("Cloudflare", cf_token if cf_account else None, f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/v1" if cf_account else "", "@cf/openai/gpt-oss-20b", 200, 3, 1),
+        ("Cloudflare", cf_token if cf_account else None, f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/v1" if cf_account else "", "@cf/openai/gpt-oss-20b", 120, 1, 1),
         ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY"), "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", 120, 1, 1),
     ]
     pool_mode = any(alt[1] and alt[2] for alt in alternatives)
@@ -303,7 +303,6 @@ def main():
                     break
 
             pending = [e for e in retry_rows if event_key(e) not in decisions]
-
     else:
         import collections
         chunk_size = max(4, int(os.getenv("AI_POOL_CHUNK", "12")))
@@ -333,7 +332,7 @@ def main():
                                          "budget_file": str(budget_path), "max_requests": cap,
                                          "min_interval": fallback_interval, "max_retries": 2}})
         for m in members:
-            m.update(disabled=False, streak=0, calls=0, ok=0, reason="")
+            m.update(disabled=False, cooldown_until=0.0, streak=0, calls=0, ok=0, reason="")
         work = collections.deque({"rows": events[i:i + chunk_size], "depth": 0, "tries": 0}
                                  for i in range(0, len(events), chunk_size))
         cond = threading.Condition()
@@ -342,7 +341,22 @@ def main():
         print("AI_POOL_START candidates", len(events), "chunks", len(work), "providers",
               ",".join(f"{m['name']}x{m['workers']}" for m in members), flush=True)
 
-        def validate(batch, result, pname, pmodel):
+        def rescue_translation_ai(title, endpoint):
+            """Tiny single-item AI translation request used only after full-batch retries fail."""
+            try:
+                resp = chat_json(
+                    "Translate the following news headline into natural, faithful Simplified Chinese. "
+                    'Preserve names, numbers, negation, and uncertainty. Return ONLY JSON: {"translation_zh":"..."}',
+                    {"title": str(title or "")},
+                    max_tokens=300,
+                    timeout=35,
+                    provider=endpoint,
+                )
+                return str(resp.get("translation_zh") or "").strip()
+            except Exception:
+                return ""
+
+        def validate(batch, result, pname, pmodel, depth=0, endpoint=None):
             returned = {str(x.get("id")): x for x in result.get("items", []) if isinstance(x, dict)}
             good, bad = {}, []
             for e in batch:
@@ -359,7 +373,24 @@ def main():
                     if not 0 <= score <= 100 or not 0 <= confidence <= 1 or not reason or not screen_reason:
                         raise ValueError("invalid score/confidence/reason")
                     if is_foreign_title(e.get("title")) and not usable_translation(e.get("title"), translation):
-                        raise ValueError("foreign headline translation missing/invalid")
+                        if depth >= 2:
+                            if not x["accepted"]:
+                                # Rejected items are removed from all published surfaces; do not block
+                                # an entire 2,000+ story edition on an untranslatable rejected headline.
+                                print(f"AI_POOL_REJECT_UNTRANSLATED id={key[:24]} title={str(e.get('title'))[:60]!r}", flush=True)
+                            else:
+                                rescued = rescue_translation_ai(e.get("title"), endpoint) if endpoint else ""
+                                if usable_translation(e.get("title"), rescued):
+                                    translation = rescued
+                                else:
+                                    print(
+                                        f"AI_POOL_TRANSLATION_RETRY id={key[:24]} depth={depth} "
+                                        f"title={str(e.get('title'))[:60]!r} got={translation[:40]!r}",
+                                        flush=True,
+                                    )
+                                    raise ValueError("foreign headline translation missing/invalid")
+                        else:
+                            raise ValueError("foreign headline translation missing/invalid")
                     if x["accepted"] and (confidence < MIN_CONFIDENCE or freshness(source_rows[key], d["generated_beijing"]) != "eligible"):
                         raise ValueError("confidence below configured minimum")
                     good[key] = {"accepted": x["accepted"], "score": score, "confidence": round(confidence, 2),
@@ -381,7 +412,7 @@ def main():
                 step = max(1, len(rows) // 2) if chunk["depth"] >= 1 else len(rows)
                 for i in range(0, len(rows), step):
                     work.append({"rows": rows[i:i + step], "depth": chunk["depth"] + 1, "tries": 0})
-            elif chunk["tries"] >= 6:
+            elif chunk["tries"] >= 10:
                 pool_errors.extend(f"{event_key(e)[:60]}: provider attempts exhausted ({why[:80]})" for e in rows)
             else:
                 work.appendleft({"rows": rows, "depth": chunk["depth"], "tries": chunk["tries"] + 1})
@@ -389,9 +420,22 @@ def main():
         def worker(member):
             while True:
                 with cond:
-                    while not work and inflight[0] > 0 and not member["disabled"]:
-                        cond.wait(2)
-                    if member["disabled"] or not work or time.monotonic() > deadline:
+                    while True:
+                        now = time.monotonic()
+                        if member["disabled"] or now > deadline:
+                            cond.notify_all()
+                            return
+                        if work:
+                            cd_left = member["cooldown_until"] - now
+                            if cd_left > 0:
+                                cond.wait(min(5.0, cd_left))
+                                continue
+                            break
+                        # No queued work right now; keep waiting while any request is in flight
+                        # or another provider still has pending items to recover after cooldown.
+                        if inflight[0] > 0:
+                            cond.wait(2)
+                            continue
                         cond.notify_all()
                         return
                     taken = [work.popleft() for _ in range(min(member["chunks"], len(work)))]
@@ -410,22 +454,29 @@ def main():
                         member["calls"] += 1
                         result = chat_json(retry_system, payload, max_tokens=min(16000, 1400 + 230 * len(batch)),
                                            timeout=int(os.getenv("AI_POOL_TIMEOUT", "75")), provider=member["endpoint"])
-                        good, bad = validate(batch, result, member["name"], member["model"])
+                        good, bad = validate(batch, result, member["name"], member["model"], depth=depth, endpoint=member["endpoint"])
                     except (AIQuotaExhausted, AIRequestBudgetExceeded) as exc:
                         error, fatal = str(exc)[:200], True
                     except Exception as exc:
                         error = str(exc)[:200]
-                        fatal = bool(re.match(r"^AI provider HTTP (401|403|404)", error))
+                        fatal = bool(re.match(r"^AI provider HTTP (401|403|404|413)", error))
                 with cond:
                     inflight[0] -= 1
                     if error:
                         for c in taken:
                             requeue(c, why=error)
                         member["streak"] += 1
-                        if fatal or member["streak"] >= 4:
+                        if fatal:
                             member["disabled"] = True
                             member["reason"] = error
-                            print("AI_POOL_PROVIDER_DISABLED", member["name"], "fatal" if fatal else "streak", error[:160], flush=True)
+                            print("AI_POOL_PROVIDER_DISABLED", member["name"], "fatal", error[:160], flush=True)
+                        elif member["streak"] >= 4:
+                            # Cooldown instead of permanent disablement so transient 429/503 spikes
+                            # never strand hundreds of remaining candidates.
+                            member["cooldown_until"] = time.monotonic() + 20.0
+                            member["streak"] = 0
+                            member["reason"] = f"transient cooldown: {error[:140]}"
+                            print("AI_POOL_PROVIDER_COOLDOWN", member["name"], "seconds=20", error[:140], flush=True)
                     else:
                         member["streak"] = 0
                         member["ok"] += 1
@@ -454,7 +505,7 @@ def main():
             errors.extend(pool_errors[:50] or [f"{len(leftover)} candidates unprocessed (pool deadline or all providers disabled)"])
             for m in members:
                 if m["reason"]:
-                    errors.append(f"{m['name']} disabled: {m['reason'][:160]}")
+                    errors.append(f"{m['name']} status: {m['reason'][:160]}")
 
     # Keep all original candidates for the audit, not for display. A partial run stays blocked.
     scored = screened = translated = 0
