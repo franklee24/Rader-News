@@ -3,9 +3,11 @@
 import json
 import hashlib
 import os
+import threading
 import time
 import re
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetExceeded, _model
 
@@ -161,21 +163,25 @@ def main():
 
     # Retry malformed/partial responses; pool failed rows into smaller batches so one bad response
     # does not discard otherwise valid items. A single-item failure is recorded for the final gate.
+    state_lock = threading.Lock()
     retry_rows = []
     def process_batch(batch, depth=0):
         nonlocal fatal_provider_error
-        if fatal_provider_error:
-            return
+        with state_lock:
+            if fatal_provider_error:
+                return
         ids = [event_key(e) for e in batch]
         payload = {"rule_pool_name": rules.get("name"), "items": [
             {**{k:source_rows[event_key(e)][k] for k in ("id","title","summary","country","source","published_at","section")},
              "time_check": freshness(source_rows[event_key(e)],d["generated_beijing"])
             } for e in batch]}
+        batch_provider_err = None
         try:
             retry_system = system if depth == 0 else system + "\nRetry: return every requested ID. Translate every foreign headline into natural simplified Chinese, including rejected items. Preserve names and numbers; do not copy the original foreign headline as the translation."
             result = chat_json(retry_system, payload, max_tokens=min(18000, 1600 + 250 * len(batch)), timeout=60)
             returned = {str(x.get("id")):x for x in result.get("items",[]) if isinstance(x,dict)}
             missing = []
+            accepted_map = {}
             for e in batch:
                 key = event_key(e)
                 x = returned.get(key)
@@ -193,51 +199,63 @@ def main():
                         raise ValueError("foreign headline translation missing/invalid")
                     if x["accepted"] and (confidence < MIN_CONFIDENCE or freshness(source_rows[key],d["generated_beijing"])!="eligible"):
                         raise ValueError("confidence below configured minimum")
-                    decisions[key] = {"accepted":x["accepted"], "score":score, "confidence":round(confidence,2),
+                    accepted_map[key] = {"accepted":x["accepted"], "score":score, "confidence":round(confidence,2),
                         "reason_zh":reason[:120], "screening_reason_zh":screen_reason[:120],
                         "event_key":str(x.get("event_key") or key)[:100], "translation_zh":translation,
                         "provider":provider_name,"model":provider_model}
                 except (ValueError, TypeError) as exc:
                     missing.append((e, str(exc)))
-            if missing:
-                # Retry only items whose result was missing/invalid. Reprocessing successful
-                # items wastes scarce provider quota and can turn one malformed response into
-                # a request storm.
-                if depth < 3:
-                    retry_rows.extend(item for item, _ in missing)
-                else:
-                    for e, why in missing:
-                        errors.append(f"{event_key(e)[:60]}: {why}")
+            with state_lock:
+                decisions.update(accepted_map)
+                if missing:
+                    # Retry only items whose result was missing/invalid. Reprocessing successful
+                    # items wastes scarce provider quota and can turn one malformed response into
+                    # a request storm.
+                    if depth < 3:
+                        retry_rows.extend(item for item, _ in missing)
+                    else:
+                        for e, why in missing:
+                            errors.append(f"{event_key(e)[:60]}: {why}")
         except Exception as exc:
             message = str(exc)
             # Provider/network failures are batch-level outages (quota, auth, model, timeout).
             # Splitting those batches into individual calls multiplies requests and can exhaust
             # the provider quota; ai_client already retries transient errors with backoff.
             if isinstance(exc, (AIQuotaExhausted, AIRequestBudgetExceeded)):
-                fatal_provider_error = message[:500]
-                errors.append(f"{','.join(ids)[:80]}: {message[:240]}")
-                print("AI_PIPELINE_STOP", type(exc).__name__, message[:300])
+                with state_lock:
+                    fatal_provider_error = message[:500]
+                    errors.append(f"{','.join(ids)[:80]}: {message[:240]}")
+                print("AI_PIPELINE_STOP", type(exc).__name__, message[:300], flush=True)
+                batch_provider_err = message[:240]
             elif isinstance(exc, RuntimeError) and (
                 message.startswith("AI provider HTTP ")
                 or message.startswith("AI provider network error:")
             ):
-                errors.append(f"{','.join(ids)[:80]}: {message[:240]}")
                 http = re.match(r"^AI provider HTTP ([0-9]{3})(?=:| |$)", message)
                 code = http.group(1) if http else "network_error"
+                with state_lock:
+                    errors.append(f"{','.join(ids)[:80]}: {message[:240]}")
+                    if code in ("401", "403", "404", "413"):
+                        fatal_provider_error = f"non-retryable HTTP {code}: {message[:240]}"
                 # Preserve the status even if downstream auditing fails; never log the provider body here.
                 print("AI_PROVIDER_FAILURE", "status=" + code, f"batch_size={len(ids)}", flush=True)
+                batch_provider_err = message[:240]
             elif len(batch) > 1 and depth < 3:
                 # Split only response/JSON/schema failures, where smaller output can recover.
-                retry_rows.extend(batch)
+                with state_lock:
+                    retry_rows.extend(batch)
             else:
-                errors.append(f"{','.join(ids)[:80]}: {message[:180]}")
+                with state_lock:
+                    errors.append(f"{','.join(ids)[:80]}: {message[:180]}")
         time.sleep(0.1)
+        return batch_provider_err
 
     consecutive_provider_failures = 0
+    primary_breaker_threshold = 2
     # Complete the first pass before pooling invalid rows across batches.
     pending = events
     for depth in range(4):
-        if not pending or fatal_provider_error or consecutive_provider_failures >= 3:
+        if not pending or fatal_provider_error or consecutive_provider_failures >= primary_breaker_threshold:
             break
         width = BATCH if depth == 0 else max(1, BATCH // (2 ** depth))
         retry_rows = []
@@ -258,36 +276,40 @@ def main():
             # If the provider is consistently rejecting requests (e.g. exhausted quota or
             # invalid credentials/model), stop early instead of spending hours retrying every
             # remaining batch. The final gate still blocks publication.
-            if consecutive_provider_failures >= 3:
+            if consecutive_provider_failures >= primary_breaker_threshold:
                 remaining = len(pending) - min(len(pending), start + width)
                 detail = provider_errors[-1][:220] if provider_errors else "provider/network errors"
                 errors.append(
                     f"provider circuit breaker opened after {consecutive_provider_failures} consecutive failed batches; "
                     f"{remaining} candidate items not attempted; last error: {detail}"
                 )
-                print("AI_PIPELINE_CIRCUIT_BREAKER opened after 3 consecutive provider failures; remaining candidates:", remaining)
+                print(f"AI_PIPELINE_CIRCUIT_BREAKER opened after {consecutive_provider_failures} consecutive provider failures; remaining candidates:", remaining)
                 break
 
         pending = [e for e in retry_rows if event_key(e) not in decisions]
 
     # Never spend more of the exhausted primary reservation. Complete only
-    # missing rows with separately configured alternative providers, bounded
-    # by its own per-run request counter. Existing decisions are immutable.
+    # missing rows with separately configured free alternative providers, bounded
+    # by each provider's own per-run request counter. Existing decisions are immutable.
     pending = [e for e in events if event_key(e) not in decisions]
+    cf_account = os.getenv("RADAR_CF_ACCOUNT_ID") or os.getenv("CLOUDFLARE_ACCOUNT_ID") or os.getenv("CF_ACCOUNT_ID")
+    cf_token = os.getenv("RADAR_CF_API_TOKEN") or os.getenv("CLOUDFLARE_API_TOKEN") or os.getenv("CF_API_TOKEN")
     alternatives = [
-        ("NVIDIA", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"), "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b", 36, 24),
-        ("OpenRouter", os.getenv("RADAR_OPENROUTER_FALLBACK_KEY"), "https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free", 22, 16),
-        ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY"), "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", 60, 18),
+        ("NVIDIA", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"), "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b", 180, 24),
+        ("OpenRouter", os.getenv("RADAR_OPENROUTER_FALLBACK_KEY"), "https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free", 140, 20),
+        ("Cloudflare", cf_token if cf_account else None, f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/v1" if cf_account else "", "@cf/openai/gpt-oss-20b", 150, 16),
+        ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY"), "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", 120, 12),
     ]
     if pending and any(p[1] for p in alternatives):
         primary_errors = errors[:]
         errors = []
-        saved_env = {k:os.environ.get(k) for k in ("AI_API_KEY","AI_API_BASE_URL","AI_MODEL","GROQ_API_KEY","GEMINI_API_KEY","GEMINI_MODEL","AI_REQUEST_BUDGET_FILE","AI_MAX_REQUESTS_PER_RUN")}
+        fallback_workers = max(1, min(6, int(os.getenv("AI_FALLBACK_WORKERS", "3"))))
+        saved_env = {k:os.environ.get(k) for k in ("AI_API_KEY","AI_API_BASE_URL","AI_MODEL","GROQ_API_KEY","GEMINI_API_KEY","GEMINI_MODEL","AI_REQUEST_BUDGET_FILE","AI_MAX_REQUESTS_PER_RUN","AI_MIN_REQUEST_INTERVAL","AI_MAX_RETRIES")}
         try:
             for provider, key, url, model, cap, batch_width in alternatives:
                 pending = [e for e in events if event_key(e) not in decisions]
                 if not pending: break
-                if not key: continue
+                if not key or not url: continue
                 if provider=="OpenRouter" and not model.endswith(":free"): continue
                 fatal_provider_error = None
                 for k in ("GROQ_API_KEY","GEMINI_API_KEY","GEMINI_MODEL"):
@@ -296,25 +318,34 @@ def main():
                 os.environ["AI_API_BASE_URL"] = url
                 os.environ["AI_MODEL"] = model
                 os.environ["AI_MAX_REQUESTS_PER_RUN"] = str(cap)
+                os.environ["AI_MIN_REQUEST_INTERVAL"] = os.getenv("AI_FALLBACK_MIN_INTERVAL", "1.5")
+                os.environ["AI_MAX_RETRIES"] = "2"
                 budget_path = Path("/tmp/radar-"+provider.lower()+"-recovery-budget.json")
                 budget_path.write_text(json.dumps({"count":0}))
                 os.environ["AI_REQUEST_BUDGET_FILE"] = str(budget_path)
                 provider_name,provider_model = provider,_model()
-                print("AI_FALLBACK_START",len(pending),"provider",provider_name)
+                print("AI_FALLBACK_START",len(pending),"provider",provider_name,"workers",fallback_workers,flush=True)
                 for depth,width in enumerate((batch_width,max(4,batch_width//2),1)):
                     pending = [e for e in events if event_key(e) not in decisions]
                     if not pending or fatal_provider_error: break
                     retry_rows = []
+                    chunks = [pending[start:start+width] for start in range(0,len(pending),width)]
                     provider_failures = 0
-                    for start in range(0,len(pending),width):
-                        before=len(errors)
-                        process_batch(pending[start:start+width],depth)
-                        if fatal_provider_error: break
-                        if any("AI provider HTTP " in m or "AI provider network error:" in m for m in errors[before:]):
-                            provider_failures+=1
-                            if provider_failures>=3: break
-                        else: provider_failures=0
-                    if provider_failures>=3: break
+                    with ThreadPoolExecutor(max_workers=fallback_workers) as pool:
+                        futures = [pool.submit(process_batch, chunk, depth) for chunk in chunks]
+                        for fut in as_completed(futures):
+                            err_msg = fut.result()
+                            if err_msg:
+                                provider_failures += 1
+                            else:
+                                provider_failures = 0
+                            if fatal_provider_error or provider_failures >= 5:
+                                for pending_fut in futures:
+                                    pending_fut.cancel()
+                                break
+                    if fatal_provider_error or provider_failures >= 5:
+                        print("AI_FALLBACK_SWITCH_NEXT provider=", provider_name, "failures=", provider_failures, "fatal=", bool(fatal_provider_error), flush=True)
+                        break
         finally:
             for k,v in saved_env.items():
                 if v is None: os.environ.pop(k,None)

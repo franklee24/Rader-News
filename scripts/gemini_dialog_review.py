@@ -100,17 +100,13 @@ def resolve_providers():
         or os.getenv("GEMINI_MODEL")
         or "gemini-3.5-flash-lite"
     )
-    if gemini_key:
-        seen_models = []
-        for candidate_model in (primary_gemini, "gemini-2.5-flash", "gemini-2.5-flash-lite"):
-            if candidate_model and candidate_model not in seen_models:
-                seen_models.append(candidate_model)
-                providers.append({
-                    "name": f"Gemini Dialog ({candidate_model})",
-                    "api_key": gemini_key,
-                    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
-                    "model": candidate_model,
-                })
+    if gemini_key and primary_gemini:
+        providers.append({
+            "name": f"Gemini Dialog ({primary_gemini})",
+            "api_key": gemini_key,
+            "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+            "model": primary_gemini,
+        })
     ai_key = os.getenv("AI_API_KEY")
     ai_model = os.getenv("AI_MODEL")
     ai_url = (os.getenv("AI_API_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
@@ -121,16 +117,21 @@ def resolve_providers():
             "base_url": ai_url,
             "model": ai_model,
         })
+    cf_account = os.getenv("RADAR_CF_ACCOUNT_ID") or os.getenv("CLOUDFLARE_ACCOUNT_ID") or os.getenv("CF_ACCOUNT_ID")
+    cf_token = os.getenv("RADAR_CF_API_TOKEN") or os.getenv("CLOUDFLARE_API_TOKEN") or os.getenv("CLOUDFLARE") or os.getenv("CF_API_TOKEN")
     fallbacks = [
         ("NVIDIA NIM", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"),
          "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
         ("OpenRouter", os.getenv("RADAR_OPENROUTER_FALLBACK_KEY"),
          "https://openrouter.ai/api/v1", "nvidia/nemotron-3.5-super-vl:free"),
+        ("Cloudflare Workers AI", cf_token if cf_account else None,
+         f"https://api.cloudflare.com/client/v4/accounts/{cf_account}/ai/v1" if cf_account else "",
+         "@cf/openai/gpt-oss-20b"),
         ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY") or os.getenv("GROQ_API_KEY"),
          "https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
     ]
     for name, key, url, model in fallbacks:
-        if key:
+        if key and url:
             providers.append({
                 "name": name,
                 "api_key": key,
@@ -180,7 +181,7 @@ class GeminiDialogSession:
         self._lock = threading.Lock()
         self.max_requests = int(max_requests or os.getenv("B_MAX_DIALOG_REQUESTS", "320"))
         self.min_interval = float(
-            min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "2.5")
+            min_interval if min_interval is not None else os.getenv("B_MIN_REQUEST_INTERVAL", "1.8")
         )
         self.transport = transport
         self.request_count = 0
@@ -198,7 +199,7 @@ class GeminiDialogSession:
                 return p
         return self.providers[0]
 
-    def send_turn(self, messages, max_tokens=18000, timeout=75):
+    def send_turn(self, messages, max_tokens=18000, timeout=65):
         """Send full multi-turn conversation messages with fast failover and degraded-provider cooldown."""
         if self.transport is not None:
             if self.request_count >= self.max_requests:
@@ -265,7 +266,7 @@ class GeminiDialogSession:
                 continue
         raise last_err or DialogQuotaExhausted("All configured dialog models failed on this turn.")
 
-    def _call_provider(self, provider, messages, max_tokens=18000, timeout=75):
+    def _call_provider(self, provider, messages, max_tokens=18000, timeout=65):
         base_url = provider["base_url"].rstrip("/")
         model = provider["model"]
         body = {

@@ -1,0 +1,186 @@
+name: Recover A edition from archived batch
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Source daily.yml run_id whose radar-ab-review-<run_id> artifact contains daily.json'
+        required: true
+      skip_gemini_primary:
+        description: 'Skip Gemini primary (use free fallback models directly)'
+        required: false
+        default: 'true'
+
+permissions:
+  actions: read
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: radar-a-recover
+  cancel-in-progress: false
+
+jobs:
+  recover-a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Download archived candidate batch artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: radar-ab-review-${{ github.event.inputs.run_id }}
+          run-id: ${{ github.event.inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ab_batch
+      - name: Restore candidate data and initialize budget
+        env:
+          SKIP_GEMINI: ${{ github.event.inputs.skip_gemini_primary }}
+        run: |
+          set -euo pipefail
+          DAILY_SRC=$(find "$RUNNER_TEMP/ab_batch" -name daily.json | head -n 1)
+          HEALTH_SRC=$(find "$RUNNER_TEMP/ab_batch" -name source_health.json | head -n 1 || true)
+          if [ -z "$DAILY_SRC" ] || [ ! -f "$DAILY_SRC" ]; then
+            echo "::error::daily.json not found in artifact radar-ab-review-${{ github.event.inputs.run_id }}"
+            exit 1
+          fi
+          cp data/daily.json /tmp/previous_edition.json || printf '{}' > /tmp/previous_edition.json
+          cp "$DAILY_SRC" data/daily.json
+          if [ -n "$HEALTH_SRC" ] && [ -f "$HEALTH_SRC" ]; then cp "$HEALTH_SRC" data/source_health.json; fi
+          printf '{"items":[]}' > /tmp/rader_feedback_summary.json
+          if [ "$SKIP_GEMINI" = "true" ]; then
+            printf '{"count":60}' > /tmp/radar-ai-request-budget.json
+          else
+            printf '{"count":0}' > /tmp/radar-ai-request-budget.json
+          fi
+      - name: Apply AI editorial scoring using free models
+        timeout-minutes: 30
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_API_BASE_URL: ${{ secrets.AI_API_KEY && secrets.AI_API_BASE_URL || '' }}
+          AI_MODEL: ${{ (secrets.AI_API_KEY && secrets.AI_MODEL) || secrets.GEMINI_MODEL }}
+          RADAR_NVIDIA_FALLBACK_KEY: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
+          RADAR_OPENROUTER_FALLBACK_KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
+          RADAR_CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+          RADAR_CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE || secrets.CF_API_TOKEN }}
+          RADAR_GROQ_FALLBACK_KEY: ${{ secrets.GROQ }}
+          AI_BATCH_SIZE: '80'
+          AI_MIN_REQUEST_INTERVAL: '10.0'
+          AI_MAX_REQUESTS_PER_RUN: '60'
+          AI_FALLBACK_WORKERS: '3'
+          AI_FALLBACK_MIN_INTERVAL: '1.5'
+          AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json
+        run: |
+          set -euo pipefail
+          LOG_FILE="$RUNNER_TEMP/a_recover.log"
+          if ! python scripts/ai_news_enhance.py 2>&1 | tee "$LOG_FILE"; then
+            tail -n 15 "$LOG_FILE" | tr '\n' ' ' | sed 's/::/_/g' | awk '{print "::error::A_RECOVER_FAILED: " substr($0,1,900)}'
+            exit 1
+          fi
+          grep -E 'AI_FALLBACK_START|AI_FALLBACK_SWITCH_NEXT|AI_PIPELINE_STOP' "$LOG_FILE" | tail -n 10 | while IFS= read -r line; do
+            echo "::notice::$line"
+          done
+      - name: Remove repeats and undated events
+        run: |
+          python - <<'PY'
+          import json,re
+          from datetime import datetime,timezone,timedelta
+          from pathlib import Path
+          BJ=timezone(timedelta(hours=8)); UTC=timezone.utc; root=Path('.')
+          daily=root/'data/daily.json'; d=json.loads(daily.read_text(encoding='utf-8'))
+          now=datetime.now(UTC).astimezone(BJ); anchor=now.replace(hour=8,minute=0,second=0,microsecond=0)
+          if now<anchor: anchor-=timedelta(days=1)
+          prev_date=(anchor.date()-timedelta(days=1)).isoformat(); pp=root/'data/history'/f'{prev_date}.json'
+          prev=json.loads(pp.read_text(encoding='utf-8')) if pp.exists() else {}
+          snapshot=Path('/tmp/previous_edition.json')
+          previous_edition=json.loads(snapshot.read_text(encoding='utf-8')) if snapshot.exists() else {}
+          norm=lambda s: re.sub(r'[^0-9a-z\u4e00-\u9fff]+',' ',(s or '').lower()).strip()
+          prev_top_keys=set(); prev_top_urls=set(); prev_top_titles=set()
+          def add_prev_top(e):
+              if e.get('id'): prev_top_keys.add(e['id'])
+              if e.get('url'): prev_top_urls.add(e['url'])
+              if e.get('source_url'): prev_top_urls.add(e['source_url'])
+              title=norm(e.get('title') or e.get('title_zh') or '')
+              if title: prev_top_titles.add(title)
+          for edition in (previous_edition, prev):
+              for e in edition.get('global_top',[]): add_prev_top(e)
+          undated=0
+          score_threshold=50
+          for tier_name,tier in d.get('tiers',{}).items():
+              for c in tier.values():
+                  keep=[]
+                  for e in c.get('events',[]):
+                      if not e.get('published_at'): undated+=1; continue
+                      keep.append(e)
+                  keep.sort(key=lambda e:(int(e.get('importance',0)),e.get('published_at') or ''),reverse=True)
+                  maximum=min(30,max(15,int(c.get('target_max') or 30)))
+                  qualifying=sum(1 for e in keep if int(e.get('importance',0))>=score_threshold)
+                  major=sum(1 for e in keep if int(e.get('importance',0))>=80)
+                  desired=min(maximum,qualifying,max(15,major))
+                  c['events']=keep[:desired]
+                  c['count']=len(c['events'])
+                  c['target_max']=maximum
+                  c['selection_score_threshold']=score_threshold
+          for tier in d.get('tiers',{}).values():
+              for country in tier.values():
+                  for e in country.get('events',[]): e.pop('description',None)
+          for e in d.get('supplement',[]): e.pop('description',None)
+          for e in d.get('ai_news',[]): e.pop('description',None)
+          current=[e for tier in d.get('tiers',{}).values() for c in tier.values() for e in c.get('events',[])]
+          current.extend(d.get('supplement',[]))
+          unique=[]; seen=set()
+          for e in sorted(current,key=lambda x:(x.get('importance',0),x.get('published_at') or ''),reverse=True):
+              key=e.get('id') or norm(e.get('title') or e.get('title_zh') or '')
+              title=norm(e.get('title') or e.get('title_zh') or '')
+              url=e.get('url') or e.get('source_url') or ''
+              if not key or key in seen: continue
+              if key in prev_top_keys or (url and url in prev_top_urls) or (title and title in prev_top_titles):
+                  continue
+              seen.add(key); unique.append(e)
+          d['global_top']=unique[:10]
+          d['stats']['events']=sum(c.get('count',0) for t in d.get('tiers',{}).values() for c in t.values())
+          d['stats']['tier1_events']=sum(c.get('count',0) for c in d.get('tiers',{}).get('tier1',{}).values())
+          d['stats']['supplement_events']=len(d.get('supplement',[]))
+          daily.write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+          (root/'data/history'/f'{anchor.date().isoformat()}.json').write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')
+          print('A recovery dedupe complete; events:', d['stats']['events'])
+          PY
+      - name: Enforce complete AI screening, scoring and translation before publishing
+        run: python scripts/validate_ai_pipeline.py
+      - name: Commit recovered A edition to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily.json data/history/ data/source_health.json data/ai_review/a_results.json
+          if git diff --cached --quiet; then
+            echo "No A recovery changes to commit."
+          else
+            git commit -m "data: recover A edition from run ${{ github.event.inputs.run_id }}"
+            for i in 1 2 3; do
+              git fetch origin main
+              GIT_EDITOR=true git rebase -X ours origin/main
+              if git push origin HEAD:main; then break; fi
+              sleep 3
+            done
+          fi
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+          name: github-pages-a-rec-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy Pages
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-a-rec-${{ github.run_id }}-${{ github.run_attempt }}

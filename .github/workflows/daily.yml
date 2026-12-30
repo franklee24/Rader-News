@@ -3,10 +3,9 @@ name: 雷达新闻每日更新
 on:
   workflow_dispatch:
   schedule:
-    # Beijing time 06:00 and 17:00 daily (UTC 22:00 previous day and 09:00). Trigger a fresh production run after schedule repair. Manual recovery trigger: 2026-11-27.
+    # Beijing time 06:00 and 17:00 daily (UTC 22:00 previous day and 09:00).
     - cron: '0 22,9 * * *'
 # 北京时间每天 06:00、17:00（GitHub Actions cron 使用 UTC；实际启动可能略有延迟）
-  # Native daily schedule is primary; reliable-scheduler only performs guarded recovery.
 
 permissions:
   contents: write
@@ -32,14 +31,14 @@ jobs:
           from datetime import datetime, timedelta
           from zoneinfo import ZoneInfo
           import json, os, pathlib
-          
+
           def slot(t):
               t = t.astimezone(ZoneInfo("Asia/Shanghai"))
               if t.hour < 6:
                   t -= timedelta(days=1)
                   return t.date(), 17
               return t.date(), 17 if t.hour >= 17 else 6
-          
+
           now = datetime.now(ZoneInfo("America/Los_Angeles"))
           path = pathlib.Path("data/ai_review/gemini_daily_budget.json")
           ledger = json.loads(path.read_text())
@@ -52,10 +51,14 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               print("eligible=" + str(allowed).lower(), file=out)
           PY
-  update-and-deploy:
+
+  collect:
     needs: edition
     if: needs.edition.outputs.eligible == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      batch_id: ${{ steps.prepare_b.outputs.batch_id }}
+      generated_beijing: ${{ steps.prepare_b.outputs.generated_beijing }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -120,7 +123,7 @@ jobs:
       - name: Test AI/LLM daily coverage and importance parity
         run: python scripts/test_ai_news_contract.py
       - name: Syntax-check AI modules
-        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/validate_ai_pipeline.py scripts/apply_reader_feedback.py scripts/translate_titles.py scripts/test_ai_client.py scripts/test_translation_quality.py scripts/test_importance_feedback.py scripts/test_reader_feedback_calibration.py scripts/reserve_gemini_daily_budget.py scripts/test_gemini_daily_budget.py scripts/prepare_chatgpt_review.py scripts/apply_chatgpt_review.py scripts/test_chatgpt_review.py
+        run: python -m py_compile scripts/ai_client.py scripts/ai_news_enhance.py scripts/validate_ai_pipeline.py scripts/apply_reader_feedback.py scripts/translate_titles.py scripts/test_ai_client.py scripts/test_translation_quality.py scripts/test_importance_feedback.py scripts/test_reader_feedback_calibration.py scripts/reserve_gemini_daily_budget.py scripts/test_gemini_daily_budget.py scripts/prepare_chatgpt_review.py scripts/apply_chatgpt_review.py scripts/test_chatgpt_review.py scripts/gemini_dialog_review.py
       - name: Test reader feedback calibration
         run: python scripts/test_reader_feedback_calibration.py
       - name: Test optional AI provider contract
@@ -152,7 +155,7 @@ jobs:
         run: |
           python scripts/prepare_chatgpt_review.py
           python - <<'PY'
-          import csv, json
+          import csv, json, os
           from pathlib import Path
           p=Path('data/ai_review/gemini_review_input.json')
           d=json.loads(p.read_text(encoding='utf-8'))
@@ -162,6 +165,9 @@ jobs:
           ids=[str(x.get('id') or '') for x in d['items']]
           assert len(ids)==len(set(ids)), 'duplicate candidate IDs in B handoff'
           print('B_HANDOFF_READY batch_id=%s candidates=%d' % (d['batch_id'],len(ids)))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              print('batch_id=' + str(d['batch_id']), file=out)
+              print('generated_beijing=' + str(d['generated_beijing']), file=out)
           PY
       - name: Verify source reliability report
         run: |
@@ -183,8 +189,106 @@ jobs:
           print('Latest run failed sources:',[(x['source'],x.get('error')) for x in failed])
           print('Latest run sources returned zero items:',[x['source'] for x in empty])
           PY
+      - name: Stage shared runtime files for parallel A/B jobs
+        run: |
+          mkdir -p /tmp/radar-shared
+          cp /tmp/previous_edition.json /tmp/radar-shared/previous_edition.json
+          cp /tmp/rader_feedback_summary.json /tmp/radar-shared/rader_feedback_summary.json
+          cp /tmp/radar-ai-request-budget.json /tmp/radar-shared/radar-ai-request-budget.json
+          if [ -f /tmp/radar_reader_rules.json ]; then cp /tmp/radar_reader_rules.json /tmp/radar-shared/radar_reader_rules.json; fi
+      - name: Upload shared candidate batch artifact for parallel A and B
+        id: review_upload
+        uses: actions/upload-artifact@v5
+        with:
+          name: radar-ab-review-${{ github.run_id }}
+          path: |
+            data/ai_review/gemini_review_input.csv
+            data/ai_review/gemini_review_input.json
+            data/ai_review/gemini_review_prompt.md
+            data/daily.json
+            data/source_health.json
+            /tmp/radar-shared/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Persist matching handoff and candidate manifest for this batch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git worktree add --detach "$RUNNER_TEMP/handoff-main" origin/main
+          if [ -f data/ai_review/reader_preferences.json ]; then
+            cp data/ai_review/reader_preferences.json "$RUNNER_TEMP/handoff-main/data/ai_review/reader_preferences.json"
+          fi
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          src = Path('data/ai_review')
+          out = Path(os.environ['RUNNER_TEMP'])/'handoff-main/data/ai_review'
+          pack = json.loads((src/'gemini_review_input.json').read_text())
+          ids = [row['id'] for row in pack['items']]
+          assert ids and len(ids) == len(set(ids)) == pack['candidate_count']
+          assert hashlib.sha256('\n'.join(sorted(ids)).encode()).hexdigest()[:20] == pack['batch_id']
+          pointer = out/'handoff_latest.json'
+          prev = json.loads(pointer.read_text()) if pointer.exists() else {}
+          if prev.get('generated_beijing','') >= pack['generated_beijing']:
+              raise SystemExit('Refusing to overwrite same or newer handoff')
+          run = int(os.environ['GITHUB_RUN_ID'])
+          url = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + str(run)
+          meta = dict(schema_version=1,batch_id=pack['batch_id'],candidate_count=len(ids),
+                      generated_beijing=pack['generated_beijing'],source_run_id=run,
+                      source_run_url=url,handoff_artifact_url=url+'/artifacts',
+                      a_status='pending',
+                      a_note='Parallel A publication in progress')
+          full_manifest = dict(meta,candidate_ids=ids)
+          pointer.write_text(json.dumps(meta,indent=2)+'\n')
+          (out/'chatgpt_review_manifest.json').write_text(json.dumps(full_manifest,indent=2)+'\n')
+          (out/'manifests').mkdir(parents=True,exist_ok=True)
+          (out/'manifests'/f"{pack['batch_id']}.json").write_text(json.dumps(full_manifest,indent=2)+'\n')
+          PY
+          cd "$RUNNER_TEMP/handoff-main"
+          git add data/ai_review/handoff_latest.json data/ai_review/chatgpt_review_manifest.json data/ai_review/manifests/
+          if [ -f data/ai_review/reader_preferences.json ]; then git add data/ai_review/reader_preferences.json; fi
+          git diff --cached --quiet || {
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'data: synchronize review artifact and manifest'
+            git push origin HEAD:main
+          }
+
+  publish-a:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Download shared candidate batch artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: radar-ab-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/ab_batch
+      - name: Restore collected candidate data and shared runtime state
+        run: |
+          set -euo pipefail
+          DAILY_SRC=$(find "$RUNNER_TEMP/ab_batch" -name daily.json | head -n 1)
+          HEALTH_SRC=$(find "$RUNNER_TEMP/ab_batch" -name source_health.json | head -n 1)
+          cp "$DAILY_SRC" data/daily.json
+          cp "$HEALTH_SRC" data/source_health.json
+          PREV_SRC=$(find "$RUNNER_TEMP/ab_batch" -name previous_edition.json | head -n 1 || true)
+          FB_SRC=$(find "$RUNNER_TEMP/ab_batch" -name rader_feedback_summary.json | head -n 1 || true)
+          BUDGET_SRC=$(find "$RUNNER_TEMP/ab_batch" -name radar-ai-request-budget.json | head -n 1 || true)
+          RULES_SRC=$(find "$RUNNER_TEMP/ab_batch" -name radar_reader_rules.json | head -n 1 || true)
+          if [ -n "$PREV_SRC" ] && [ -f "$PREV_SRC" ]; then cp "$PREV_SRC" /tmp/previous_edition.json; else printf '{}' > /tmp/previous_edition.json; fi
+          if [ -n "$FB_SRC" ] && [ -f "$FB_SRC" ]; then cp "$FB_SRC" /tmp/rader_feedback_summary.json; else printf '{"items":[]}' > /tmp/rader_feedback_summary.json; fi
+          if [ -n "$BUDGET_SRC" ] && [ -f "$BUDGET_SRC" ]; then cp "$BUDGET_SRC" /tmp/radar-ai-request-budget.json; else printf '{"count":0}' > /tmp/radar-ai-request-budget.json; fi
+          if [ -n "$RULES_SRC" ] && [ -f "$RULES_SRC" ]; then cp "$RULES_SRC" /tmp/radar_reader_rules.json; fi
+          cat /tmp/radar-ai-request-budget.json
       - name: Apply AI editorial scoring when credentials are configured
-        timeout-minutes: 35
+        timeout-minutes: 30
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -192,12 +296,25 @@ jobs:
           AI_MODEL: ${{ (secrets.AI_API_KEY && secrets.AI_MODEL) || secrets.GEMINI_MODEL }}
           RADAR_NVIDIA_FALLBACK_KEY: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
           RADAR_OPENROUTER_FALLBACK_KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
+          RADAR_CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+          RADAR_CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE || secrets.CF_API_TOKEN }}
           RADAR_GROQ_FALLBACK_KEY: ${{ secrets.GROQ }}
           AI_BATCH_SIZE: '80'
           AI_MIN_REQUEST_INTERVAL: '10.0'
           AI_MAX_REQUESTS_PER_RUN: '60'
+          AI_FALLBACK_WORKERS: '3'
+          AI_FALLBACK_MIN_INTERVAL: '1.5'
           AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json
-        run: python scripts/ai_news_enhance.py
+        run: |
+          set -euo pipefail
+          LOG_FILE="$RUNNER_TEMP/a_enhance.log"
+          if ! python scripts/ai_news_enhance.py 2>&1 | tee "$LOG_FILE"; then
+            tail -n 15 "$LOG_FILE" | tr '\n' ' ' | sed 's/::/_/g' | awk '{print "::error::A_ENHANCE_FAILED: " substr($0,1,900)}'
+            exit 1
+          fi
+          grep -E 'AI_FALLBACK_START|AI_PIPELINE_CIRCUIT_BREAKER|AI_PIPELINE_STOP|AI_PROVIDER_FAILURE' "$LOG_FILE" | tail -n 10 | while IFS= read -r line; do
+            echo "::notice::$line"
+          done
       - name: Remove repeats and undated events
         run: |
           python - <<'PY'
@@ -212,8 +329,6 @@ jobs:
           prev=json.loads(pp.read_text(encoding='utf-8')) if pp.exists() else {}
           snapshot=Path('/tmp/previous_edition.json')
           previous_edition=json.loads(snapshot.read_text(encoding='utf-8')) if snapshot.exists() else {}
-          # Keep country pages comprehensive across morning/evening editions.
-          # Previous-edition suppression applies ONLY to GLOBAL TOP, never to country sections.
           norm=lambda s: re.sub(r'[^0-9a-z\u4e00-\u9fff]+',' ',(s or '').lower()).strip()
           prev_top_keys=set(); prev_top_urls=set(); prev_top_titles=set()
           def add_prev_top(e):
@@ -224,11 +339,7 @@ jobs:
               if title: prev_top_titles.add(title)
           for edition in (previous_edition, prev):
               for e in edition.get('global_top',[]): add_prev_top(e)
-          # Country stories are selected from the current edition window before this pass.
           undated=0
-          # Use one country-neutral threshold. Minimums are coverage goals, not filler quotas;
-          # only dated stories that meet the same value threshold are shown. Per-country maxima
-          # remain hard caps, so counts vary with the quality of the current news cycle.
           score_threshold=50
           for tier_name,tier in d.get('tiers',{}).items():
               for c in tier.values():
@@ -248,13 +359,11 @@ jobs:
                   if c.get('target_min') and c['count'] < c['target_min']:
                       print(f"COUNTRY COVERAGE SHORTFALL: {c['country']} {c['count']}/{c['target_min']}")
           removed=0
-          # Drop the duplicate description field after scoring; the UI uses summary.
           for tier in d.get('tiers',{}).values():
               for country in tier.values():
                   for e in country.get('events',[]): e.pop('description',None)
           for e in d.get('supplement',[]): e.pop('description',None)
           for e in d.get('ai_news',[]): e.pop('description',None)
-          # Enforce a hard cap of 30 stories per country across all tiers; configured target_max remains the normal lower target.
           country_events={}
           for tier_name,tier in d.get('tiers',{}).items():
               for country,c in tier.items():
@@ -273,12 +382,9 @@ jobs:
                   c['events']=[e for e in c.get('events',[]) if (e.get('id') or norm(e.get('title'))) in allowed.get(key,set())]
                   c['count']=len(c['events']); capped+=before-len(c['events'])
           print('Hard cap: max 30 events per country across all tiers; removed over-cap events:',capped)
-          # Rebuild GLOBAL TOP from the final post-deduplication country lists.
           current=[e for tier in d.get('tiers',{}).values() for c in tier.values() for e in c.get('events',[])]
           current.extend(d.get('supplement',[]))
           unique=[]; seen=set()
-          # Ordinary local/provincial discipline notices remain in China political news,
-          # but are not eligible for GLOBAL TOP without clear national-level significance.
           investigation_terms=['接受审查调查','纪律审查','监察调查','涉嫌严重违纪违法','under investigation','corruption investigation']
           exceptional_terms=['政治局','中央政治局','中央委员','中央候补委员','中共中央','中央军委','国家主席','国务院总理','systemic corruption','politburo','prime minister','president of china']
           def ordinary_local_investigation(e):
@@ -296,8 +402,6 @@ jobs:
                   removed+=1; continue
               if ordinary_local_investigation(e): continue
               seen.add(key); unique.append(e)
-          # Rank GLOBAL TOP by event significance, not source prestige or country-section order.
-          # A deterministic, fully free ranking pass adds a soft diversity penalty; it does not reserve fixed slots for categories.
           def global_topic(e):
               t=norm((e.get('title') or '')+' '+(e.get('title_zh') or '')+' '+(e.get('summary') or '')+' '+(e.get('category') or ''))
               rules=[
@@ -313,7 +417,6 @@ jobs:
               for topic,words in rules:
                   if any(w in t for w in words): return topic
               return 'other'
-          # Importance remains the primary signal. Freshness breaks ties; source count supports verification but does not dominate.
           def global_score(e):
               base=int(e.get('importance') or 0)
               pub=e.get('published_at') or ''
@@ -323,8 +426,6 @@ jobs:
           for e in ranked:
               key=e.get('id') or norm(e.get('title') or e.get('title_zh') or '')
               topic=global_topic(e)
-              # Soft cap for repeated topics near the top, not a hard exclusion.
-              # A strong outlier can still enter; same-topic follow-ups may re-enter when materially more important.
               if len(chosen)<5 and topic_counts.get(topic,0)>=1:
                   top_score=int(chosen[0].get('importance') or 0) if chosen else 0
                   if int(e.get('importance') or 0)<top_score-12:
@@ -336,7 +437,6 @@ jobs:
               if key in chosen_keys: continue
               chosen.append(e); chosen_keys.add(key); topic_counts[topic]=topic_counts.get(topic,0)+1
               if len(chosen)>=10: break
-          # If soft diversity rules leave gaps, fill remaining positions by raw importance.
           if len(chosen)<10:
               for e in ranked:
                   key=e.get('id') or norm(e.get('title') or e.get('title_zh') or '')
@@ -351,7 +451,7 @@ jobs:
           d['dedupe_previous_edition']={'previous_date':prev_date,'removed':removed,'undated_removed':undated,'buffered_candidates_used':True}
           daily.write_text(json.dumps(d,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
           (root/'data/history'/f'{anchor.date().isoformat()}.json').write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='utf-8')
-          print('Removed previous-edition repeats from GLOBAL TOP:',removed,'undated country events removed:',undated,'country sections are not cross-edition deduped')
+          print('Removed previous-edition repeats from GLOBAL TOP:',removed,'undated country events removed:',undated)
           PY
       - name: Cache offline translation model
         uses: actions/cache@v4
@@ -415,7 +515,6 @@ jobs:
                   matches.append(p)
           if not matches:
               raise SystemExit(f'HISTORY TRANSLATION SYNC FAILED: no history snapshot found for {stamp}')
-          # Prefer the canonical Beijing-date history file if legacy files share the same timestamp.
           canonical=Path('data/history')/(stamp[:10]+'.json')
           target=canonical if canonical in matches else sorted(matches, key=lambda p: p.name)[-1]
           import sys
@@ -488,95 +587,62 @@ jobs:
               raise SystemExit('QUALITY GATE FAILED: no high-authority international source represented')
           print('QUALITY GATE PASSED; events:',len(events),'high-authority:',sum(1 for e in events if (e.get('source_authority') or 0)>=85))
           PY2
-      - name: Commit daily snapshot
+      - name: Commit daily A snapshot
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/daily.json data/history/ data/source_health.json data/ai_review/a_results.json
-          if [ -f data/ai_review/reader_preferences.json ]; then git add data/ai_review/reader_preferences.json; fi
           if git diff --cached --quiet; then
-            echo "No snapshot changes to commit"
+            echo "No A snapshot changes to commit"
           else
-            git commit -m "data: update daily radar"
-            git restore scripts/build_daily.py
-            git fetch origin main
-            GIT_EDITOR=true git rebase -X theirs origin/main
-            git push origin HEAD:main
+            git commit -m "data: update daily radar (A edition)"
+            for i in 1 2 3; do
+              git fetch origin main
+              GIT_EDITOR=true git rebase -X ours origin/main
+              if git push origin HEAD:main; then break; fi
+              sleep 3
+            done
           fi
+      - name: Upload A results artifact
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: radar-a-results-${{ github.run_id }}
+          path: data/ai_review/a_results.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
           path: .
+          name: github-pages-a-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy Pages
-        id: deployment
         uses: actions/deploy-pages@v4
-      - name: Upload A results and B Gemini web-review package for audit/handoff
-        id: review_upload
-        if: always()
-        uses: actions/upload-artifact@v5
+        with:
+          artifact_name: github-pages-a-${{ github.run_id }}-${{ github.run_attempt }}
+
+  publish-b:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Download shared candidate batch artifact
+        uses: actions/download-artifact@v5
         with:
           name: radar-ab-review-${{ github.run_id }}
-          path: |
-            data/ai_review/a_results.json
-            data/ai_review/gemini_review_input.csv
-            data/ai_review/gemini_review_input.json
-            data/ai_review/gemini_review_prompt.md
-            data/daily.json
-            data/source_health.json
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Persist matching handoff and candidate manifest even when A is incomplete
-        if: always() && steps.prepare_b.outcome == 'success' && steps.review_upload.outputs.artifact-id != ''
-        shell: bash
-        run: |
-          set -euo pipefail
-          git fetch origin main
-          git worktree add --detach "$RUNNER_TEMP/handoff-main" origin/main
-          python - <<'PY'
-          import hashlib, json, os
-          from pathlib import Path
-          src = Path('data/ai_review')
-          out = Path(os.environ['RUNNER_TEMP'])/'handoff-main/data/ai_review'
-          pack = json.loads((src/'gemini_review_input.json').read_text())
-          ids = [row['id'] for row in pack['items']]
-          assert ids and len(ids) == len(set(ids)) == pack['candidate_count']
-          assert hashlib.sha256('\n'.join(sorted(ids)).encode()).hexdigest()[:20] == pack['batch_id']
-          pointer = out/'handoff_latest.json'
-          prev = json.loads(pointer.read_text()) if pointer.exists() else {}
-          if prev.get('generated_beijing','') >= pack['generated_beijing']:
-              raise SystemExit('Refusing to overwrite same or newer handoff')
-          run = int(os.environ['GITHUB_RUN_ID'])
-          url = 'https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + str(run)
-          a_path = out/'a_results.json'
-          a = json.loads(a_path.read_text()) if a_path.exists() else {}
-          ok = (a.get('batch_id') == pack['batch_id'] and a.get('status') == 'active'
-                and a.get('screened_count') == len(ids) and not a.get('failed_count')
-                and {r['id'] for r in a['items']} == set(ids))
-          meta = dict(schema_version=1,batch_id=pack['batch_id'],candidate_count=len(ids),
-                      generated_beijing=pack['generated_beijing'],source_run_id=run,
-                      source_run_url=url,handoff_artifact_url=url+'/artifacts',
-                      a_status='active' if ok else 'unavailable',
-                      a_note='' if ok else 'No complete published A review for this batch')
-          full_manifest = dict(meta,candidate_ids=ids)
-          pointer.write_text(json.dumps(meta,indent=2)+'\n')
-          (out/'chatgpt_review_manifest.json').write_text(json.dumps(full_manifest,indent=2)+'\n')
-          (out/'manifests').mkdir(parents=True,exist_ok=True)
-          (out/'manifests'/f"{pack['batch_id']}.json").write_text(json.dumps(full_manifest,indent=2)+'\n')
-          PY
-          cd "$RUNNER_TEMP/handoff-main"
-          git add data/ai_review/handoff_latest.json data/ai_review/chatgpt_review_manifest.json data/ai_review/manifests/
-          git diff --cached --quiet || {
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'data: synchronize review artifact and manifest'
-            git push origin HEAD:main
-          }
-      - name: Run automated B Gemini multi-turn dialog review and publish independently
-        id: b_auto_dialog
-        if: always() && steps.prepare_b.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 60
-        shell: bash
+          path: ${{ runner.temp }}/ab_batch
+      - name: Run automated B Gemini multi-turn dialog review and publish
         env:
           PYTHONPATH: ${{ github.workspace }}/scripts
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -586,53 +652,71 @@ jobs:
           AI_MODEL: ${{ (secrets.AI_API_KEY && secrets.AI_MODEL) || secrets.GEMINI_MODEL }}
           RADAR_NVIDIA_FALLBACK_KEY: ${{ secrets.NVIDIA || secrets.NVIDIA_API_KEY }}
           RADAR_OPENROUTER_FALLBACK_KEY: ${{ secrets.OPENROUTER || secrets.OPENROUTER_API_KEY }}
+          RADAR_CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+          RADAR_CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE || secrets.CF_API_TOKEN }}
           RADAR_GROQ_FALLBACK_KEY: ${{ secrets.GROQ }}
           B_DIALOG_SHEET_SIZE: '60'
-          B_DIALOG_WORKERS: '3'
-          B_MAX_DIALOG_REQUESTS: '320'
-          B_MIN_REQUEST_INTERVAL: '2.5'
+          B_DIALOG_WORKERS: '4'
+          B_MAX_DIALOG_REQUESTS: '420'
+          B_MIN_REQUEST_INTERVAL: '1.8'
         run: |
           set -euo pipefail
-          PACK="$GITHUB_WORKSPACE/data/ai_review/gemini_review_input.json"
-          git fetch origin main
-          git worktree add --detach "$RUNNER_TEMP/b-dialog-main" origin/main
-          python "$GITHUB_WORKSPACE/scripts/gemini_dialog_review.py" \
-            --input-pack "$PACK" \
-            --output "$RUNNER_TEMP/b-dialog-main/data/ai_review/gemini_response.json" \
-            --audit "$RUNNER_TEMP/b-dialog-main/data/ai_review/b_dialog_audit.json"
-          python "$GITHUB_WORKSPACE/scripts/apply_chatgpt_review.py" \
-            --input-pack "$PACK" \
-            --response "$RUNNER_TEMP/b-dialog-main/data/ai_review/gemini_response.json" \
-            --manifest "$RUNNER_TEMP/b-dialog-main/data/ai_review/chatgpt_review_manifest.json" \
-            --a-results "$RUNNER_TEMP/b-dialog-main/data/ai_review/a_results.json" \
-            --output "$RUNNER_TEMP/b-dialog-main/data/b_daily.json" \
-            --b-results "$RUNNER_TEMP/b-dialog-main/data/ai_review/b_results.json" \
-            --comparison "$RUNNER_TEMP/b-dialog-main/data/ab_comparison.json" \
-            --dry-run
-          python "$GITHUB_WORKSPACE/scripts/apply_chatgpt_review.py" \
-            --input-pack "$PACK" \
-            --response "$RUNNER_TEMP/b-dialog-main/data/ai_review/gemini_response.json" \
-            --manifest "$RUNNER_TEMP/b-dialog-main/data/ai_review/chatgpt_review_manifest.json" \
-            --a-results "$RUNNER_TEMP/b-dialog-main/data/ai_review/a_results.json" \
-            --output "$RUNNER_TEMP/b-dialog-main/data/b_daily.json" \
-            --b-results "$RUNNER_TEMP/b-dialog-main/data/ai_review/b_results.json" \
-            --comparison "$RUNNER_TEMP/b-dialog-main/data/ab_comparison.json"
-          cd "$RUNNER_TEMP/b-dialog-main"
-          git add data/b_daily.json data/ai_review/b_results.json data/ai_review/gemini_response.json data/ai_review/b_dialog_audit.json data/ab_comparison.json
-          if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'data: publish automated B Gemini dialog edition'
-            git fetch origin main
-            GIT_EDITOR=true git rebase -X ours origin/main
-            git push origin HEAD:main
+          PACK=$(find "$RUNNER_TEMP/ab_batch" -name gemini_review_input.json | head -n 1)
+          if [ -z "$PACK" ] || [ ! -f "$PACK" ]; then
+            echo "::error::Candidate pack gemini_review_input.json not found in downloaded artifact"
+            exit 1
           fi
-      - name: Upload Pages artifact with latest A and B editions
-        if: always() && steps.b_auto_dialog.outcome == 'success'
+          LOG_FILE="$RUNNER_TEMP/b_dialog_run.log"
+          OUT_RESP="$RUNNER_TEMP/new_gemini_response.json"
+          if ! (
+            python scripts/gemini_dialog_review.py \
+              --input-pack "$PACK" \
+              --output "$OUT_RESP" \
+              --audit data/ai_review/b_dialog_audit.json && \
+            cp "$OUT_RESP" data/ai_review/gemini_response.json && \
+            python scripts/apply_chatgpt_review.py \
+              --input-pack "$PACK" \
+              --response data/ai_review/gemini_response.json \
+              --manifest data/ai_review/chatgpt_review_manifest.json \
+              --a-results data/ai_review/a_results.json \
+              --dry-run && \
+            python scripts/apply_chatgpt_review.py \
+              --input-pack "$PACK" \
+              --response data/ai_review/gemini_response.json \
+              --manifest data/ai_review/chatgpt_review_manifest.json \
+              --a-results data/ai_review/a_results.json
+          ) 2>&1 | tee "$LOG_FILE"; then
+            tail -n 15 "$LOG_FILE" | tr '\n' ' ' | sed 's/::/_/g' | awk '{print "::error::B_DIALOG_FAILED: " substr($0,1,900)}'
+            exit 1
+          fi
+          grep -E 'B_GEMINI_DIALOG_COMPLETE|B_IMPORT_RESULT|AB_COMPARE' "$LOG_FILE" | while IFS= read -r line; do
+            echo "::notice::$line"
+          done
+      - name: Commit B edition and A/B comparison to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/b_daily.json data/ai_review/b_results.json data/ai_review/gemini_response.json data/ai_review/b_dialog_audit.json data/ab_comparison.json
+          if git diff --cached --quiet; then
+            echo "No B edition changes to commit."
+          else
+            git commit -m "data: publish automated B Gemini dialog editorial edition (${{ needs.collect.outputs.batch_id }})"
+            for i in 1 2 3; do
+              git fetch origin main
+              GIT_EDITOR=true git rebase -X ours origin/main
+              if git push origin HEAD:main; then break; fi
+              sleep 3
+            done
+          fi
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: ${{ runner.temp }}/b-dialog-main
-          name: github-pages-ab-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Deploy Pages with latest A and B editions
-        if: always() && steps.b_auto_dialog.outcome == 'success'
+          path: .
+          name: github-pages-b-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy Pages
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: github-pages-ab-${{ github.run_id }}-${{ github.run_attempt }}
+          artifact_name: github-pages-b-${{ github.run_id }}-${{ github.run_attempt }}
