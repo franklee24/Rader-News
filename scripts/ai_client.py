@@ -7,6 +7,7 @@ behavior when the provider is unavailable.
 """
 import json
 import os
+import threading
 import urllib.request
 import urllib.error
 import time
@@ -22,6 +23,7 @@ class AIRequestBudgetExceeded(RuntimeError):
 _MIN_REQUEST_INTERVAL = max(0.0, float(os.getenv('AI_MIN_REQUEST_INTERVAL', '10.0')))
 _LAST_REQUEST_AT = 0.0
 _REQUEST_COUNT = 0
+_CLIENT_LOCK = threading.Lock()
 
 def _request_budget():
     try:
@@ -32,41 +34,42 @@ def _request_budget():
 def _reserve_request_slot():
     """Reserve one HTTP attempt in either a process-local or shared workflow budget."""
     global _REQUEST_COUNT
-    budget = _request_budget()
-    budget_file = os.getenv("AI_REQUEST_BUDGET_FILE")
-    if budget_file:
-        path = Path(budget_file)
-        if not path.exists():
-            raise AIRequestBudgetExceeded(
-                "Shared AI request budget file is missing; refusing provider calls until the workflow initializes it."
-            )
-        try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-            if payload.get("blocked"):
+    with _CLIENT_LOCK:
+        budget = _request_budget()
+        budget_file = os.getenv("AI_REQUEST_BUDGET_FILE")
+        if budget_file:
+            path = Path(budget_file)
+            if not path.exists():
                 raise AIRequestBudgetExceeded(
-                    str(payload.get("reason") or "Daily Gemini quota-day budget already reserved; no API calls allowed.")
+                    "Shared AI request budget file is missing; refusing provider calls until the workflow initializes it."
                 )
-            count = int(payload.get("count", -1))
-        except Exception as exc:
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+                if payload.get("blocked"):
+                    raise AIRequestBudgetExceeded(
+                        str(payload.get("reason") or "Daily Gemini quota-day budget already reserved; no API calls allowed.")
+                    )
+                count = int(payload.get("count", -1))
+            except Exception as exc:
+                raise AIRequestBudgetExceeded(
+                    "Shared AI request budget file is unreadable; refusing additional provider calls."
+                ) from exc
+            if count < 0 or count >= budget:
+                raise AIRequestBudgetExceeded(
+                    "Shared AI request budget reached (%d/%d attempts across pipeline steps)." % (count, budget)
+                )
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(path.name + ".tmp")
+            tmp.write_text(json.dumps({"count": count + 1}), encoding="utf-8")
+            tmp.replace(path)
+            _REQUEST_COUNT += 1
+            return count + 1
+        if _REQUEST_COUNT >= budget:
             raise AIRequestBudgetExceeded(
-                "Shared AI request budget file is unreadable; refusing additional provider calls."
-            ) from exc
-        if count < 0 or count >= budget:
-            raise AIRequestBudgetExceeded(
-                "Shared AI request budget reached (%d/%d attempts across pipeline steps)." % (count, budget)
+                "AI request safety budget reached (%d attempts); refusing additional provider calls" % budget
             )
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(path.name + ".tmp")
-        tmp.write_text(json.dumps({"count": count + 1}), encoding="utf-8")
-        tmp.replace(path)
         _REQUEST_COUNT += 1
-        return count + 1
-    if _REQUEST_COUNT >= budget:
-        raise AIRequestBudgetExceeded(
-            "AI request safety budget reached (%d attempts); refusing additional provider calls" % budget
-        )
-    _REQUEST_COUNT += 1
-    return _REQUEST_COUNT
+        return _REQUEST_COUNT
 
 def _is_hard_quota_exhaustion(code, detail):
     if code != 429:
@@ -142,13 +145,24 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
     global _LAST_REQUEST_AT, _REQUEST_COUNT
     data = None
     last_error = None
-    for attempt in range(5):
+    try:
+        max_retries = max(1, int(os.getenv("AI_MAX_RETRIES", "5")))
+    except (TypeError, ValueError):
+        max_retries = 5
+    try:
+        min_interval = max(0.0, float(os.getenv("AI_MIN_REQUEST_INTERVAL", str(_MIN_REQUEST_INTERVAL))))
+    except (TypeError, ValueError):
+        min_interval = _MIN_REQUEST_INTERVAL
+    for attempt in range(max_retries):
         # Reserve every HTTP attempt (including retries) from the shared edition budget.
         _reserve_request_slot()
-        wait_for = _MIN_REQUEST_INTERVAL - (time.monotonic() - _LAST_REQUEST_AT)
+        with _CLIENT_LOCK:
+            now = time.monotonic()
+            target_time = max(now, _LAST_REQUEST_AT + min_interval)
+            wait_for = target_time - now
+            _LAST_REQUEST_AT = target_time
         if wait_for > 0:
             time.sleep(wait_for)
-        _LAST_REQUEST_AT = time.monotonic()
         try:
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 data = json.loads(response.read().decode("utf-8"))
@@ -162,7 +176,7 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
                     "stopping immediately without retries. Details: %s" % detail[:500]
                 ) from exc
             # Authentication, invalid model, and malformed-request errors are not retryable.
-            if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 4:
+            if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == max_retries - 1:
                 raise last_error from exc
             retry_after = exc.headers.get("Retry-After")
             try:
@@ -172,7 +186,7 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
             time.sleep(delay)
         except (TimeoutError, urllib.error.URLError, OSError) as exc:
             last_error = RuntimeError("AI provider network error: %s" % str(exc)[:300])
-            if attempt == 4:
+            if attempt == max_retries - 1:
                 raise last_error from exc
             time.sleep(min(30.0, 2.0 ** attempt))
     if data is None:
