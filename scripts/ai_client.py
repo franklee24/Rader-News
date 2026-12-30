@@ -31,12 +31,12 @@ def _request_budget():
     except (TypeError, ValueError):
         return 80
 
-def _reserve_request_slot():
+def _reserve_request_slot(budget_file=None, budget=None, local_counter=True):
     """Reserve one HTTP attempt in either a process-local or shared workflow budget."""
     global _REQUEST_COUNT
     with _CLIENT_LOCK:
-        budget = _request_budget()
-        budget_file = os.getenv("AI_REQUEST_BUDGET_FILE")
+        budget = int(budget) if budget else _request_budget()
+        budget_file = budget_file or os.getenv("AI_REQUEST_BUDGET_FILE")
         if budget_file:
             path = Path(budget_file)
             if not path.exists():
@@ -110,12 +110,29 @@ def _base_url():
                      else "https://api.openai.com/v1"))
     return (os.getenv("AI_API_BASE_URL") or default).rstrip("/")
 
-def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
-    """Call an OpenAI-compatible chat-completions endpoint and return parsed JSON."""
-    if not configured():
+_PROVIDER_LAST_REQUEST = {}
+
+def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45, provider=None):
+    """Call an OpenAI-compatible chat-completions endpoint and return parsed JSON.
+
+    ``provider`` optionally pins an explicit endpoint (api_key, base_url, model,
+    budget_file, max_requests, min_interval, max_retries, name) so several free
+    providers can run concurrently in one process without mutating os.environ.
+    """
+    if provider is None and not configured():
         raise RuntimeError("AI disabled: configure GEMINI_API_KEY, or AI_API_KEY with AI_MODEL repository secrets")
+    if provider:
+        model = provider["model"]
+        base_url = provider["base_url"].rstrip("/")
+        api_key = provider["api_key"]
+        budget_file = provider.get("budget_file")
+        budget = provider.get("max_requests")
+        pace_key = provider.get("name") or base_url
+    else:
+        model, base_url, api_key = _model(), _base_url(), _api_key()
+        budget_file, budget, pace_key = None, None, "__default__"
     body = {
-        "model": _model(),
+        "model": model,
         "temperature": 0,
         "max_tokens": max_tokens,
         "response_format": {"type": "json_object"},
@@ -124,19 +141,19 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
             {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)}
         ]
     }
-    if _base_url().startswith("https://api.groq.com/") and _model().startswith("openai/gpt-oss-"):
+    if base_url.startswith("https://api.groq.com/") and model.startswith("openai/gpt-oss-"):
         body["reasoning_effort"] = "low"
-    if _base_url().startswith("https://integrate.api.nvidia.com/"):
+    if base_url.startswith("https://integrate.api.nvidia.com/"):
         body["chat_template_kwargs"] = {"enable_thinking": False}
-    if _base_url().startswith("https://openrouter.ai/"):
-        if not _model().endswith(":free"):
+    if base_url.startswith("https://openrouter.ai/"):
+        if not model.endswith(":free"):
             raise AIRequestBudgetExceeded("Only explicitly free OpenRouter models are allowed")
         body["reasoning"] = {"enabled": False}
     req = urllib.request.Request(
-        _base_url() + "/chat/completions",
+        base_url + "/chat/completions",
         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
         headers={
-            "Authorization": "Bearer " + _api_key(),
+            "Authorization": "Bearer " + api_key,
             "Content-Type": "application/json",
             "User-Agent": "Radar-News/AI-quality"
         },
@@ -146,20 +163,24 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45):
     data = None
     last_error = None
     try:
-        max_retries = max(1, int(os.getenv("AI_MAX_RETRIES", "5")))
+        max_retries = max(1, int((provider or {}).get("max_retries") or os.getenv("AI_MAX_RETRIES", "5")))
     except (TypeError, ValueError):
         max_retries = 5
     try:
-        min_interval = max(0.0, float(os.getenv("AI_MIN_REQUEST_INTERVAL", str(_MIN_REQUEST_INTERVAL))))
+        interval_value = (provider or {}).get("min_interval")
+        if interval_value is None:
+            interval_value = os.getenv("AI_MIN_REQUEST_INTERVAL", str(_MIN_REQUEST_INTERVAL))
+        min_interval = max(0.0, float(interval_value))
     except (TypeError, ValueError):
         min_interval = _MIN_REQUEST_INTERVAL
     for attempt in range(max_retries):
         # Reserve every HTTP attempt (including retries) from the shared edition budget.
-        _reserve_request_slot()
+        _reserve_request_slot(budget_file, budget)
         with _CLIENT_LOCK:
             now = time.monotonic()
-            target_time = max(now, _LAST_REQUEST_AT + min_interval)
+            target_time = max(now, _PROVIDER_LAST_REQUEST.get(pace_key, 0.0) + min_interval)
             wait_for = target_time - now
+            _PROVIDER_LAST_REQUEST[pace_key] = target_time
             _LAST_REQUEST_AT = target_time
         if wait_for > 0:
             time.sleep(wait_for)

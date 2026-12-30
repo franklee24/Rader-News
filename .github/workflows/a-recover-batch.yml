@@ -76,8 +76,9 @@ jobs:
           AI_BATCH_SIZE: '80'
           AI_MIN_REQUEST_INTERVAL: '10.0'
           AI_MAX_REQUESTS_PER_RUN: '60'
-          AI_FALLBACK_WORKERS: '3'
-          AI_FALLBACK_MIN_INTERVAL: '1.5'
+          AI_MAX_RETRIES: '2'
+          AI_FALLBACK_MIN_INTERVAL: '1.0'
+          AI_POOL_DEADLINE_SECONDS: '1560'
           AI_REQUEST_BUDGET_FILE: /tmp/radar-ai-request-budget.json
         run: |
           set -euo pipefail
@@ -86,7 +87,7 @@ jobs:
             tail -n 15 "$LOG_FILE" | tr '\n' ' ' | sed 's/::/_/g' | awk '{print "::error::A_RECOVER_FAILED: " substr($0,1,900)}'
             exit 1
           fi
-          grep -E 'AI_FALLBACK_START|AI_FALLBACK_SWITCH_NEXT|AI_PIPELINE_STOP' "$LOG_FILE" | tail -n 10 | while IFS= read -r line; do
+          { grep -E 'AI_POOL_START|AI_POOL_DONE|AI_POOL_PROVIDER_DISABLED|AI_PIPELINE_RESULT' "$LOG_FILE" || true; } | tail -n 10 | while IFS= read -r line; do
             echo "::notice::$line"
           done
       - name: Remove repeats and undated events
