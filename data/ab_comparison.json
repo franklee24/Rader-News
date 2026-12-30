@@ -1,11 +1,20 @@
 {
   "schema_version": 1,
-  "status": "a_not_active",
-  "same_batch": true,
-  "batch_id": "1e45a4be265f3df7a1c4",
-  "a_status": "partial",
-  "b_batch_id": "1e45a4be265f3df7a1c4",
+  "status": "batch_mismatch",
+  "same_batch": false,
+  "batch_id": "5d494c6adfdcbc1a201a",
+  "a_batch_id": "66ad486eabc6aa219625",
+  "b_batch_id": "5d494c6adfdcbc1a201a",
+  "a_status": "active",
   "b_status": "active",
+  "a_candidate_count": 2911,
+  "b_candidate_count": 2844,
   "matched_count": 0,
-  "items": []
+  "a_kept_count": null,
+  "b_kept_count": 1486,
+  "decision_agreement_count": null,
+  "decision_agreement_rate": null,
+  "mean_absolute_score_delta": null,
+  "items": [],
+  "note": "A and B results are from different candidate batches; score deltas were intentionally suppressed."
 }
