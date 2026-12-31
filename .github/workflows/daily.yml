@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 
@@ -731,3 +732,30 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-ab-${{ github.run_id }}-${{ github.run_attempt }}
+
+  notify:
+    needs: [publish-a, publish-b, deploy-pages]
+    if: always() && needs.publish-a.result != 'skipped' && needs.publish-b.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Send A/B edition status notification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          python scripts/notify_edition.py \
+            --source "雷达新闻每日更新 (A=${{ needs.publish-a.result }}, B=${{ needs.publish-b.result }})" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

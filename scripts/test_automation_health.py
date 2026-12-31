@@ -63,6 +63,7 @@ def test_429_rate_limit_classification():
         "Rate limit exceeded: free-models-per-day",
         "Daily quota exceeded (limit: 0)",
         "insufficient_quota: billing account suspended",
+        "AiError: you have used up your daily free allocation",
     ):
         assert ai_client._is_hard_quota_exhaustion(429, msg), msg
         assert b_dialog._is_hard_quota(429, msg), msg
