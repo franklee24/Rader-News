@@ -26,6 +26,12 @@ from pathlib import Path
 
 from editorial_policy import MIN_CONFIDENCE, fingerprint, policy
 from gemini_sheet import SOURCE, freshness, signature, verify_pack
+from model_discovery import (
+    NVIDIA_PRIORITY_MODELS,
+    OPENROUTER_PRIORITY_FREE_MODELS,
+    discover_models,
+    is_model_not_found_error,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PACK = ROOT / "data" / "ai_review" / "gemini_review_input.json"
@@ -117,22 +123,35 @@ def resolve_providers():
             "base_url": ai_url,
             "model": ai_model,
         })
-    fallbacks = [
-        ("NVIDIA NIM", os.getenv("RADAR_NVIDIA_FALLBACK_KEY"),
-         "https://integrate.api.nvidia.com/v1", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
-        ("OpenRouter", os.getenv("RADAR_OPENROUTER_FALLBACK_KEY"),
-         "https://openrouter.ai/api/v1", "nvidia/nemotron-3.5-super-vl:free"),
-        ("Groq", os.getenv("RADAR_GROQ_FALLBACK_KEY") or os.getenv("GROQ_API_KEY"),
-         "https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
-    ]
-    for name, key, url, model in fallbacks:
-        if key and url:
+    nvidia_key = os.getenv("RADAR_NVIDIA_FALLBACK_KEY")
+    if nvidia_key:
+        nvidia_url = "https://integrate.api.nvidia.com/v1"
+        for m in discover_models(nvidia_url, nvidia_key, NVIDIA_PRIORITY_MODELS, free_only=False, limit=6):
             providers.append({
-                "name": name,
-                "api_key": key,
-                "base_url": url,
-                "model": model,
+                "name": f"NVIDIA NIM ({m})",
+                "api_key": nvidia_key,
+                "base_url": nvidia_url,
+                "model": m,
             })
+    or_key = os.getenv("RADAR_OPENROUTER_FALLBACK_KEY")
+    if or_key:
+        or_url = "https://openrouter.ai/api/v1"
+        for m in discover_models(or_url, or_key, OPENROUTER_PRIORITY_FREE_MODELS, free_only=True, limit=4):
+            providers.append({
+                "name": f"OpenRouter ({m})",
+                "api_key": or_key,
+                "base_url": or_url,
+                "model": m,
+            })
+    groq_key = os.getenv("RADAR_GROQ_FALLBACK_KEY") or os.getenv("GROQ_API_KEY")
+    if groq_key:
+        providers.append({
+            "name": "Groq",
+            "api_key": groq_key,
+            "base_url": "https://api.groq.com/openai/v1",
+            "model": "openai/gpt-oss-120b",
+            "max_prompt_chars": 18000,
+        })
     return providers
 
 
@@ -226,8 +245,12 @@ class GeminiDialogSession:
             if cooling_only and outer > 0:
                 time.sleep(min(20.0, 8.0 * outer))
 
+            prompt_chars = sum(len(str(m.get("content") or "")) for m in messages)
             for idx in active_indices:
                 provider = self.providers[idx]
+                max_chars = provider.get("max_prompt_chars")
+                if max_chars and prompt_chars > max_chars:
+                    continue
                 try:
                     result = self._call_provider(provider, messages, max_tokens=max_tokens, timeout=timeout)
                     with self._lock:
@@ -249,7 +272,12 @@ class GeminiDialogSession:
                     with self._lock:
                         self.provider_fail_streak[idx] += 1
                         streak = self.provider_fail_streak[idx]
-                        if "HTTP 404" in msg or "HTTP 401" in msg or "HTTP 403" in msg or "HTTP 413" in msg:
+                        if (
+                            is_model_not_found_error(msg)
+                            or "HTTP 401" in msg
+                            or "HTTP 403" in msg
+                            or "HTTP 413" in msg
+                        ):
                             self.permanently_disabled.add(idx)
                             self.exhausted_providers.append(f"{provider['name']}: {msg[:180]}")
                             print(
@@ -290,7 +318,9 @@ class GeminiDialogSession:
         }
         if base_url.startswith("https://api.groq.com/") and model.startswith("openai/gpt-oss-"):
             body["reasoning_effort"] = "low"
-        if base_url.startswith("https://integrate.api.nvidia.com/"):
+        if base_url.startswith("https://integrate.api.nvidia.com/") and any(
+            k in model.lower() for k in ("nemotron", "qwen", "glm", "deepseek")
+        ):
             body["chat_template_kwargs"] = {"enable_thinking": False}
         if base_url.startswith("https://openrouter.ai/"):
             if not model.endswith(":free"):

@@ -10,6 +10,12 @@ import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from ai_client import configured, chat_json, AIQuotaExhausted, AIRequestBudgetExceeded, _model
+from model_discovery import (
+    NVIDIA_PRIORITY_MODELS,
+    OPENROUTER_PRIORITY_FREE_MODELS,
+    discover_models,
+    is_model_not_found_error,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DAILY = ROOT / "data" / "daily.json"
@@ -325,13 +331,23 @@ def main():
                 continue
             if name == "OpenRouter" and not model.endswith(":free"):
                 continue
+            if name == "NVIDIA":
+                models = discover_models(url, key, (model,) + NVIDIA_PRIORITY_MODELS, free_only=False, limit=10)
+            elif name == "OpenRouter":
+                models = discover_models(url, key, (model,) + OPENROUTER_PRIORITY_FREE_MODELS, free_only=True, limit=8)
+            else:
+                models = [model]
+            initial_model = models[0]
             budget_path = Path("/tmp/radar-" + name.lower() + "-recovery-budget.json")
             budget_path.write_text(json.dumps({"count": 0}))
-            members.append({"name": name, "model": model, "workers": workers, "chunks": chunks,
-                            "endpoint": {"name": name, "api_key": key, "base_url": url, "model": model,
+            members.append({"name": name, "model": initial_model, "models": models, "model_idx": 0,
+                            "workers": workers, "chunks": chunks,
+                            "endpoint": {"name": name, "api_key": key, "base_url": url, "model": initial_model,
                                          "budget_file": str(budget_path), "max_requests": cap,
                                          "min_interval": fallback_interval, "max_retries": 2}})
         for m in members:
+            m.setdefault("models", [m["model"]])
+            m.setdefault("model_idx", 0)
             m.update(disabled=False, cooldown_until=0.0, streak=0, calls=0, ok=0, reason="")
         work = collections.deque({"rows": events[i:i + chunk_size], "depth": 0, "tries": 0}
                                  for i in range(0, len(events), chunk_size))
@@ -443,7 +459,10 @@ def main():
                 batch = [e for c in taken for e in c["rows"] if event_key(e) not in decisions]
                 error = None
                 fatal = False
+                model_missing = False
                 good, bad = {}, []
+                used_endpoint = dict(member["endpoint"])
+                used_model = used_endpoint["model"]
                 if batch:
                     payload = {"rule_pool_name": rules.get("name"), "items": [
                         {**{k: source_rows[event_key(e)][k] for k in ("id", "title", "summary", "country", "source", "published_at", "section")},
@@ -453,30 +472,51 @@ def main():
                     try:
                         member["calls"] += 1
                         result = chat_json(retry_system, payload, max_tokens=min(16000, 1400 + 230 * len(batch)),
-                                           timeout=int(os.getenv("AI_POOL_TIMEOUT", "75")), provider=member["endpoint"])
-                        good, bad = validate(batch, result, member["name"], member["model"], depth=depth, endpoint=member["endpoint"])
+                                           timeout=int(os.getenv("AI_POOL_TIMEOUT", "75")), provider=used_endpoint)
+                        good, bad = validate(batch, result, member["name"], used_model, depth=depth, endpoint=used_endpoint)
                     except (AIQuotaExhausted, AIRequestBudgetExceeded) as exc:
                         error, fatal = str(exc)[:200], True
                     except Exception as exc:
                         error = str(exc)[:200]
-                        fatal = bool(re.match(r"^AI provider HTTP (401|403|404|413)", error))
+                        model_missing = is_model_not_found_error(error)
+                        fatal = bool(re.match(r"^AI provider HTTP (401|403|413)", error))
                 with cond:
                     inflight[0] -= 1
                     if error:
                         for c in taken:
                             requeue(c, why=error)
-                        member["streak"] += 1
-                        if fatal:
-                            member["disabled"] = True
-                            member["reason"] = error
-                            print("AI_POOL_PROVIDER_DISABLED", member["name"], "fatal", error[:160], flush=True)
-                        elif member["streak"] >= 4:
-                            # Cooldown instead of permanent disablement so transient 429/503 spikes
-                            # never strand hundreds of remaining candidates.
-                            member["cooldown_until"] = time.monotonic() + 20.0
-                            member["streak"] = 0
-                            member["reason"] = f"transient cooldown: {error[:140]}"
-                            print("AI_POOL_PROVIDER_COOLDOWN", member["name"], "seconds=20", error[:140], flush=True)
+                        if model_missing:
+                            models = member.get("models") or [used_model]
+                            if used_model == member["endpoint"]["model"]:
+                                next_idx = member.get("model_idx", 0) + 1
+                                if next_idx < len(models):
+                                    next_model = models[next_idx]
+                                    member["model_idx"] = next_idx
+                                    member["model"] = next_model
+                                    member["endpoint"]["model"] = next_model
+                                    member["streak"] = 0
+                                    print(
+                                        "AI_POOL_MODEL_FAILOVER", member["name"],
+                                        f"from={used_model}", f"to={next_model}",
+                                        flush=True,
+                                    )
+                                else:
+                                    member["disabled"] = True
+                                    member["reason"] = f"all models 404/unavailable; last={used_model}: {error[:120]}"
+                                    print("AI_POOL_PROVIDER_DISABLED", member["name"], "all_models_404", error[:160], flush=True)
+                        else:
+                            member["streak"] += 1
+                            if fatal:
+                                member["disabled"] = True
+                                member["reason"] = error
+                                print("AI_POOL_PROVIDER_DISABLED", member["name"], "fatal", error[:160], flush=True)
+                            elif member["streak"] >= 4:
+                                # Cooldown instead of permanent disablement so transient 429/503 spikes
+                                # never strand hundreds of remaining candidates.
+                                member["cooldown_until"] = time.monotonic() + 20.0
+                                member["streak"] = 0
+                                member["reason"] = f"transient cooldown: {error[:140]}"
+                                print("AI_POOL_PROVIDER_COOLDOWN", member["name"], "seconds=20", error[:140], flush=True)
                     else:
                         member["streak"] = 0
                         member["ok"] += 1
