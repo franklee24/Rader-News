@@ -1,29 +1,29 @@
 {
   "schema_version": 1,
-  "batch_id": "bbc0e9230998d1ad15d7",
-  "sheet": "ee6a9eb69da5e25009c4",
-  "generated_beijing": "2026-12-31 17:00",
+  "batch_id": "49189558f89f5966ff69",
+  "sheet": "17e251aed2d22e96ebf0",
+  "generated_beijing": "2027-01-01 06:00",
   "review_mode": "automated_gemini_dialog",
-  "policy_sha256": "f4ff03f102b4ace69e6034d75646d47cff33452d1df9b472fe3f1d643b68c5ea",
-  "candidate_count": 2090,
-  "kept_count": 892,
-  "rejected_count": 1198,
-  "dialog_sheets": 35,
-  "dialog_turns": 89,
-  "http_requests": 111,
+  "policy_sha256": "5ecdcd81efcd8df8a92a9912e533427c8d9b81de0280e11c284be7700504d0bd",
+  "candidate_count": 2623,
+  "kept_count": 1271,
+  "rejected_count": 1352,
+  "dialog_sheets": 44,
+  "dialog_turns": 125,
+  "http_requests": 150,
   "providers": {
-    "Gemini Dialog (gemini-3.5-flash-lite)": 16,
-    "NVIDIA NIM (nvidia/nemotron-3.5-super-vl-120b-a12b)": 91,
-    "NVIDIA NIM (nvidia/nemotron-3.5-lightning-30b-a3b)": 4
+    "Gemini Dialog (gemini-3.5-flash-lite)": 29,
+    "NVIDIA NIM (nvidia/nemotron-3.5-super-vl-120b-a12b)": 116,
+    "NVIDIA NIM (nvidia/nemotron-3.5-lightning-30b-a3b)": 5
   },
   "primary_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
   "exhausted_providers": [
     "Gemini Dialog (gemini-3.5-flash-lite): [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d"
   ],
   "usage": {
-    "prompt_tokens": 1371337,
-    "completion_tokens": 220446,
-    "total_tokens": 1591783
+    "prompt_tokens": 1863844,
+    "completion_tokens": 261640,
+    "total_tokens": 2125484
   },
-  "elapsed_seconds": 1139.53
+  "elapsed_seconds": 1304.16
 }
