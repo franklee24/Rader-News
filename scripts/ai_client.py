@@ -143,7 +143,9 @@ def chat_json(system_prompt, user_payload, max_tokens=3000, timeout=45, provider
     }
     if base_url.startswith("https://api.groq.com/") and model.startswith("openai/gpt-oss-"):
         body["reasoning_effort"] = "low"
-    if base_url.startswith("https://integrate.api.nvidia.com/"):
+    if base_url.startswith("https://integrate.api.nvidia.com/") and any(
+        k in model.lower() for k in ("nemotron", "qwen", "glm", "deepseek")
+    ):
         body["chat_template_kwargs"] = {"enable_thinking": False}
     if base_url.startswith("https://openrouter.ai/"):
         if not model.endswith(":free"):
