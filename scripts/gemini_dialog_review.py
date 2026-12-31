@@ -86,15 +86,11 @@ def _is_hard_quota(code, detail):
     if any(k in text for k in (
         "you_exceeded_your_current_quota", "check_your_plan_and_billing",
         "per_day", "perday", "requests_per_day", "daily_request",
-        "daily_quota", "billing", "limit:_0", "limit:0",
+        "daily_quota", "free_models_per_day", "billing", "limit:_0", "limit:0",
+        "insufficient_quota", "neurons_per_day",
     )):
         return True
-    if any(k in text for k in (
-        "per_minute", "perminute", "requests_per_minute", "rpm",
-        "tokens_per_minute", "tpm", "rate_limit",
-    )):
-        return False
-    return True
+    return False
 
 
 def resolve_providers():
@@ -213,7 +209,7 @@ class GeminiDialogSession:
                 return p
         return self.providers[0]
 
-    def send_turn(self, messages, max_tokens=18000, timeout=65):
+    def send_turn(self, messages, max_tokens=18000, timeout=90):
         """Send full multi-turn conversation messages with fast failover and degraded-provider cooldown."""
         if self.transport is not None:
             if self.request_count >= self.max_requests:
@@ -306,7 +302,7 @@ class GeminiDialogSession:
         print(f"B_DIALOG_TURN_EXHAUSTED last_err={str(last_err)[:300]}", flush=True)
         raise last_err or DialogQuotaExhausted("All configured dialog models failed on this turn.")
 
-    def _call_provider(self, provider, messages, max_tokens=18000, timeout=65):
+    def _call_provider(self, provider, messages, max_tokens=18000, timeout=90):
         base_url = provider["base_url"].rstrip("/")
         model = provider["model"]
         body = {
@@ -520,8 +516,9 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
     messages.append({"role": "user", "content": turn1_prompt})
 
     screened_map = {}
+    force_compact_t1 = False
     for attempt in range(8):
-        if attempt >= 3:
+        if attempt >= 3 or force_compact_t1:
             missing_n = sorted(set(by_n) - set(screened_map))
             compact_rows = [by_n[n] for n in missing_n[:20]]
             turn_msgs = [
@@ -534,8 +531,15 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
             ]
             reply, raw_reply = session.send_turn(turn_msgs, max_tokens=18000)
         else:
-            reply, raw_reply = session.send_turn(messages, max_tokens=18000)
-            messages.append({"role": "assistant", "content": raw_reply})
+            try:
+                reply, raw_reply = session.send_turn(messages, max_tokens=18000)
+                messages.append({"role": "assistant", "content": raw_reply})
+            except (DialogQuotaExhausted, DialogBudgetExceeded):
+                raise
+            except Exception as exc:
+                print(f"B_DIALOG_T1_FALLBACK_COMPACT reason={str(exc)[:140]}", flush=True)
+                force_compact_t1 = True
+                continue
         rows_returned = reply.get("screened") or reply.get("decisions") or reply.get("rows") or []
         if isinstance(rows_returned, list):
             for entry in rows_returned:
@@ -596,8 +600,9 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
         messages.append({"role": "user", "content": turn2_prompt})
 
         pending_ns = list(target_ns)
+        force_compact_t2 = False
         for attempt in range(8):
-            if attempt >= 3:
+            if attempt >= 3 or force_compact_t2:
                 compact_rows = [by_n[n] for n in pending_ns[:15]]
                 turn_msgs = [
                     {"role": "system", "content": system_prompt},
@@ -609,8 +614,15 @@ def review_sheet_dialog(session, system_prompt, sheet_rows, seen_kept_events, sc
                 ]
                 reply, raw_reply = session.send_turn(turn_msgs, max_tokens=18000)
             else:
-                reply, raw_reply = session.send_turn(messages, max_tokens=18000)
-                messages.append({"role": "assistant", "content": raw_reply})
+                try:
+                    reply, raw_reply = session.send_turn(messages, max_tokens=18000)
+                    messages.append({"role": "assistant", "content": raw_reply})
+                except (DialogQuotaExhausted, DialogBudgetExceeded):
+                    raise
+                except Exception as exc:
+                    print(f"B_DIALOG_T2_FALLBACK_COMPACT reason={str(exc)[:140]}", flush=True)
+                    force_compact_t2 = True
+                    continue
             eval_rows = reply.get("evaluated") or reply.get("scored") or reply.get("rows") or []
             invalid_details = []
             if isinstance(eval_rows, list):
