@@ -80,14 +80,19 @@ def _is_hard_quota_exhaustion(code, detail):
     hard_quota = any(marker in text for marker in (
         "you_exceeded_your_current_quota", "check_your_plan_and_billing",
         "per_day", "perday", "requests_per_day", "daily_request",
-        "daily_quota", "billing", "limit: 0"
+        "daily_quota", "free_models_per_day", "billing", "limit:_0", "limit:0",
+        "insufficient_quota", "quota_exceeded_for_day", "neurons_per_day",
     ))
     if hard_quota:
         return True
     rate_limited = any(marker in text for marker in (
-        "per_minute", "perminute", "requests_per_minute", "rpm", "tokens_per_minute", "tpm"
+        "per_minute", "perminute", "requests_per_minute", "rpm",
+        "tokens_per_minute", "tpm", "per_second", "rps",
+        "rate_limit", "too_many_requests", "try_again_in", "temporarily_rate_limited",
     ))
-    return not rate_limited
+    if rate_limited:
+        return False
+    return False
 
 def configured():
     # Supports generic OpenAI-compatible, Groq, or dedicated Gemini credentials.

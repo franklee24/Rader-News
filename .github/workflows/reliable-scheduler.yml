@@ -118,15 +118,15 @@ jobs:
               if not a_ok:
                   if is_active(runs_a):
                       print(f"wait: A recovery already running (current A={a_gen}, target={edition_label})")
-                  elif attempts_since(runs_a, start) >= 3:
-                      print(f"stop: A recovery reached 3 attempts for {edition_label} (current A={a_gen})")
+                  elif attempts_since(runs_a, start) >= 5:
+                      print(f"stop: A recovery reached 5 attempts for {edition_label} (current A={a_gen})")
                   else:
                       actions.append(f"RECOVER_A:{h_run_id}")
               if not b_ok:
                   if is_active(runs_b):
                       print(f"wait: B recovery already running (current B={b_gen}, target={edition_label})")
-                  elif attempts_since(runs_b, start) >= 3:
-                      print(f"stop: B recovery reached 3 attempts for {edition_label} (current B={b_gen})")
+                  elif attempts_since(runs_b, start) >= 5:
+                      print(f"stop: B recovery reached 5 attempts for {edition_label} (current B={b_gen})")
                   else:
                       actions.append("RECOVER_B")
               for act in actions:
@@ -178,8 +178,9 @@ jobs:
           hour=$(TZ=Asia/Shanghai date +%H)
           minute=$(TZ=Asia/Shanghai date +%M)
           current_minutes=$((10#$hour * 60 + 10#$minute))
-          # Frequent checkpoints around 06:00 and 17:00 Beijing ensure fast self-healing for BOTH A and B.
-          checkpoints=(0 240 360 375 405 435 480 720 900 960 1020 1035 1066 1095 1125 1200)
+          # Frequent checkpoints around 06:00 (360), post-UTC-midnight reset 08:00 (480),
+          # and 17:00 (1020) Beijing ensure fast self-healing for BOTH A and B.
+          checkpoints=(0 240 360 375 405 435 480 510 540 720 900 960 1020 1035 1066 1095 1125 1155 1200)
           target_minutes=""
           for m in "${checkpoints[@]}"; do
             if [ "$m" -gt "$current_minutes" ]; then

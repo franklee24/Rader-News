@@ -31,6 +31,8 @@ jobs:
   b-dialog-publish:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
     steps:
       - name: Checkout latest main
         uses: actions/checkout@v4
@@ -170,24 +172,34 @@ jobs:
             echo "No B edition changes to commit."
           else
             git commit -m "data: publish automated B Gemini dialog editorial edition (${{ steps.check.outputs.batch_id }})"
-            git fetch origin main
-            GIT_EDITOR=true git rebase -X ours origin/main
-            git push origin HEAD:main
+            for i in 1 2 3; do
+              git fetch origin main
+              GIT_EDITOR=true git rebase -X theirs origin/main
+              if git push origin HEAD:main; then break; fi
+              sleep 3
+            done
           fi
 
+  deploy-pages:
+    needs: b-dialog-publish
+    if: needs.b-dialog-publish.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v6
+        with:
+          ref: main
       - name: Configure Pages
-        if: steps.check.outputs.should_run == 'true'
         uses: actions/configure-pages@v5
-
       - name: Upload Pages artifact
-        if: steps.check.outputs.should_run == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: .
           name: github-pages-b-${{ github.run_id }}-${{ github.run_attempt }}
-
       - name: Deploy Pages
-        if: steps.check.outputs.should_run == 'true'
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-b-${{ github.run_id }}-${{ github.run_attempt }}

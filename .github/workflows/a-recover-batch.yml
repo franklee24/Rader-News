@@ -169,11 +169,23 @@ jobs:
             git commit -m "data: recover A edition from run ${{ github.event.inputs.run_id }}"
             for i in 1 2 3; do
               git fetch origin main
-              GIT_EDITOR=true git rebase -X ours origin/main
+              GIT_EDITOR=true git rebase -X theirs origin/main
               if git push origin HEAD:main; then break; fi
               sleep 3
             done
           fi
+
+  deploy-pages:
+    needs: recover-a
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v6
+        with:
+          ref: main
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact

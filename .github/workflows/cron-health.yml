@@ -1,7 +1,10 @@
 name: 雷达新闻每日调度守护
 
-# This watchdog validates the production scheduler chain and can recover a stale snapshot.
-# A workflow-file push also runs it immediately so a missed scheduled check can be recovered.
+# Independent backup cron watchdog:
+# 1. Verifies the scheduler chain configuration (fixed after reliable-scheduler refactor).
+# 2. Restarts reliable-scheduler.yml if its chain ever stops or gets cancelled.
+# 3. Independently verifies BOTH data/daily.json (A) and data/b_daily.json (B) and
+#    dispatches recovery workflows if either edition is missing after the grace window.
 on:
   push:
     branches: [main]
@@ -29,65 +32,160 @@ jobs:
       - name: Verify production scheduler chain is present
         run: |
           python - <<'PY'
+          import re
           from pathlib import Path
-          daily=Path('.github/workflows/daily.yml').read_text(encoding='utf-8')
-          scheduler=Path('.github/workflows/reliable-scheduler.yml').read_text(encoding='utf-8')
+          daily = Path('.github/workflows/daily.yml').read_text(encoding='utf-8')
+          scheduler = Path('.github/workflows/reliable-scheduler.yml').read_text(encoding='utf-8')
           if 'workflow_dispatch:' not in daily:
               raise SystemExit('Production workflow cannot be dispatched')
-          import re
-          match=re.search(r'(?m)^\s*checkpoints=\(([^)]+)\)', scheduler)
-          checkpoints=list(map(int,match.group(1).split())) if match else []
-          if not {360,375,1020,1035}.issubset(checkpoints) or checkpoints != sorted(set(checkpoints)):
-              raise SystemExit('Expected Beijing primary and recovery checkpoints missing')
-          if 'gh workflow run daily.yml --repo franklee24/Rader-News --ref main' not in scheduler:
+          match = re.search(r'(?m)^\s*checkpoints=\(([^)]+)\)', scheduler)
+          checkpoints = list(map(int, match.group(1).split())) if match else []
+          if not {360, 375, 480, 1020, 1035}.issubset(checkpoints) or checkpoints != sorted(set(checkpoints)):
+              raise SystemExit(f'Expected Beijing primary/recovery checkpoints missing: {checkpoints}')
+          if not re.search(r'gh workflow run daily\.yml --repo (?:"\$REPO"|franklee24/Rader-News) --ref main', scheduler):
               raise SystemExit('Scheduler no longer dispatches the production workflow')
           print('Production workflow dispatch and Beijing scheduler checkpoints verified.')
           PY
 
-      - name: Recover missing edition within quota and slot guards
+      - name: Ensure reliable-scheduler chain is alive
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api repos/franklee24/Rader-News/contents/data/ai_review/gemini_daily_budget.json?ref=main --jq .content | base64 -d > /tmp/ledger.json
-          gh run list --repo franklee24/Rader-News --workflow daily.yml --limit 30 --json databaseId,createdAt,status,conclusion > /tmp/runs.json
-          decision=$(python - <<'PY'
-          import json
+          REPO="franklee24/Rader-News"
+          ACTIVE=$(gh run list --repo "$REPO" --workflow reliable-scheduler.yml --limit 5 --json status --jq '[.[] | select(.status != "completed")] | length')
+          echo "Active reliable-scheduler runs: $ACTIVE"
+          if [ "${ACTIVE:-0}" -eq 0 ]; then
+            gh workflow run reliable-scheduler.yml --repo "$REPO" --ref main
+            echo "::notice::Restarted stopped reliable-scheduler chain"
+          fi
+
+      - name: Recover missing A/B edition within quota and slot guards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO="franklee24/Rader-News"
+          gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/data/ai_review/gemini_daily_budget.json?ref=main" > /tmp/ledger.json
+          gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/data/ai_review/handoff_latest.json?ref=main" > /tmp/handoff.json || printf '{}' > /tmp/handoff.json
+          gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/data/daily.json?ref=main" > /tmp/daily_a.json || printf '{}' > /tmp/daily_a.json
+          gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/data/b_daily.json?ref=main" > /tmp/daily_b.json || printf '{}' > /tmp/daily_b.json
+          gh run list --repo "$REPO" --workflow daily.yml --limit 20 --json databaseId,createdAt,status,conclusion > /tmp/runs_daily.json
+          gh run list --repo "$REPO" --workflow a-recover-batch.yml --limit 20 --json databaseId,createdAt,status,conclusion > /tmp/runs_a.json
+          gh run list --repo "$REPO" --workflow b-auto-gemini-dialog.yml --limit 20 --json databaseId,createdAt,status,conclusion > /tmp/runs_b.json
+
+          cat > /tmp/decide_backup.py <<'PY'
+          import json, subprocess
           from datetime import datetime, timedelta
           from zoneinfo import ZoneInfo
 
+          REPO = "franklee24/Rader-News"
           beijing = ZoneInfo("Asia/Shanghai")
           pacific = ZoneInfo("America/Los_Angeles")
           now = datetime.now(beijing)
-          start = now.replace(hour=17 if now.hour >= 17 else 6, minute=0, second=0, microsecond=0)
+          slot_hour = 17 if now.hour >= 17 else 6
+          start = now.replace(hour=slot_hour, minute=0, second=0, microsecond=0)
           if now.hour < 6:
+              slot_hour = 17
               start = start.replace(hour=17) - timedelta(days=1)
-          if now < start + timedelta(minutes=15):
-              print("wait for primary schedule")
-              raise SystemExit
-          ledger = json.load(open("/tmp/ledger.json"))
-          runs = json.load(open("/tmp/runs.json"))
+          edition_label = start.strftime("%Y-%m-%d %H:%M")
+
+          if now < start + timedelta(minutes=20):
+              print(f"wait: before backup grace window for {edition_label}")
+              raise SystemExit(0)
+
+          def load(path):
+              try:
+                  return json.load(open(path, encoding="utf-8"))
+              except Exception:
+                  return {}
+
+          def is_active(runs):
+              return any(r.get("status") != "completed" for r in runs)
+
+          def attempts_since(runs, since_dt):
+              total = 0
+              for r in runs:
+                  try:
+                      if datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")) >= since_dt:
+                          total += 1
+                  except Exception:
+                      pass
+              return total
+
+          def artifact_exists(run_id):
+              if not run_id:
+                  return False
+              res = subprocess.run(
+                  ["gh", "api", f"repos/{REPO}/actions/runs/{run_id}/artifacts",
+                   "--jq", f'[.artifacts[] | select(.name == "radar-ab-review-{run_id}" and .expired == false)] | length'],
+                  capture_output=True, text=True, check=False
+              )
+              return res.returncode == 0 and int((res.stdout or "0").strip() or "0") > 0
+
+          ledger = load("/tmp/ledger.json")
+          handoff = load("/tmp/handoff.json")
+          daily_a = load("/tmp/daily_a.json")
+          daily_b = load("/tmp/daily_b.json")
+          runs_daily = load("/tmp/runs_daily.json")
+          runs_a = load("/tmp/runs_a.json")
+          runs_b = load("/tmp/runs_b.json")
+
+          if is_active(runs_daily):
+              print(f"wait: daily.yml active for {edition_label}")
+              raise SystemExit(0)
+
+          a_gen = str(daily_a.get("generated_beijing") or "")
+          b_gen = str(daily_b.get("generated_beijing") or "")
+          h_gen = str(handoff.get("generated_beijing") or "")
+          h_batch = str(handoff.get("batch_id") or "")
+          h_run_id = int(handoff.get("source_run_id") or 0)
+          a_ok = a_gen >= edition_label
+          b_ok = b_gen >= edition_label
+          h_ok = h_gen >= edition_label and bool(h_batch) and bool(h_run_id)
+
+          if a_ok and b_ok:
+              print(f"healthy: A={a_gen} B={b_gen} target={edition_label}")
+              raise SystemExit(0)
+
+          if h_ok and artifact_exists(h_run_id):
+              if not a_ok and not is_active(runs_a) and attempts_since(runs_a, start) < 5:
+                  print(f"RECOVER_A:{h_run_id}")
+              if not b_ok and not is_active(runs_b) and attempts_since(runs_b, start) < 5:
+                  print("RECOVER_B")
+              raise SystemExit(0)
+
           local = now.astimezone(pacific)
           reset = local.replace(hour=0, minute=0, second=0, microsecond=0)
           if reset >= start:
-              print("wait for next edition after quota reset")
-          elif ledger["quota_date"] == local.date().isoformat() and (
-              ledger.get("hard_quota_exhausted") or ledger["reserved_attempts"] + 60 > 120
+              print(f"wait: quota reset boundary for {edition_label}")
+          elif ledger.get("quota_date") == local.date().isoformat() and (
+              ledger.get("hard_quota_exhausted") or ledger.get("reserved_attempts", 0) + 60 > 120
           ):
-              print("quota already reserved")
-          elif any(datetime.fromisoformat(r["reserved_at_utc"]) >= start for r in ledger["reservations"]):
-              print("edition already reserved")
-          elif any(r["status"] != "completed" for r in runs):
-              print("production already active")
-          elif any(datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")) >= start for r in runs):
-              print("edition already attempted")
+              print(f"stop: quota already reserved for {local.date().isoformat()}")
+          elif any(datetime.fromisoformat(r["reserved_at_utc"]) >= start for r in ledger.get("reservations", [])):
+              print(f"wait: reservation exists for {edition_label}")
+          elif attempts_since(runs_daily, start) >= 1:
+              print(f"stop: daily.yml already attempted for {edition_label}")
           else:
-              print("dispatch")
+              print("DISPATCH_DAILY")
           PY
-          )
-          echo "Recovery decision: $decision"
-          if [ "$decision" = "dispatch" ]; then
-            gh workflow run daily.yml --repo franklee24/Rader-News --ref main
-            echo "Missing edition recovery dispatched."
-          fi
 
+          python /tmp/decide_backup.py | tee /tmp/backup_actions.log
+          while IFS= read -r line; do
+            case "$line" in
+              DISPATCH_DAILY)
+                gh workflow run daily.yml --repo "$REPO" --ref main
+                echo "::notice::Backup watchdog dispatched daily.yml"
+                ;;
+              RECOVER_A:*)
+                RUN_ID="${line#RECOVER_A:}"
+                gh workflow run a-recover-batch.yml --repo "$REPO" --ref main -f "run_id=$RUN_ID" -f skip_gemini_primary=true
+                echo "::notice::Backup watchdog dispatched A recovery for run $RUN_ID"
+                ;;
+              RECOVER_B)
+                gh workflow run b-auto-gemini-dialog.yml --repo "$REPO" --ref main -f force=true
+                echo "::notice::Backup watchdog dispatched B Gemini dialog recovery"
+                ;;
+            esac
+          done < /tmp/backup_actions.log
