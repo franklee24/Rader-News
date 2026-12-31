@@ -82,6 +82,7 @@ def _is_hard_quota_exhaustion(code, detail):
         "per_day", "perday", "requests_per_day", "daily_request",
         "daily_quota", "free_models_per_day", "billing", "limit:_0", "limit:0",
         "insufficient_quota", "quota_exceeded_for_day", "neurons_per_day",
+        "you_have_used_up", "daily_free_allocation",
     ))
     if hard_quota:
         return True
