@@ -1,36 +1,29 @@
 {
   "schema_version": 1,
-  "batch_id": "fbe4f639a1727ab5f3ea",
-  "sheet": "110f12c81d37636fa289",
-  "generated_beijing": "2026-12-30 17:00",
+  "batch_id": "b21cd4aa62cbaaa43674",
+  "sheet": "8b63de5856d15aad3c6a",
+  "generated_beijing": "2026-12-31 06:00",
   "review_mode": "automated_gemini_dialog",
-  "policy_sha256": "36b483f732abcdb648cd2e50f10029c3258466519e44f186dcdb01dc25627ef4",
-  "candidate_count": 2219,
-  "kept_count": 1186,
-  "rejected_count": 1033,
-  "dialog_sheets": 37,
-  "dialog_turns": 105,
-  "http_requests": 188,
+  "policy_sha256": "a73c9fdfe2bbf1178839284cb9a62b5b9049a244b6e643245566564bef7dddda",
+  "candidate_count": 2802,
+  "kept_count": 1461,
+  "rejected_count": 1341,
+  "dialog_sheets": 47,
+  "dialog_turns": 142,
+  "http_requests": 178,
   "providers": {
-    "Gemini Dialog (gemini-3.5-flash-lite)": 103,
-    "NVIDIA NIM": 79,
-    "OpenRouter": 3,
-    "Groq": 3
+    "Gemini Dialog (gemini-3.5-flash-lite)": 17,
+    "NVIDIA NIM (nvidia/nemotron-3.5-super-vl-120b-a12b)": 148,
+    "NVIDIA NIM (nvidia/nemotron-3.5-lightning-30b-a3b)": 13
   },
   "primary_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
   "exhausted_providers": [
-    "OpenRouter: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_",
-    "Groq: Dialog HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01ma166rp0e2kaym43k6g8c790` service tier `on_demand` on tokens per minu",
-    "OpenRouter: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_",
-    "Groq: Dialog HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01ma166rp0e2kaym43k6g8c790` service tier `on_demand` on tokens per minu",
-    "OpenRouter: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_",
-    "Groq: Dialog HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01ma166rp0e2kaym43k6g8c790` service tier `on_demand` on tokens per minu",
     "Gemini Dialog (gemini-3.5-flash-lite): [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d"
   ],
   "usage": {
-    "prompt_tokens": 1597972,
-    "completion_tokens": 230114,
-    "total_tokens": 1828086
+    "prompt_tokens": 2229115,
+    "completion_tokens": 316955,
+    "total_tokens": 2546070
   },
-  "elapsed_seconds": 1404.82
+  "elapsed_seconds": 1583.03
 }
