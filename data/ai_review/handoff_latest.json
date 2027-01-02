@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "batch_id": "28a2074948bc689ac48f",
-  "candidate_count": 2378,
-  "generated_beijing": "2027-01-02 06:00",
-  "source_run_id": 53207879185,
-  "source_run_url": "https://github.com/franklee24/Rader-News/actions/runs/53207879185",
-  "handoff_artifact_url": "https://github.com/franklee24/Rader-News/actions/runs/53207879185/artifacts",
+  "batch_id": "7bd648dbb84e6736c8bc",
+  "candidate_count": 1950,
+  "generated_beijing": "2027-01-02 17:00",
+  "source_run_id": 53277110191,
+  "source_run_url": "https://github.com/franklee24/Rader-News/actions/runs/53277110191",
+  "handoff_artifact_url": "https://github.com/franklee24/Rader-News/actions/runs/53277110191/artifacts",
   "a_status": "pending",
   "a_note": "Parallel A publication in progress"
 }
